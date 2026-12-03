@@ -74,9 +74,11 @@ def sync_detailed(
 ) -> Response[Any | list[Role]]:
     """Reorder every role below the caller in one call (roles.manage)
 
-     `role_ids` must name exactly the roles the caller may move: every role except the built-ins whose
-    priority is below the caller's highest. They keep the priorities they held between them, handed out
-    in the new order (equal ones nudged apart), in one transaction. Capability `roles.order`.
+     `role_ids` must name exactly the roles the caller may move: every role except `builtin-owner` whose
+    priority is below the caller's highest. `builtin-everyone` is movable too (capability
+    `roles.order.everyone`), so a role can rank below it; a request that leaves it out keeps it where it
+    is. They keep the priorities they held between them, handed out in the new order (equal ones nudged
+    apart), in one transaction. Capability `roles.order`.
 
     Args:
         body (ReorderRolesBody):
@@ -107,9 +109,11 @@ def sync(
 ) -> Any | list[Role] | None:
     """Reorder every role below the caller in one call (roles.manage)
 
-     `role_ids` must name exactly the roles the caller may move: every role except the built-ins whose
-    priority is below the caller's highest. They keep the priorities they held between them, handed out
-    in the new order (equal ones nudged apart), in one transaction. Capability `roles.order`.
+     `role_ids` must name exactly the roles the caller may move: every role except `builtin-owner` whose
+    priority is below the caller's highest. `builtin-everyone` is movable too (capability
+    `roles.order.everyone`), so a role can rank below it; a request that leaves it out keeps it where it
+    is. They keep the priorities they held between them, handed out in the new order (equal ones nudged
+    apart), in one transaction. Capability `roles.order`.
 
     Args:
         body (ReorderRolesBody):
@@ -135,9 +139,11 @@ async def asyncio_detailed(
 ) -> Response[Any | list[Role]]:
     """Reorder every role below the caller in one call (roles.manage)
 
-     `role_ids` must name exactly the roles the caller may move: every role except the built-ins whose
-    priority is below the caller's highest. They keep the priorities they held between them, handed out
-    in the new order (equal ones nudged apart), in one transaction. Capability `roles.order`.
+     `role_ids` must name exactly the roles the caller may move: every role except `builtin-owner` whose
+    priority is below the caller's highest. `builtin-everyone` is movable too (capability
+    `roles.order.everyone`), so a role can rank below it; a request that leaves it out keeps it where it
+    is. They keep the priorities they held between them, handed out in the new order (equal ones nudged
+    apart), in one transaction. Capability `roles.order`.
 
     Args:
         body (ReorderRolesBody):
@@ -166,9 +172,11 @@ async def asyncio(
 ) -> Any | list[Role] | None:
     """Reorder every role below the caller in one call (roles.manage)
 
-     `role_ids` must name exactly the roles the caller may move: every role except the built-ins whose
-    priority is below the caller's highest. They keep the priorities they held between them, handed out
-    in the new order (equal ones nudged apart), in one transaction. Capability `roles.order`.
+     `role_ids` must name exactly the roles the caller may move: every role except `builtin-owner` whose
+    priority is below the caller's highest. `builtin-everyone` is movable too (capability
+    `roles.order.everyone`), so a role can rank below it; a request that leaves it out keeps it where it
+    is. They keep the priorities they held between them, handed out in the new order (equal ones nudged
+    apart), in one transaction. Capability `roles.order`.
 
     Args:
         body (ReorderRolesBody):

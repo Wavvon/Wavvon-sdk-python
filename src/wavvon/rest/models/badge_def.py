@@ -31,7 +31,7 @@ class BadgeDef:
         description (None | str | Unset):
         role_id (None | str | Unset):
         program_pubkey (None | str | Unset): The program that owns it.
-        declared_rule (None | str | Unset): How to earn it
+        declared_rule (None | str | Unset): How to earn it, as the program declares; not checked by the hub.
     """
 
     id: str

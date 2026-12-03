@@ -42,7 +42,6 @@ class HubInfo:
              Example: ['list.cursor', 'list.cursor.lists', 'voice.alliance', 'voice.talk'].
         invite_only (bool):
         min_security_level (int):
-        min_pow_level (int):
         challenge_mode (HubInfoChallengeMode):
         self_tags (list[str]):
         nsfw (bool):
@@ -91,7 +90,6 @@ class HubInfo:
     capabilities: list[str]
     invite_only: bool
     min_security_level: int
-    min_pow_level: int
     challenge_mode: HubInfoChallengeMode
     self_tags: list[str]
     nsfw: bool
@@ -135,8 +133,6 @@ class HubInfo:
         invite_only = self.invite_only
 
         min_security_level = self.min_security_level
-
-        min_pow_level = self.min_pow_level
 
         challenge_mode = self.challenge_mode.value
 
@@ -211,7 +207,6 @@ class HubInfo:
                 "capabilities": capabilities,
                 "invite_only": invite_only,
                 "min_security_level": min_security_level,
-                "min_pow_level": min_pow_level,
                 "challenge_mode": challenge_mode,
                 "self_tags": self_tags,
                 "nsfw": nsfw,
@@ -291,8 +286,6 @@ class HubInfo:
         invite_only = d.pop("invite_only")
 
         min_security_level = d.pop("min_security_level")
-
-        min_pow_level = d.pop("min_pow_level")
 
         challenge_mode = HubInfoChallengeMode(d.pop("challenge_mode"))
 
@@ -384,7 +377,6 @@ class HubInfo:
             capabilities=capabilities,
             invite_only=invite_only,
             min_security_level=min_security_level,
-            min_pow_level=min_pow_level,
             challenge_mode=challenge_mode,
             self_tags=self_tags,
             nsfw=nsfw,

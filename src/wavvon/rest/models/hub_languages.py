@@ -20,7 +20,7 @@ class HubLanguages:
     """
     Attributes:
         packs (list[HubLanguagePack]):
-        default (None | str | Unset): The default language code
+        default (None | str | Unset): The default language code, or null
     """
 
     packs: list[HubLanguagePack]

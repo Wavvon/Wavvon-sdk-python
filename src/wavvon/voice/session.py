@@ -138,6 +138,12 @@ class MoveRequested:
 
 
 @dataclass
+class Kicked:
+    """A moderator removed this program from the room. The room is closed and not
+    rejoined; joining again is allowed at once."""
+
+
+@dataclass
 class Rejoining:
     """The socket dropped, which ended the room on the hub; the SDK is joining
     again with a fresh key."""
@@ -178,6 +184,7 @@ VoiceEvent = (
     | PositionRefused
     | TalkGranted
     | MoveRequested
+    | Kicked
     | Rejoining
     | KeySkipped
     | Unknown
@@ -610,6 +617,13 @@ class Voice:
             if m.get("public_key") == me:
                 self._may_speak = True
                 self._emit(TalkGranted())
+        elif t == "voice_kicked":
+            # The hub already dropped us: no voice_leave (leave() skips it once
+            # out of the room), and no rejoin.
+            if m.get("channel_id") == self._channel_id:
+                self._in_room = False
+                self._emit(Kicked())
+                self._spawn(self.leave())
         elif t == "voice_move":
             self._emit(
                 MoveRequested(
@@ -884,6 +898,7 @@ class Voice:
             # Lets the hub read voice_leave before the socket closes.
             await asyncio.sleep(0.1)
             for t in list(self._tasks):
-                t.cancel()
+                if t is not asyncio.current_task():
+                    t.cancel()
             await self._stream.close()
             self._emit_end()

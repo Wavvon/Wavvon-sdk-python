@@ -12,6 +12,9 @@ if TYPE_CHECKING:
     from ..models.get_user_profile_response_200_badges_item import (
         GetUserProfileResponse200BadgesItem,
     )
+    from ..models.get_user_profile_response_200_exit import (
+        GetUserProfileResponse200Exit,
+    )
     from ..models.get_user_profile_response_200_roles_item import (
         GetUserProfileResponse200RolesItem,
     )
@@ -30,6 +33,10 @@ class GetUserProfileResponse200:
         joined_at (int | Unset):
         roles (list[GetUserProfileResponse200RolesItem] | Unset):
         badges (list[GetUserProfileResponse200BadgesItem] | Unset):
+        former_member (bool | Unset): Left, kicked or banned. Every field but the name is then empty. Behind the
+            `members.former` capability.
+        exit_ (GetUserProfileResponse200Exit | Unset): How the membership ended. Present only for a former member, and
+            only to a caller who may kick or ban.
     """
 
     public_key: str | Unset = UNSET
@@ -38,6 +45,8 @@ class GetUserProfileResponse200:
     joined_at: int | Unset = UNSET
     roles: list[GetUserProfileResponse200RolesItem] | Unset = UNSET
     badges: list[GetUserProfileResponse200BadgesItem] | Unset = UNSET
+    former_member: bool | Unset = UNSET
+    exit_: GetUserProfileResponse200Exit | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -71,6 +80,12 @@ class GetUserProfileResponse200:
                 badges_item = badges_item_data.to_dict()
                 badges.append(badges_item)
 
+        former_member = self.former_member
+
+        exit_: dict[str, Any] | Unset = UNSET
+        if not isinstance(self.exit_, Unset):
+            exit_ = self.exit_.to_dict()
+
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update({})
@@ -86,6 +101,10 @@ class GetUserProfileResponse200:
             field_dict["roles"] = roles
         if badges is not UNSET:
             field_dict["badges"] = badges
+        if former_member is not UNSET:
+            field_dict["former_member"] = former_member
+        if exit_ is not UNSET:
+            field_dict["exit"] = exit_
 
         return field_dict
 
@@ -93,6 +112,9 @@ class GetUserProfileResponse200:
     def from_dict(cls, src_dict: Mapping[str, Any]) -> Self:
         from ..models.get_user_profile_response_200_badges_item import (
             GetUserProfileResponse200BadgesItem,
+        )
+        from ..models.get_user_profile_response_200_exit import (
+            GetUserProfileResponse200Exit,
         )
         from ..models.get_user_profile_response_200_roles_item import (
             GetUserProfileResponse200RolesItem,
@@ -143,6 +165,15 @@ class GetUserProfileResponse200:
 
                 badges.append(badges_item)
 
+        former_member = d.pop("former_member", UNSET)
+
+        _exit_ = d.pop("exit", UNSET)
+        exit_: GetUserProfileResponse200Exit | Unset
+        if isinstance(_exit_, Unset):
+            exit_ = UNSET
+        else:
+            exit_ = GetUserProfileResponse200Exit.from_dict(_exit_)
+
         get_user_profile_response_200 = cls(
             public_key=public_key,
             display_name=display_name,
@@ -150,6 +181,8 @@ class GetUserProfileResponse200:
             joined_at=joined_at,
             roles=roles,
             badges=badges,
+            former_member=former_member,
+            exit_=exit_,
         )
 
         get_user_profile_response_200.additional_properties = d

@@ -7,6 +7,7 @@ import logging
 from collections.abc import Awaitable, Callable
 from typing import TYPE_CHECKING, Any, Literal, Protocol, TypedDict, cast
 
+from .errors import HubError
 from .retry import RetryOptions, backoff_delay
 
 if TYPE_CHECKING:
@@ -292,6 +293,10 @@ class EventStream:
         self._tasks: set[asyncio.Task[Any]] = set()
         self.last_seq: int | None = since_seq
         """Highest hub_event seq seen (or the hub's live seq at first connect)."""
+        self.ended_by: HubError | None = None
+        """Why the stream closed on its own: the hub refused a fresh login (401/403),
+        which is what a kick, a ban or leaving the hub looks like. None while
+        running and after `close()`."""
         self._runner = asyncio.get_running_loop().create_task(self._run())
 
     @property
@@ -411,5 +416,13 @@ class EventStream:
                 # fresh session costs one login and rules out the token.
                 try:
                     await self._reauthenticate()
+                except HubError as e:
+                    # Membership ended: reconnecting would only knock on a closed door.
+                    if e.status in (401, 403):
+                        self.ended_by = e
+                        self._stopped = True
+                        self._set_state("closed")
+                        return
+                    log.debug("wavvon: re-authentication failed: %r", e)
                 except Exception as e:
                     log.debug("wavvon: re-authentication failed: %r", e)

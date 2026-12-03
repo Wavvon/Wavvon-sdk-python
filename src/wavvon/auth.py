@@ -95,16 +95,21 @@ async def authenticate(
     identity: Identity,
     *,
     invite_code: str | None = None,
+    certifications: list[Any] | None = None,
     retry: RetryOptions | None = None,
     http: httpx.AsyncClient | None = None,
 ) -> Session:
     """Challenge, sign, verify. A transient failure at either step restarts from
     a fresh challenge, because the hub drops a pending challenge as soon as
     verify reads it. `invite_code` is needed once, on an invite_only hub.
+    `certifications` are certificates from issuers the hub trusts, for its fast
+    lane past the lobby and approval; the hub confirms each with its issuer.
     `http` is used as given and left open; without it one is made and closed."""
     if http is None:
         async with httpx.AsyncClient(timeout=None) as own:
-            return await authenticate(hub_url, identity, invite_code=invite_code, retry=retry, http=own)
+            return await authenticate(
+                hub_url, identity, invite_code=invite_code, certifications=certifications, retry=retry, http=own
+            )
     base = hub_url.rstrip("/")
     server_pubkey: str | None = None
 
@@ -129,6 +134,8 @@ async def authenticate(
         }
         if invite_code is not None:
             verify["invite_code"] = invite_code
+        if certifications:
+            verify["certifications"] = certifications
         return await http.post(f"{base}/auth/verify", json=verify)
 
     res = await fetch_with_retry(attempt, retry)
