@@ -1,37 +1,38 @@
 from http import HTTPStatus
 from typing import Any
+from urllib.parse import quote
 
 import httpx
 
 from ... import errors
 from ...client import AuthenticatedClient, Client
-from ...models.update_admin_settings_pow_body import UpdateAdminSettingsPowBody
 from ...types import Response
 
 
 def _get_kwargs(
-    *,
-    body: UpdateAdminSettingsPowBody,
+    id: str,
 ) -> dict[str, Any]:
-    headers: dict[str, Any] = {}
 
     _kwargs: dict[str, Any] = {
-        "method": "patch",
-        "url": "/admin/settings/pow",
+        "method": "post",
+        "url": "/moderation/banlist-flags/{id}/dismiss".format(
+            id=quote(str(id), safe=""),
+        ),
     }
 
-    _kwargs["json"] = body.to_dict()
-
-    headers["Content-Type"] = "application/json"
-
-    _kwargs["headers"] = headers
     return _kwargs
 
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
 ) -> Any | None:
-    if response.status_code == 200:
+    if response.status_code == 204:
+        return None
+
+    if response.status_code == 403:
+        return None
+
+    if response.status_code == 404:
         return None
 
     if client.raise_on_unexpected_status:
@@ -52,14 +53,14 @@ def _build_response(
 
 
 def sync_detailed(
+    id: str,
     *,
     client: AuthenticatedClient | Client,
-    body: UpdateAdminSettingsPowBody,
 ) -> Response[Any]:
-    """Update the minimum PoW level (admin)
+    """Mark a soft-flag item as seen
 
     Args:
-        body (UpdateAdminSettingsPowBody):
+        id (str):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -70,7 +71,7 @@ def sync_detailed(
     """
 
     kwargs = _get_kwargs(
-        body=body,
+        id=id,
     )
 
     response = client.get_httpx_client().request(
@@ -81,14 +82,14 @@ def sync_detailed(
 
 
 async def asyncio_detailed(
+    id: str,
     *,
     client: AuthenticatedClient | Client,
-    body: UpdateAdminSettingsPowBody,
 ) -> Response[Any]:
-    """Update the minimum PoW level (admin)
+    """Mark a soft-flag item as seen
 
     Args:
-        body (UpdateAdminSettingsPowBody):
+        id (str):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -99,7 +100,7 @@ async def asyncio_detailed(
     """
 
     kwargs = _get_kwargs(
-        body=body,
+        id=id,
     )
 
     response = await client.get_async_httpx_client().request(**kwargs)

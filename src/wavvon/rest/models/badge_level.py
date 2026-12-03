@@ -13,9 +13,9 @@ T = TypeVar("T", bound="BadgeLevel")
 class BadgeLevel:
     """
     Attributes:
-        level (int): 1-based
+        level (int): 1-based, in threshold order.
         name (str):
-        threshold (int): Seconds for member_age
+        threshold (int): Seconds for member_age, online, voice and role_held; a count for messages and active_days.
     """
 
     level: int

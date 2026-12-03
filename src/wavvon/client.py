@@ -111,7 +111,8 @@ class WavvonClient:
 
     `seed` is a 32-byte Ed25519 seed (hex or bytes) and is never sent
     anywhere; pass `identity` instead to sign elsewhere. `invite_code` admits
-    the program on an invite_only hub. `transport` and `ws_connect` are seams
+    the program on an invite_only hub. `certifications` are presented at every
+    login (see `authenticate`). `transport` and `ws_connect` are seams
     for tests and custom networking."""
 
     def __init__(
@@ -121,6 +122,7 @@ class WavvonClient:
         seed: str | bytes | None = None,
         identity: Identity | None = None,
         invite_code: str | None = None,
+        certifications: list[Any] | None = None,
         retry: RetryOptions | None = None,
         transport: httpx.AsyncBaseTransport | None = None,
         ws_connect: WebSocketConnect | None = None,
@@ -134,6 +136,7 @@ class WavvonClient:
         else:
             raise ValueError("WavvonClient needs a seed or an identity")
         self._invite_code = invite_code
+        self._certifications = certifications
         self.store: StateStore = store or MemoryStore()
         """DH pins, DM ratchet sessions and group chains. In memory by default; pass
         `store` to keep them across restarts."""
@@ -197,6 +200,7 @@ class WavvonClient:
                 self.hub_url,
                 self.identity,
                 invite_code=self._invite_code,
+                certifications=self._certifications,
                 retry=self._retry,
                 http=self._plain,
             )
