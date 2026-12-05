@@ -3,13 +3,22 @@
 from .accept_pending_alliance_invite_body import AcceptPendingAllianceInviteBody
 from .add_sticker_to_pack_files_body import AddStickerToPackFilesBody
 from .add_sticker_to_pack_json_body import AddStickerToPackJsonBody
+from .admin_app import AdminApp
+from .admin_app_added_by import AdminAppAddedBy
+from .admin_app_commands_item import AdminAppCommandsItem
+from .admin_app_role import AdminAppRole
+from .admin_app_roles_item import AdminAppRolesItem
 from .admin_sticker import AdminSticker
 from .admin_sticker_state import AdminStickerState
 from .alliance_info import AllianceInfo
+from .alliance_role import AllianceRole
+from .alliance_role_entry import AllianceRoleEntry
 from .alliance_voice_grant import AllianceVoiceGrant
 from .alliance_voice_grant_payload import AllianceVoiceGrantPayload
 from .app_command_def import AppCommandDef
 from .app_command_def_scope import AppCommandDefScope
+from .app_need import AppNeed
+from .app_need_status import AppNeedStatus
 from .app_registration import AppRegistration
 from .app_registration_commands_item import AppRegistrationCommandsItem
 from .app_subscription import AppSubscription
@@ -59,12 +68,6 @@ from .create_admin_webhook_body import CreateAdminWebhookBody
 from .create_admin_webhook_response_201 import CreateAdminWebhookResponse201
 from .create_alliance_body import CreateAllianceBody
 from .create_alliance_channel_body import CreateAllianceChannelBody
-from .create_alliance_channel_body_forum_remote_write import (
-    CreateAllianceChannelBodyForumRemoteWrite,
-)
-from .create_alliance_channel_body_voice_remote_join import (
-    CreateAllianceChannelBodyVoiceRemoteJoin,
-)
 from .create_alliance_channel_message_body import CreateAllianceChannelMessageBody
 from .create_alliance_channel_post_body import CreateAllianceChannelPostBody
 from .create_alliance_channel_post_body_attachments_item import (
@@ -78,6 +81,7 @@ from .create_alliance_channel_post_reply_body_attachments_item import (
     CreateAllianceChannelPostReplyBodyAttachmentsItem,
 )
 from .create_alliance_push_invite_body import CreateAlliancePushInviteBody
+from .create_alliance_role_body import CreateAllianceRoleBody
 from .create_alliance_voice_grant_body import CreateAllianceVoiceGrantBody
 from .create_alliance_voice_grant_response_200 import (
     CreateAllianceVoiceGrantResponse200,
@@ -142,6 +146,11 @@ from .create_soundboard_sound_body import CreateSoundboardSoundBody
 from .create_soundboard_sound_response_201 import CreateSoundboardSoundResponse201
 from .create_sticker_pack_body import CreateStickerPackBody
 from .create_ws_ticket_response_200 import CreateWsTicketResponse200
+from .crest import Crest
+from .crest_level import CrestLevel
+from .crest_level_kind import CrestLevelKind
+from .crest_policy import CrestPolicy
+from .crest_policy_policy import CrestPolicyPolicy
 from .delete_admin_banlist_sources_body import DeleteAdminBanlistSourcesBody
 from .delete_federation_alliance_member_body import DeleteFederationAllianceMemberBody
 from .delete_federation_forum_channel_post_body import (
@@ -186,9 +195,6 @@ from .get_admin_settings_banlist_response_200 import GetAdminSettingsBanlistResp
 from .get_admin_settings_banlist_response_200_sources_item import (
     GetAdminSettingsBanlistResponse200SourcesItem,
 )
-from .get_admin_settings_moderation_response_200 import (
-    GetAdminSettingsModerationResponse200,
-)
 from .get_admin_settings_tags_response_200 import GetAdminSettingsTagsResponse200
 from .get_application_status_response_200 import GetApplicationStatusResponse200
 from .get_application_status_response_200_state import (
@@ -204,6 +210,7 @@ from .get_federation_banlist_response_200_payload_entries_item import (
 )
 from .get_federation_listing_response_200 import GetFederationListingResponse200
 from .get_health_response_200 import GetHealthResponse200
+from .get_held_crest_response_200 import GetHeldCrestResponse200
 from .get_join_invite_response_200 import GetJoinInviteResponse200
 from .get_moderation_history_response_200 import GetModerationHistoryResponse200
 from .get_moderation_history_response_200_entries_item import (
@@ -222,6 +229,7 @@ from .get_recovery_rotation_request_response_200 import (
 from .get_recovery_rotation_request_response_200_status import (
     GetRecoveryRotationRequestResponse200Status,
 )
+from .get_soundboard_settings_response_200 import GetSoundboardSettingsResponse200
 from .get_sticker_usage_response_200 import GetStickerUsageResponse200
 from .get_sticker_usage_response_200_copies import GetStickerUsageResponse200Copies
 from .get_sticker_usage_response_200_packs import GetStickerUsageResponse200Packs
@@ -244,6 +252,10 @@ from .hub_info_badges_item import HubInfoBadgesItem
 from .hub_info_cert_requirement import HubInfoCertRequirement
 from .hub_info_cert_requirement_others import HubInfoCertRequirementOthers
 from .hub_info_challenge_mode import HubInfoChallengeMode
+from .hub_info_message_disclosures_item import HubInfoMessageDisclosuresItem
+from .hub_info_message_disclosures_item_channels_item import (
+    HubInfoMessageDisclosuresItemChannelsItem,
+)
 from .hub_info_rotation import HubInfoRotation
 from .hub_info_theme import HubInfoTheme
 from .hub_language_pack import HubLanguagePack
@@ -307,6 +319,9 @@ from .list_alliance_managers_response_200_item import (
     ListAllianceManagersResponse200Item,
 )
 from .list_alliance_people_response_200_item import ListAlliancePeopleResponse200Item
+from .list_alliance_role_holders_response_200_item import (
+    ListAllianceRoleHoldersResponse200Item,
+)
 from .list_apps_response_200_item import ListAppsResponse200Item
 from .list_apps_response_200_item_commands_item import (
     ListAppsResponse200ItemCommandsItem,
@@ -321,6 +336,12 @@ from .list_banlist_flags_response_200_item_status import (
 from .list_banlist_flags_status import ListBanlistFlagsStatus
 from .list_channel_bans_response_200_item import ListChannelBansResponse200Item
 from .list_channel_permissions_response_200 import ListChannelPermissionsResponse200
+from .list_channel_permissions_response_200_alliance_roles_item import (
+    ListChannelPermissionsResponse200AllianceRolesItem,
+)
+from .list_channel_permissions_response_200_alliance_roles_item_overwrites import (
+    ListChannelPermissionsResponse200AllianceRolesItemOverwrites,
+)
 from .list_channel_permissions_response_200_roles_item import (
     ListChannelPermissionsResponse200RolesItem,
 )
@@ -411,6 +432,10 @@ from .post_summary import PostSummary
 from .post_summary_tags_item import PostSummaryTagsItem
 from .preview_badge_def_response_200 import PreviewBadgeDefResponse200
 from .public_hub_entry import PublicHubEntry
+from .push_federation_alliance_roles_body import PushFederationAllianceRolesBody
+from .put_crest_body import PutCrestBody
+from .put_crest_body_levels_item import PutCrestBodyLevelsItem
+from .put_crest_body_levels_item_kind import PutCrestBodyLevelsItemKind
 from .put_hub_default_language_body import PutHubDefaultLanguageBody
 from .put_hub_theme_response_200 import PutHubThemeResponse200
 from .put_push_subscription_body import PutPushSubscriptionBody
@@ -511,8 +536,8 @@ from .update_admin_settings_certs_body_cert_others import (
     UpdateAdminSettingsCertsBodyCertOthers,
 )
 from .update_admin_settings_listing_body import UpdateAdminSettingsListingBody
-from .update_admin_settings_moderation_body import UpdateAdminSettingsModerationBody
 from .update_admin_settings_tags_body import UpdateAdminSettingsTagsBody
+from .update_alliance_role_body import UpdateAllianceRoleBody
 from .update_badge_def_body import UpdateBadgeDefBody
 from .update_channel_body import UpdateChannelBody
 from .update_channel_body_channel_type import UpdateChannelBodyChannelType
@@ -526,6 +551,8 @@ from .update_hub_icon_body import UpdateHubIconBody
 from .update_me_body import UpdateMeBody
 from .update_role_body import UpdateRoleBody
 from .update_role_category_body import UpdateRoleCategoryBody
+from .update_soundboard_settings_body import UpdateSoundboardSettingsBody
+from .update_soundboard_settings_response_200 import UpdateSoundboardSettingsResponse200
 from .update_tag_body import UpdateTagBody
 from .upload_channel_file_body import UploadChannelFileBody
 from .user_info import UserInfo
@@ -540,18 +567,29 @@ from .widget_data_members_item import WidgetDataMembersItem
 from .widget_data_voice_item import WidgetDataVoiceItem
 from .widget_settings import WidgetSettings
 from .widget_settings_mode import WidgetSettingsMode
+from .worn_crest import WornCrest
+from .worn_crest_kind import WornCrestKind
 
 __all__ = (
     "AcceptPendingAllianceInviteBody",
     "AddStickerToPackFilesBody",
     "AddStickerToPackJsonBody",
+    "AdminApp",
+    "AdminAppAddedBy",
+    "AdminAppCommandsItem",
+    "AdminAppRole",
+    "AdminAppRolesItem",
     "AdminSticker",
     "AdminStickerState",
     "AllianceInfo",
+    "AllianceRole",
+    "AllianceRoleEntry",
     "AllianceVoiceGrant",
     "AllianceVoiceGrantPayload",
     "AppCommandDef",
     "AppCommandDefScope",
+    "AppNeed",
+    "AppNeedStatus",
     "AppRegistration",
     "AppRegistrationCommandsItem",
     "AppSubscription",
@@ -593,8 +631,6 @@ __all__ = (
     "CreateAdminWebhookResponse201",
     "CreateAllianceBody",
     "CreateAllianceChannelBody",
-    "CreateAllianceChannelBodyForumRemoteWrite",
-    "CreateAllianceChannelBodyVoiceRemoteJoin",
     "CreateAllianceChannelMessageBody",
     "CreateAllianceChannelPostBody",
     "CreateAllianceChannelPostBodyAttachmentsItem",
@@ -602,6 +638,7 @@ __all__ = (
     "CreateAllianceChannelPostReplyBody",
     "CreateAllianceChannelPostReplyBodyAttachmentsItem",
     "CreateAlliancePushInviteBody",
+    "CreateAllianceRoleBody",
     "CreateAllianceVoiceGrantBody",
     "CreateAllianceVoiceGrantResponse200",
     "CreateAllianceVoiceGrantResponse200Grant",
@@ -654,6 +691,11 @@ __all__ = (
     "CreateSoundboardSoundResponse201",
     "CreateStickerPackBody",
     "CreateWsTicketResponse200",
+    "Crest",
+    "CrestLevel",
+    "CrestLevelKind",
+    "CrestPolicy",
+    "CrestPolicyPolicy",
     "DeleteAdminBanlistSourcesBody",
     "DeleteFederationAllianceMemberBody",
     "DeleteFederationForumChannelPostBody",
@@ -682,7 +724,6 @@ __all__ = (
     "GameLaunchCard",
     "GetAdminSettingsBanlistResponse200",
     "GetAdminSettingsBanlistResponse200SourcesItem",
-    "GetAdminSettingsModerationResponse200",
     "GetAdminSettingsTagsResponse200",
     "GetApplicationStatusResponse200",
     "GetApplicationStatusResponse200State",
@@ -692,6 +733,7 @@ __all__ = (
     "GetFederationBanlistResponse200PayloadEntriesItem",
     "GetFederationListingResponse200",
     "GetHealthResponse200",
+    "GetHeldCrestResponse200",
     "GetJoinInviteResponse200",
     "GetModerationHistoryResponse200",
     "GetModerationHistoryResponse200EntriesItem",
@@ -702,6 +744,7 @@ __all__ = (
     "GetPushVapidKeyResponse200",
     "GetRecoveryRotationRequestResponse200",
     "GetRecoveryRotationRequestResponse200Status",
+    "GetSoundboardSettingsResponse200",
     "GetStickerUsageResponse200",
     "GetStickerUsageResponse200Copies",
     "GetStickerUsageResponse200Packs",
@@ -722,6 +765,8 @@ __all__ = (
     "HubInfoCertRequirement",
     "HubInfoCertRequirementOthers",
     "HubInfoChallengeMode",
+    "HubInfoMessageDisclosuresItem",
+    "HubInfoMessageDisclosuresItemChannelsItem",
     "HubInfoRotation",
     "HubInfoTheme",
     "HubLanguagePack",
@@ -757,6 +802,7 @@ __all__ = (
     "ListAdminWebhooksResponse200Item",
     "ListAllianceManagersResponse200Item",
     "ListAlliancePeopleResponse200Item",
+    "ListAllianceRoleHoldersResponse200Item",
     "ListAppsResponse200Item",
     "ListAppsResponse200ItemCommandsItem",
     "ListAppsResponse200ItemGame",
@@ -767,6 +813,8 @@ __all__ = (
     "ListBanlistFlagsStatus",
     "ListChannelBansResponse200Item",
     "ListChannelPermissionsResponse200",
+    "ListChannelPermissionsResponse200AllianceRolesItem",
+    "ListChannelPermissionsResponse200AllianceRolesItemOverwrites",
     "ListChannelPermissionsResponse200RolesItem",
     "ListChannelPermissionsResponse200RolesItemOverwrites",
     "ListChannelPinsResponse200Item",
@@ -823,6 +871,10 @@ __all__ = (
     "PostSummaryTagsItem",
     "PreviewBadgeDefResponse200",
     "PublicHubEntry",
+    "PushFederationAllianceRolesBody",
+    "PutCrestBody",
+    "PutCrestBodyLevelsItem",
+    "PutCrestBodyLevelsItemKind",
     "PutHubDefaultLanguageBody",
     "PutHubThemeResponse200",
     "PutPushSubscriptionBody",
@@ -903,8 +955,8 @@ __all__ = (
     "UpdateAdminSettingsCertsBodyCertIssuerUrls",
     "UpdateAdminSettingsCertsBodyCertOthers",
     "UpdateAdminSettingsListingBody",
-    "UpdateAdminSettingsModerationBody",
     "UpdateAdminSettingsTagsBody",
+    "UpdateAllianceRoleBody",
     "UpdateBadgeDefBody",
     "UpdateChannelBody",
     "UpdateChannelBodyChannelType",
@@ -918,6 +970,8 @@ __all__ = (
     "UpdateMeBody",
     "UpdateRoleBody",
     "UpdateRoleCategoryBody",
+    "UpdateSoundboardSettingsBody",
+    "UpdateSoundboardSettingsResponse200",
     "UpdateTagBody",
     "UploadChannelFileBody",
     "UserInfo",
@@ -932,4 +986,6 @@ __all__ = (
     "WidgetDataVoiceItem",
     "WidgetSettings",
     "WidgetSettingsMode",
+    "WornCrest",
+    "WornCrestKind",
 )

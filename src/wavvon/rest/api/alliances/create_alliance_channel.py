@@ -38,9 +38,6 @@ def _parse_response(
     if response.status_code == 200:
         return None
 
-    if response.status_code == 400:
-        return None
-
     if response.status_code == 403:
         return None
 
@@ -74,11 +71,13 @@ def sync_detailed(
 
      Needs **both**: the right to act on this alliance (`alliances.manage` or the alliance's own grant
     list) and `channels.manage` on the channel being shared — sharing exposes a channel to people
-    outside this hub, so managing one federation link must not be enough to do it alone. Also the way
-    the per-share policies are changed: re-sharing a channel with `forum_remote_write` or
-    `voice_remote_join` set updates that policy. An omitted policy is left as it stands, so a re-share
-    to flip `include_descendants` does not silently reset one. `include_descendants` is NOT omit-safe —
-    it always takes the value sent.
+    outside this hub, so managing one federation link must not be enough to do it alone. A shared
+    channel is only added or removed: what visitors from allied hubs may do in it is set in the
+    channel's permissions, on the base role "Alleati" and the alliance roles (`PUT
+    /channels/{channel_id}/permissions/{role_id}`). The first time a channel is shared, "Alleati" is
+    given `messages.read`, `messages.send` and `voice.join` on it, which is what the old defaults
+    allowed; a channel that already has permissions set for the alliance keeps them.
+    `include_descendants` always takes the value sent.
 
     Args:
         alliance_id (str):
@@ -114,11 +113,13 @@ async def asyncio_detailed(
 
      Needs **both**: the right to act on this alliance (`alliances.manage` or the alliance's own grant
     list) and `channels.manage` on the channel being shared — sharing exposes a channel to people
-    outside this hub, so managing one federation link must not be enough to do it alone. Also the way
-    the per-share policies are changed: re-sharing a channel with `forum_remote_write` or
-    `voice_remote_join` set updates that policy. An omitted policy is left as it stands, so a re-share
-    to flip `include_descendants` does not silently reset one. `include_descendants` is NOT omit-safe —
-    it always takes the value sent.
+    outside this hub, so managing one federation link must not be enough to do it alone. A shared
+    channel is only added or removed: what visitors from allied hubs may do in it is set in the
+    channel's permissions, on the base role "Alleati" and the alliance roles (`PUT
+    /channels/{channel_id}/permissions/{role_id}`). The first time a channel is shared, "Alleati" is
+    given `messages.read`, `messages.send` and `voice.join` on it, which is what the old defaults
+    allowed; a channel that already has permissions set for the alliance keeps them.
+    `include_descendants` always takes the value sent.
 
     Args:
         alliance_id (str):

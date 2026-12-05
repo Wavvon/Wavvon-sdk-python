@@ -92,7 +92,10 @@ def sync_detailed(
     remote channel — the caller is a member here, approved and not muted — and
     resolves the owning hub by asking each alliance member which shared
     channels it owns. Every channel fact is re-checked by the owning hub
-    against its own shared set on redemption.
+    against its own shared set on redemption. The grant states the alliance
+    roles the member holds here (`alliance_role_ids`, omitted when empty);
+    the owning hub admits the visitor only if the channel grants `voice.join`
+    to "Alleati" or to one of them.
 
     Args:
         alliance_id (str):
@@ -134,7 +137,10 @@ def sync(
     remote channel — the caller is a member here, approved and not muted — and
     resolves the owning hub by asking each alliance member which shared
     channels it owns. Every channel fact is re-checked by the owning hub
-    against its own shared set on redemption.
+    against its own shared set on redemption. The grant states the alliance
+    roles the member holds here (`alliance_role_ids`, omitted when empty);
+    the owning hub admits the visitor only if the channel grants `voice.join`
+    to "Alleati" or to one of them.
 
     Args:
         alliance_id (str):
@@ -171,7 +177,10 @@ async def asyncio_detailed(
     remote channel — the caller is a member here, approved and not muted — and
     resolves the owning hub by asking each alliance member which shared
     channels it owns. Every channel fact is re-checked by the owning hub
-    against its own shared set on redemption.
+    against its own shared set on redemption. The grant states the alliance
+    roles the member holds here (`alliance_role_ids`, omitted when empty);
+    the owning hub admits the visitor only if the channel grants `voice.join`
+    to "Alleati" or to one of them.
 
     Args:
         alliance_id (str):
@@ -211,7 +220,10 @@ async def asyncio(
     remote channel — the caller is a member here, approved and not muted — and
     resolves the owning hub by asking each alliance member which shared
     channels it owns. Every channel fact is re-checked by the owning hub
-    against its own shared set on redemption.
+    against its own shared set on redemption. The grant states the alliance
+    roles the member holds here (`alliance_role_ids`, omitted when empty);
+    the owning hub admits the visitor only if the channel grants `voice.join`
+    to "Alleati" or to one of them.
 
     Args:
         alliance_id (str):

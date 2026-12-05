@@ -1,8 +1,9 @@
 from enum import StrEnum
 
 
-class CreateAllianceChannelBodyVoiceRemoteJoin(StrEnum):
-    ALLOWED = "allowed"
+class CrestPolicyPolicy(StrEnum):
+    ALL = "all"
+    ALLIES = "allies"
     NONE = "none"
 
     def __str__(self) -> str:

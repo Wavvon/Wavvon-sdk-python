@@ -20,6 +20,8 @@ class UpdateMeBody:
     """
     Attributes:
         display_name (str | Unset):
+        crest_hub_url (str | Unset): The hub whose crest to wear here; empty for none. Refused (400) when that hub says
+            the caller holds none.
         avatar (None | str | Unset):
         bio (str | Unset):
         pronouns (str | Unset):
@@ -38,6 +40,7 @@ class UpdateMeBody:
     """
 
     display_name: str | Unset = UNSET
+    crest_hub_url: str | Unset = UNSET
     avatar: None | str | Unset = UNSET
     bio: str | Unset = UNSET
     pronouns: str | Unset = UNSET
@@ -55,6 +58,8 @@ class UpdateMeBody:
 
     def to_dict(self) -> dict[str, Any]:
         display_name = self.display_name
+
+        crest_hub_url = self.crest_hub_url
 
         avatar: None | str | Unset
         if isinstance(self.avatar, Unset):
@@ -96,6 +101,8 @@ class UpdateMeBody:
         field_dict.update({})
         if display_name is not UNSET:
             field_dict["display_name"] = display_name
+        if crest_hub_url is not UNSET:
+            field_dict["crest_hub_url"] = crest_hub_url
         if avatar is not UNSET:
             field_dict["avatar"] = avatar
         if bio is not UNSET:
@@ -131,6 +138,8 @@ class UpdateMeBody:
 
         d = dict(src_dict)
         display_name = d.pop("display_name", UNSET)
+
+        crest_hub_url = d.pop("crest_hub_url", UNSET)
 
         def _parse_avatar(data: object) -> None | str | Unset:
             if data is None:
@@ -174,6 +183,7 @@ class UpdateMeBody:
 
         update_me_body = cls(
             display_name=display_name,
+            crest_hub_url=crest_hub_url,
             avatar=avatar,
             bio=bio,
             pronouns=pronouns,

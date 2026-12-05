@@ -40,6 +40,9 @@ def _parse_response(
     if response.status_code == 200:
         return None
 
+    if response.status_code == 400:
+        return None
+
     if response.status_code == 403:
         return None
 
@@ -70,7 +73,10 @@ def sync_detailed(
     """Replace a role's permission overwrites on a channel (manage_roles)
 
      Cannot grant `admin` via an overwrite, cannot edit a role at or above the caller's own priority, and
-    can only allow permissions the caller effectively holds on the channel.
+    can only allow permissions the caller effectively holds on the channel. `role_id` may also be an
+    alliance role id or the base role of an alliance (`alleati-{alliance_id}`): then only channel-scoped
+    permissions may be named, and never `moderation.ban.temporary` or `moderation.ban.permanent`; a hub-
+    scoped permission is refused with 400.
 
     Args:
         channel_id (str):
@@ -108,7 +114,10 @@ async def asyncio_detailed(
     """Replace a role's permission overwrites on a channel (manage_roles)
 
      Cannot grant `admin` via an overwrite, cannot edit a role at or above the caller's own priority, and
-    can only allow permissions the caller effectively holds on the channel.
+    can only allow permissions the caller effectively holds on the channel. `role_id` may also be an
+    alliance role id or the base role of an alliance (`alleati-{alliance_id}`): then only channel-scoped
+    permissions may be named, and never `moderation.ban.temporary` or `moderation.ban.permanent`; a hub-
+    scoped permission is refused with 400.
 
     Args:
         channel_id (str):
