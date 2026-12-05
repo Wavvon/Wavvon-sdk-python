@@ -12,6 +12,7 @@ from ..types import UNSET, Unset
 if TYPE_CHECKING:
     from ..models.hub_info_badges_item import HubInfoBadgesItem
     from ..models.hub_info_cert_requirement import HubInfoCertRequirement
+    from ..models.hub_info_message_disclosures_item import HubInfoMessageDisclosuresItem
     from ..models.hub_info_rotation import HubInfoRotation
     from ..models.hub_info_theme import HubInfoTheme
     from ..models.hub_languages import HubLanguages
@@ -65,7 +66,12 @@ class HubInfo:
         theme (HubInfoTheme | Unset): The hub default theme (`hub.theme`), present while one is set. The package is at
             `/hub/theme/{sha256}` and, when `has_preview`, its preview image at `/hub/theme/{sha256}/preview`.
         languages (HubLanguages | Unset):
+        message_disclosures (list[HubInfoMessageDisclosuresItem] | Unset): Capability `webhooks.disclosure`. One entry
+            per active outgoing webhook subscribed to a `message.*` event: where message content leaves the hub. Derived
+            from the subscriptions, never a setting, so an admin cannot switch it off. Webhooks that receive no message
+            content are not listed. Omitted while the list is empty.
         farm_url (str | Unset): When present, send `/auth/*` here instead of to the hub. Omitted unless set.
+        spoken_languages (list[str] | Unset): Language codes spoken on the hub.
         cert_requirement (HubInfoCertRequirement | Unset): Which certificates take a newcomer through the fast lane (no
             lobby, approval or challenge). Omitted while both trust lists are empty.
         sfu_url (str | Unset): Omitted unless the hub runs an SFU.
@@ -73,8 +79,6 @@ class HubInfo:
             ceremony (see `GET /key-rotation`). Omitted when no rotation is in progress.
         lan_tls (str | Unset): Omitted unless set.
         lan_fingerprint (str | Unset): Omitted unless set.
-        welcome_label (str | Unset): Omitted unless set.
-        welcome_invite_url (str | Unset): Omitted unless set.
         farewell_label (str | Unset): Omitted unless set.
         timezone (str | Unset): Omitted unless set.
         stream_limits (StreamLimits | Unset): The most a screen share or camera may declare in `screen_share_start`
@@ -102,14 +106,14 @@ class HubInfo:
     landing: Landing | Unset = UNSET
     theme: HubInfoTheme | Unset = UNSET
     languages: HubLanguages | Unset = UNSET
+    message_disclosures: list[HubInfoMessageDisclosuresItem] | Unset = UNSET
     farm_url: str | Unset = UNSET
+    spoken_languages: list[str] | Unset = UNSET
     cert_requirement: HubInfoCertRequirement | Unset = UNSET
     sfu_url: str | Unset = UNSET
     rotation: HubInfoRotation | Unset = UNSET
     lan_tls: str | Unset = UNSET
     lan_fingerprint: str | Unset = UNSET
-    welcome_label: str | Unset = UNSET
-    welcome_invite_url: str | Unset = UNSET
     farewell_label: str | Unset = UNSET
     timezone: str | Unset = UNSET
     stream_limits: StreamLimits | Unset = UNSET
@@ -167,7 +171,18 @@ class HubInfo:
         if not isinstance(self.languages, Unset):
             languages = self.languages.to_dict()
 
+        message_disclosures: list[dict[str, Any]] | Unset = UNSET
+        if not isinstance(self.message_disclosures, Unset):
+            message_disclosures = []
+            for message_disclosures_item_data in self.message_disclosures:
+                message_disclosures_item = message_disclosures_item_data.to_dict()
+                message_disclosures.append(message_disclosures_item)
+
         farm_url = self.farm_url
+
+        spoken_languages: list[str] | Unset = UNSET
+        if not isinstance(self.spoken_languages, Unset):
+            spoken_languages = self.spoken_languages
 
         cert_requirement: dict[str, Any] | Unset = UNSET
         if not isinstance(self.cert_requirement, Unset):
@@ -182,10 +197,6 @@ class HubInfo:
         lan_tls = self.lan_tls
 
         lan_fingerprint = self.lan_fingerprint
-
-        welcome_label = self.welcome_label
-
-        welcome_invite_url = self.welcome_invite_url
 
         farewell_label = self.farewell_label
 
@@ -225,8 +236,12 @@ class HubInfo:
             field_dict["theme"] = theme
         if languages is not UNSET:
             field_dict["languages"] = languages
+        if message_disclosures is not UNSET:
+            field_dict["message_disclosures"] = message_disclosures
         if farm_url is not UNSET:
             field_dict["farm_url"] = farm_url
+        if spoken_languages is not UNSET:
+            field_dict["spoken_languages"] = spoken_languages
         if cert_requirement is not UNSET:
             field_dict["cert_requirement"] = cert_requirement
         if sfu_url is not UNSET:
@@ -237,10 +252,6 @@ class HubInfo:
             field_dict["lan_tls"] = lan_tls
         if lan_fingerprint is not UNSET:
             field_dict["lan_fingerprint"] = lan_fingerprint
-        if welcome_label is not UNSET:
-            field_dict["welcome_label"] = welcome_label
-        if welcome_invite_url is not UNSET:
-            field_dict["welcome_invite_url"] = welcome_invite_url
         if farewell_label is not UNSET:
             field_dict["farewell_label"] = farewell_label
         if timezone is not UNSET:
@@ -254,6 +265,9 @@ class HubInfo:
     def from_dict(cls, src_dict: Mapping[str, Any]) -> Self:
         from ..models.hub_info_badges_item import HubInfoBadgesItem
         from ..models.hub_info_cert_requirement import HubInfoCertRequirement
+        from ..models.hub_info_message_disclosures_item import (
+            HubInfoMessageDisclosuresItem,
+        )
         from ..models.hub_info_rotation import HubInfoRotation
         from ..models.hub_info_theme import HubInfoTheme
         from ..models.hub_languages import HubLanguages
@@ -331,7 +345,20 @@ class HubInfo:
         else:
             languages = HubLanguages.from_dict(_languages)
 
+        _message_disclosures = d.pop("message_disclosures", UNSET)
+        message_disclosures: list[HubInfoMessageDisclosuresItem] | Unset = UNSET
+        if _message_disclosures is not UNSET:
+            message_disclosures = []
+            for message_disclosures_item_data in _message_disclosures:
+                message_disclosures_item = HubInfoMessageDisclosuresItem.from_dict(
+                    message_disclosures_item_data
+                )
+
+                message_disclosures.append(message_disclosures_item)
+
         farm_url = d.pop("farm_url", UNSET)
+
+        spoken_languages = cast(list[str], d.pop("spoken_languages", UNSET))
 
         _cert_requirement = d.pop("cert_requirement", UNSET)
         cert_requirement: HubInfoCertRequirement | Unset
@@ -352,10 +379,6 @@ class HubInfo:
         lan_tls = d.pop("lan_tls", UNSET)
 
         lan_fingerprint = d.pop("lan_fingerprint", UNSET)
-
-        welcome_label = d.pop("welcome_label", UNSET)
-
-        welcome_invite_url = d.pop("welcome_invite_url", UNSET)
 
         farewell_label = d.pop("farewell_label", UNSET)
 
@@ -389,14 +412,14 @@ class HubInfo:
             landing=landing,
             theme=theme,
             languages=languages,
+            message_disclosures=message_disclosures,
             farm_url=farm_url,
+            spoken_languages=spoken_languages,
             cert_requirement=cert_requirement,
             sfu_url=sfu_url,
             rotation=rotation,
             lan_tls=lan_tls,
             lan_fingerprint=lan_fingerprint,
-            welcome_label=welcome_label,
-            welcome_invite_url=welcome_invite_url,
             farewell_label=farewell_label,
             timezone=timezone,
             stream_limits=stream_limits,

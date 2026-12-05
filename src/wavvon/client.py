@@ -4,9 +4,10 @@ import asyncio
 import json
 import re
 from collections.abc import Callable, Mapping, Sequence
-from typing import TYPE_CHECKING, Any, Literal, TypedDict, TypeVar, cast
+from typing import TYPE_CHECKING, Any, Literal, NotRequired, TypedDict, TypeVar, cast
 from urllib.parse import quote
 
+import attrs
 import httpx
 
 from . import dhkey
@@ -18,18 +19,18 @@ from .events import EventStream, HubEvent, WebSocketConnect
 from .rest.api.apps import (
     list_me_events,
     set_me_app_commands,
-    set_me_app_profile,
     set_me_app_subscriptions,
 )
 from .rest.api.web_socket import create_ws_ticket
 from .rest.client import Client as RestClient
 from .rest.models.app_command_def import AppCommandDef
+from .rest.models.app_need import AppNeed as AppNeed
 from .rest.models.app_subscription import AppSubscription as AppSubscription
 from .rest.models.create_ws_ticket_response_200 import CreateWsTicketResponse200
 from .rest.models.set_me_app_commands_body import SetMeAppCommandsBody
 from .rest.models.set_me_app_profile_body import SetMeAppProfileBody
 from .rest.models.set_me_app_subscriptions_body import SetMeAppSubscriptionsBody
-from .rest.types import Response
+from .rest.types import UNSET, Response
 from .retry import RetryOptions, fetch_with_retry
 from .store import MemoryStore, StateStore
 
@@ -42,6 +43,30 @@ AppCommand = AppCommandDef
 SessionState = Literal["signed-out", "authenticating", "ready"]
 
 T = TypeVar("T")
+
+
+class AppNeedStatus(TypedDict):
+    """A declared need as the hub reports it back, with whether the program
+    already holds it (in that channel, for a channel-scoped one)."""
+
+    permission: str
+    held: bool
+    channel_id: NotRequired[str]
+    channel_name: NotRequired[str]
+
+
+class AppRegistration(TypedDict):
+    """GET /me/app, kept as the hub's JSON. `needs` is absent on a hub without
+    the `apps.needs` capability, which the generated model would refuse."""
+
+    pubkey: str
+    name: str
+    commands: list[dict[str, Any]]
+    avatar_url: NotRequired[str]
+    description: NotRequired[str]
+    webhook_url: NotRequired[str]
+    homepage_url: NotRequired[str]
+    needs: NotRequired[list[AppNeedStatus]]
 
 
 class HubInfo(TypedDict, total=False):
@@ -241,10 +266,30 @@ class WavvonClient:
     # ---- app registration (apps.md §2), gated on `apps.register` ----
 
     async def set_app_profile(self, profile: AppProfile | Mapping[str, Any]) -> None:
-        """Register or replace this identity's app profile. Do it before `connect()`."""
+        """Register or replace this identity's app profile. Do it before `connect()`.
+
+        `needs` declares the permissions the program needs, so an admin sees what
+        is missing; it grants nothing. Omitted keeps the stored list, `[]` clears
+        it. On a hub without `apps.needs` the field is left out and the rest of
+        the profile is still registered."""
         await self.require_capability("apps.register")
         body = profile if isinstance(profile, AppProfile) else AppProfile.from_dict(profile)
-        ok(await set_me_app_profile.asyncio_detailed(client=self.rest, body=body))
+        if body.needs is not UNSET and not await self.has_capability("apps.needs"):
+            body = attrs.evolve(body, needs=UNSET)
+        # Not the generated call: it parses the answer as an AppRegistration that
+        # requires `needs`, which an older hub does not send.
+        await self.json_call("PUT", "/me/app/profile", json=body.to_dict())
+
+    async def get_app_registration(self) -> AppRegistration | None:
+        """This identity's app profile and commands (GET /me/app), or None when
+        none is registered."""
+        await self.require_capability("apps.register")
+        try:
+            return cast(AppRegistration, await self.json_call("GET", "/me/app"))
+        except HubError as e:
+            if e.status == 404:
+                return None
+            raise
 
     async def set_app_commands(self, commands: Sequence[AppCommand | Mapping[str, Any]]) -> None:
         await self.require_capability("apps.register")

@@ -22,7 +22,7 @@ class GetUserProfileResponse200Exit:
         kind (GetUserProfileResponse200ExitKind | Unset):
         at (int | Unset):
         by (None | str | Unset):
-        reason (None | str | Unset): The ban reason
+        reason (None | str | Unset): The ban reason, while the ban stands
     """
 
     kind: GetUserProfileResponse200ExitKind | Unset = UNSET

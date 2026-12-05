@@ -15,7 +15,10 @@ from .auth import (
 )
 from .client import (
     AppCommand,
+    AppNeed,
+    AppNeedStatus,
     AppProfile,
+    AppRegistration,
     AppSubscription,
     HubInfo,
     SessionState,
@@ -100,8 +103,11 @@ __all__ = [
     "AppCommand",
     "AppComponent",
     "AppLaunchEvent",
+    "AppNeed",
+    "AppNeedStatus",
     "AppOpenEvent",
     "AppProfile",
+    "AppRegistration",
     "AppResponse",
     "AppSubscription",
     "AuthSchemeError",

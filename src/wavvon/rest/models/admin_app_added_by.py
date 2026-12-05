@@ -8,50 +8,53 @@ from attrs import field as _attrs_field
 
 from ..types import UNSET, Unset
 
-T = TypeVar("T", bound="UpdateAdminSettingsModerationBody")
+T = TypeVar("T", bound="AdminAppAddedBy")
 
 
 @_attrs_define
-class UpdateAdminSettingsModerationBody:
-    """
+class AdminAppAddedBy:
+    """The identity that made the invite bound to this program's key, when there is one.
+
     Attributes:
-        webhook_url (str | Unset):
-        webhook_secret (str | Unset):
+        pubkey (str):
+        display_name (str | Unset):
     """
 
-    webhook_url: str | Unset = UNSET
-    webhook_secret: str | Unset = UNSET
+    pubkey: str
+    display_name: str | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
-        webhook_url = self.webhook_url
+        pubkey = self.pubkey
 
-        webhook_secret = self.webhook_secret
+        display_name = self.display_name
 
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
-        field_dict.update({})
-        if webhook_url is not UNSET:
-            field_dict["webhook_url"] = webhook_url
-        if webhook_secret is not UNSET:
-            field_dict["webhook_secret"] = webhook_secret
+        field_dict.update(
+            {
+                "pubkey": pubkey,
+            }
+        )
+        if display_name is not UNSET:
+            field_dict["display_name"] = display_name
 
         return field_dict
 
     @classmethod
     def from_dict(cls, src_dict: Mapping[str, Any]) -> Self:
         d = dict(src_dict)
-        webhook_url = d.pop("webhook_url", UNSET)
+        pubkey = d.pop("pubkey")
 
-        webhook_secret = d.pop("webhook_secret", UNSET)
+        display_name = d.pop("display_name", UNSET)
 
-        update_admin_settings_moderation_body = cls(
-            webhook_url=webhook_url,
-            webhook_secret=webhook_secret,
+        admin_app_added_by = cls(
+            pubkey=pubkey,
+            display_name=display_name,
         )
 
-        update_admin_settings_moderation_body.additional_properties = d
-        return update_admin_settings_moderation_body
+        admin_app_added_by.additional_properties = d
+        return admin_app_added_by
 
     @property
     def additional_keys(self) -> list[str]:

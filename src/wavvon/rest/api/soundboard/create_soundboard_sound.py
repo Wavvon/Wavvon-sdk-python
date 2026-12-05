@@ -68,8 +68,9 @@ def sync_detailed(
 ) -> Response[Any | CreateSoundboardSoundResponse201]:
     """Upload a soundboard clip (manage_soundboard)
 
-     Multipart upload: `name` (text), optional `emoji` (text), `audio` (Opus-in-Ogg file, ≤512 KB, ≤10s).
-    Hubs cap at 50 clips.
+     Multipart upload: `name` (text), optional `emoji` (text), `audio` (Opus-in-Ogg file). The duration
+    and byte limits are the hub's (`GET /soundboard/settings`; 10 s and 512 KB by default). There is no
+    cap on the number of clips.
 
     Args:
         body (CreateSoundboardSoundBody | Unset):
@@ -100,8 +101,9 @@ def sync(
 ) -> Any | CreateSoundboardSoundResponse201 | None:
     """Upload a soundboard clip (manage_soundboard)
 
-     Multipart upload: `name` (text), optional `emoji` (text), `audio` (Opus-in-Ogg file, ≤512 KB, ≤10s).
-    Hubs cap at 50 clips.
+     Multipart upload: `name` (text), optional `emoji` (text), `audio` (Opus-in-Ogg file). The duration
+    and byte limits are the hub's (`GET /soundboard/settings`; 10 s and 512 KB by default). There is no
+    cap on the number of clips.
 
     Args:
         body (CreateSoundboardSoundBody | Unset):
@@ -127,8 +129,9 @@ async def asyncio_detailed(
 ) -> Response[Any | CreateSoundboardSoundResponse201]:
     """Upload a soundboard clip (manage_soundboard)
 
-     Multipart upload: `name` (text), optional `emoji` (text), `audio` (Opus-in-Ogg file, ≤512 KB, ≤10s).
-    Hubs cap at 50 clips.
+     Multipart upload: `name` (text), optional `emoji` (text), `audio` (Opus-in-Ogg file). The duration
+    and byte limits are the hub's (`GET /soundboard/settings`; 10 s and 512 KB by default). There is no
+    cap on the number of clips.
 
     Args:
         body (CreateSoundboardSoundBody | Unset):
@@ -157,8 +160,9 @@ async def asyncio(
 ) -> Any | CreateSoundboardSoundResponse201 | None:
     """Upload a soundboard clip (manage_soundboard)
 
-     Multipart upload: `name` (text), optional `emoji` (text), `audio` (Opus-in-Ogg file, ≤512 KB, ≤10s).
-    Hubs cap at 50 clips.
+     Multipart upload: `name` (text), optional `emoji` (text), `audio` (Opus-in-Ogg file). The duration
+    and byte limits are the hub's (`GET /soundboard/settings`; 10 s and 512 KB by default). There is no
+    cap on the number of clips.
 
     Args:
         body (CreateSoundboardSoundBody | Unset):

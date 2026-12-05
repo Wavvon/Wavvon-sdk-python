@@ -50,7 +50,14 @@ async def main() -> None:
             )
         )
 
-        await client.set_app_profile({"name": "Echo", "webhook_url": "https://bot.example/hook"})
+        await client.set_app_profile(
+            {
+                "name": "Echo",
+                "webhook_url": "https://bot.example/hook",
+                # What the program needs to run, so an admin sees what is missing. Grants nothing.
+                "needs": [{"permission": "messages.send"}],
+            }
+        )
         await client.set_app_commands([{"name": "echo", "description": "Repeat after me"}])
 
         events = client.connect()  # after set_app_profile, see below
@@ -86,7 +93,8 @@ channels = ok(await list_channels.asyncio_detailed(client=client.rest))
 | Keyset paging to the end of a list | `paginate` (async iterator) |
 | WebSocket events with resume after reconnect | `client.connect()` -> `EventStream` |
 | HTTP polling instead of a socket | `client.poll_events(cursor)` |
-| App registration | `set_app_profile`, `set_app_commands`, `set_app_subscriptions` |
+| App registration | `set_app_profile`, `set_app_commands`, `set_app_subscriptions`, `get_app_registration` |
+| Declared permission needs, read back with `held` per entry | `set_app_profile({"needs": ...})`, `get_app_registration()` |
 | Slash command and button webhooks | `create_dispatch_handler`, `verify_dispatch`, `to_asgi` |
 | Outgoing webhook receiver | `verify_outgoing_webhook` |
 | Mini-app host | `EventStream.announce_app`, `dismiss_app`, `send_mini_app_message` |
@@ -145,7 +153,8 @@ advertise raises `UnsupportedByHubError`.
 
 | Feature | Capability |
 |---|---|
-| `set_app_profile`, `set_app_commands`, `set_app_subscriptions`, embeds, game cards | `apps.register` |
+| `set_app_profile`, `set_app_commands`, `set_app_subscriptions`, `get_app_registration`, embeds, game cards | `apps.register` |
+| `needs` in `set_app_profile` (left out, not refused, on a hub without it) | `apps.needs` |
 | `verify_dispatch` / `verify_outgoing_webhook` (they require `X-Wavvon-Signature-V1`) | `webhooks.signedtimestamp` |
 | Paging `GET /users`, `/conversations/{id}/messages`, `/admin/reports` | `list.cursor` |
 | Paging bans, mutes, invites, pending, conversations, pins, polls | `list.cursor.lists` |

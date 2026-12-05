@@ -25,9 +25,8 @@ class UpdateHubBody:
         require_approval (bool | Unset):
         min_security_level (int | Unset):
         max_channel_depth (int | Unset):
-        welcome_label (str | Unset):
-        welcome_invite_url (str | Unset):
         farewell_label (str | Unset):
+        spoken_languages (list[str] | Unset):
         default_invite_role_id (str | Unset):
         timezone (str | Unset):
         birthdays_enabled (bool | Unset):
@@ -67,9 +66,8 @@ class UpdateHubBody:
     require_approval: bool | Unset = UNSET
     min_security_level: int | Unset = UNSET
     max_channel_depth: int | Unset = UNSET
-    welcome_label: str | Unset = UNSET
-    welcome_invite_url: str | Unset = UNSET
     farewell_label: str | Unset = UNSET
+    spoken_languages: list[str] | Unset = UNSET
     default_invite_role_id: str | Unset = UNSET
     timezone: str | Unset = UNSET
     birthdays_enabled: bool | Unset = UNSET
@@ -109,11 +107,11 @@ class UpdateHubBody:
 
         max_channel_depth = self.max_channel_depth
 
-        welcome_label = self.welcome_label
-
-        welcome_invite_url = self.welcome_invite_url
-
         farewell_label = self.farewell_label
+
+        spoken_languages: list[str] | Unset = UNSET
+        if not isinstance(self.spoken_languages, Unset):
+            spoken_languages = self.spoken_languages
 
         default_invite_role_id = self.default_invite_role_id
 
@@ -182,12 +180,10 @@ class UpdateHubBody:
             field_dict["min_security_level"] = min_security_level
         if max_channel_depth is not UNSET:
             field_dict["max_channel_depth"] = max_channel_depth
-        if welcome_label is not UNSET:
-            field_dict["welcome_label"] = welcome_label
-        if welcome_invite_url is not UNSET:
-            field_dict["welcome_invite_url"] = welcome_invite_url
         if farewell_label is not UNSET:
             field_dict["farewell_label"] = farewell_label
+        if spoken_languages is not UNSET:
+            field_dict["spoken_languages"] = spoken_languages
         if default_invite_role_id is not UNSET:
             field_dict["default_invite_role_id"] = default_invite_role_id
         if timezone is not UNSET:
@@ -256,11 +252,9 @@ class UpdateHubBody:
 
         max_channel_depth = d.pop("max_channel_depth", UNSET)
 
-        welcome_label = d.pop("welcome_label", UNSET)
-
-        welcome_invite_url = d.pop("welcome_invite_url", UNSET)
-
         farewell_label = d.pop("farewell_label", UNSET)
+
+        spoken_languages = cast(list[str], d.pop("spoken_languages", UNSET))
 
         default_invite_role_id = d.pop("default_invite_role_id", UNSET)
 
@@ -322,9 +316,8 @@ class UpdateHubBody:
             require_approval=require_approval,
             min_security_level=min_security_level,
             max_channel_depth=max_channel_depth,
-            welcome_label=welcome_label,
-            welcome_invite_url=welcome_invite_url,
             farewell_label=farewell_label,
+            spoken_languages=spoken_languages,
             default_invite_role_id=default_invite_role_id,
             timezone=timezone,
             birthdays_enabled=birthdays_enabled,
