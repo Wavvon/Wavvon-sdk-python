@@ -33,7 +33,9 @@ class GetUserProfileResponse200:
         avatar (None | str | Unset):
         joined_at (int | Unset):
         roles (list[GetUserProfileResponse200RolesItem] | Unset):
-        badges (list[GetUserProfileResponse200BadgesItem] | Unset):
+        badges (list[GetUserProfileResponse200BadgesItem] | Unset): The member's active catalogue badges on this hub (an
+            award whose certificate is neither revoked nor expired, of a badge an admin has not hidden), oldest award first.
+            Behind the `badges.earned` capability; an older hub listed hub-to-hub badges here, which never matched a member.
         former_member (bool | Unset): Left, kicked or banned. Every field but the name is then empty. Behind the
             `members.former` capability.
         exit_ (GetUserProfileResponse200Exit | Unset): How the membership ended. Present only for a former member, and

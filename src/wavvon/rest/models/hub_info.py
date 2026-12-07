@@ -14,6 +14,7 @@ if TYPE_CHECKING:
     from ..models.hub_info_cert_requirement import HubInfoCertRequirement
     from ..models.hub_info_message_disclosures_item import HubInfoMessageDisclosuresItem
     from ..models.hub_info_rotation import HubInfoRotation
+    from ..models.hub_info_self_tag_emoji import HubInfoSelfTagEmoji
     from ..models.hub_info_theme import HubInfoTheme
     from ..models.hub_languages import HubLanguages
     from ..models.landing import Landing
@@ -71,6 +72,8 @@ class HubInfo:
             from the subscriptions, never a setting, so an admin cannot switch it off. Webhooks that receive no message
             content are not listed. Omitted while the list is empty.
         farm_url (str | Unset): When present, send `/auth/*` here instead of to the hub. Omitted unless set.
+        self_tag_emoji (HubInfoSelfTagEmoji | Unset): Optional emoji per self-tag, keyed by tag; presentation only
+            (`hub.tagemoji`).
         spoken_languages (list[str] | Unset): Language codes spoken on the hub.
         cert_requirement (HubInfoCertRequirement | Unset): Which certificates take a newcomer through the fast lane (no
             lobby, approval or challenge). Omitted while both trust lists are empty.
@@ -79,7 +82,8 @@ class HubInfo:
             ceremony (see `GET /key-rotation`). Omitted when no rotation is in progress.
         lan_tls (str | Unset): Omitted unless set.
         lan_fingerprint (str | Unset): Omitted unless set.
-        farewell_label (str | Unset): Omitted unless set.
+        created_at (int | Unset): When the hub was created, unix seconds. Recorded once; for a hub that predates the
+            field it is the earliest timestamp the database holds. Omitted when unknown (capability `hub.createdat`).
         timezone (str | Unset): Omitted unless set.
         stream_limits (StreamLimits | Unset): The most a screen share or camera may declare in `screen_share_start`
             (hubs advertising `screenshare.limits`). Each field is omitted when uncapped. Read-only on `/info` and `GET
@@ -108,13 +112,14 @@ class HubInfo:
     languages: HubLanguages | Unset = UNSET
     message_disclosures: list[HubInfoMessageDisclosuresItem] | Unset = UNSET
     farm_url: str | Unset = UNSET
+    self_tag_emoji: HubInfoSelfTagEmoji | Unset = UNSET
     spoken_languages: list[str] | Unset = UNSET
     cert_requirement: HubInfoCertRequirement | Unset = UNSET
     sfu_url: str | Unset = UNSET
     rotation: HubInfoRotation | Unset = UNSET
     lan_tls: str | Unset = UNSET
     lan_fingerprint: str | Unset = UNSET
-    farewell_label: str | Unset = UNSET
+    created_at: int | Unset = UNSET
     timezone: str | Unset = UNSET
     stream_limits: StreamLimits | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
@@ -180,6 +185,10 @@ class HubInfo:
 
         farm_url = self.farm_url
 
+        self_tag_emoji: dict[str, Any] | Unset = UNSET
+        if not isinstance(self.self_tag_emoji, Unset):
+            self_tag_emoji = self.self_tag_emoji.to_dict()
+
         spoken_languages: list[str] | Unset = UNSET
         if not isinstance(self.spoken_languages, Unset):
             spoken_languages = self.spoken_languages
@@ -198,7 +207,7 @@ class HubInfo:
 
         lan_fingerprint = self.lan_fingerprint
 
-        farewell_label = self.farewell_label
+        created_at = self.created_at
 
         timezone = self.timezone
 
@@ -240,6 +249,8 @@ class HubInfo:
             field_dict["message_disclosures"] = message_disclosures
         if farm_url is not UNSET:
             field_dict["farm_url"] = farm_url
+        if self_tag_emoji is not UNSET:
+            field_dict["self_tag_emoji"] = self_tag_emoji
         if spoken_languages is not UNSET:
             field_dict["spoken_languages"] = spoken_languages
         if cert_requirement is not UNSET:
@@ -252,8 +263,8 @@ class HubInfo:
             field_dict["lan_tls"] = lan_tls
         if lan_fingerprint is not UNSET:
             field_dict["lan_fingerprint"] = lan_fingerprint
-        if farewell_label is not UNSET:
-            field_dict["farewell_label"] = farewell_label
+        if created_at is not UNSET:
+            field_dict["created_at"] = created_at
         if timezone is not UNSET:
             field_dict["timezone"] = timezone
         if stream_limits is not UNSET:
@@ -269,6 +280,7 @@ class HubInfo:
             HubInfoMessageDisclosuresItem,
         )
         from ..models.hub_info_rotation import HubInfoRotation
+        from ..models.hub_info_self_tag_emoji import HubInfoSelfTagEmoji
         from ..models.hub_info_theme import HubInfoTheme
         from ..models.hub_languages import HubLanguages
         from ..models.landing import Landing
@@ -358,6 +370,13 @@ class HubInfo:
 
         farm_url = d.pop("farm_url", UNSET)
 
+        _self_tag_emoji = d.pop("self_tag_emoji", UNSET)
+        self_tag_emoji: HubInfoSelfTagEmoji | Unset
+        if isinstance(_self_tag_emoji, Unset):
+            self_tag_emoji = UNSET
+        else:
+            self_tag_emoji = HubInfoSelfTagEmoji.from_dict(_self_tag_emoji)
+
         spoken_languages = cast(list[str], d.pop("spoken_languages", UNSET))
 
         _cert_requirement = d.pop("cert_requirement", UNSET)
@@ -380,7 +399,7 @@ class HubInfo:
 
         lan_fingerprint = d.pop("lan_fingerprint", UNSET)
 
-        farewell_label = d.pop("farewell_label", UNSET)
+        created_at = d.pop("created_at", UNSET)
 
         timezone = d.pop("timezone", UNSET)
 
@@ -414,13 +433,14 @@ class HubInfo:
             languages=languages,
             message_disclosures=message_disclosures,
             farm_url=farm_url,
+            self_tag_emoji=self_tag_emoji,
             spoken_languages=spoken_languages,
             cert_requirement=cert_requirement,
             sfu_url=sfu_url,
             rotation=rotation,
             lan_tls=lan_tls,
             lan_fingerprint=lan_fingerprint,
-            farewell_label=farewell_label,
+            created_at=created_at,
             timezone=timezone,
             stream_limits=stream_limits,
         )

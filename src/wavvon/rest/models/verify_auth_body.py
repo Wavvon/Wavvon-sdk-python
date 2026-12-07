@@ -24,7 +24,11 @@ class VerifyAuthBody:
         public_key (str):
         challenge (str):
         signature (str): Hex-encoded Ed25519 signature over the challenge bytes
-        invite_code (str | Unset): Required for invite-only hubs
+        invite_code (str | Unset): Required for invite-only hubs. An invite bound to the caller's key (`bound_pubkey`,
+            answering to the presented key, its canonical identity or its master) also stands in for the admission challenge
+            and seats the caller `approved`, skipping `require_approval` and the join application; the member may then
+            declare an app profile without `apps.register` (capability `apps.boundinvite`). A ban-evasion match is still
+            held pending.
         security_nonce (int | Unset): PoW nonce
         security_level (int | Unset): Claimed PoW level
         subkey_cert (SubkeyCert | Unset):

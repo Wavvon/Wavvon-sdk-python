@@ -12,6 +12,7 @@ from ...types import UNSET, Response, Unset
 def _get_kwargs(
     *,
     theme: GetWidgetPageTheme | Unset = UNSET,
+    lang: str | Unset = UNSET,
 ) -> dict[str, Any]:
 
     params: dict[str, Any] = {}
@@ -21,6 +22,8 @@ def _get_kwargs(
         json_theme = theme.value
 
     params["theme"] = json_theme
+
+    params["lang"] = lang
 
     params = {k: v for k, v in params.items() if v is not UNSET and v is not None}
 
@@ -65,6 +68,7 @@ def sync_detailed(
     *,
     client: AuthenticatedClient | Client,
     theme: GetWidgetPageTheme | Unset = UNSET,
+    lang: str | Unset = UNSET,
 ) -> Response[Any | str]:
     """The online widget as a page for an iframe
 
@@ -72,6 +76,7 @@ def sync_detailed(
 
     Args:
         theme (GetWidgetPageTheme | Unset):
+        lang (str | Unset):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -83,6 +88,7 @@ def sync_detailed(
 
     kwargs = _get_kwargs(
         theme=theme,
+        lang=lang,
     )
 
     response = client.get_httpx_client().request(
@@ -96,6 +102,7 @@ def sync(
     *,
     client: AuthenticatedClient | Client,
     theme: GetWidgetPageTheme | Unset = UNSET,
+    lang: str | Unset = UNSET,
 ) -> Any | str | None:
     """The online widget as a page for an iframe
 
@@ -103,6 +110,7 @@ def sync(
 
     Args:
         theme (GetWidgetPageTheme | Unset):
+        lang (str | Unset):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -115,6 +123,7 @@ def sync(
     return sync_detailed(
         client=client,
         theme=theme,
+        lang=lang,
     ).parsed
 
 
@@ -122,6 +131,7 @@ async def asyncio_detailed(
     *,
     client: AuthenticatedClient | Client,
     theme: GetWidgetPageTheme | Unset = UNSET,
+    lang: str | Unset = UNSET,
 ) -> Response[Any | str]:
     """The online widget as a page for an iframe
 
@@ -129,6 +139,7 @@ async def asyncio_detailed(
 
     Args:
         theme (GetWidgetPageTheme | Unset):
+        lang (str | Unset):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -140,6 +151,7 @@ async def asyncio_detailed(
 
     kwargs = _get_kwargs(
         theme=theme,
+        lang=lang,
     )
 
     response = await client.get_async_httpx_client().request(**kwargs)
@@ -151,6 +163,7 @@ async def asyncio(
     *,
     client: AuthenticatedClient | Client,
     theme: GetWidgetPageTheme | Unset = UNSET,
+    lang: str | Unset = UNSET,
 ) -> Any | str | None:
     """The online widget as a page for an iframe
 
@@ -158,6 +171,7 @@ async def asyncio(
 
     Args:
         theme (GetWidgetPageTheme | Unset):
+        lang (str | Unset):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -171,5 +185,6 @@ async def asyncio(
         await asyncio_detailed(
             client=client,
             theme=theme,
+            lang=lang,
         )
     ).parsed

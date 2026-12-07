@@ -58,7 +58,7 @@ def sync_detailed(
 ) -> Response[Any]:
     """Sign a directory entry for the hub discovery service
 
-     Returns `canonical_payload` (sorted keys: bio, hub_url, invite_code when given, language, nonce,
+     Returns `canonical_payload` (sorted keys: bio, hub_url, invite_code when given, languages, nonce,
     tags, and `theme_preview_url` when the hub has a default theme with a preview), the hub key and its
     signature.
 
@@ -91,7 +91,7 @@ async def asyncio_detailed(
 ) -> Response[Any]:
     """Sign a directory entry for the hub discovery service
 
-     Returns `canonical_payload` (sorted keys: bio, hub_url, invite_code when given, language, nonce,
+     Returns `canonical_payload` (sorted keys: bio, hub_url, invite_code when given, languages, nonce,
     tags, and `theme_preview_url` when the hub has a default theme with a preview), the hub key and its
     signature.
 

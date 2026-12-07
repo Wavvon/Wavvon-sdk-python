@@ -21,6 +21,8 @@ class ListBanlistFlagsResponse200Item:
         id (str | Unset):
         subject_pubkey (str | Unset):
         source_hub_pubkey (str | Unset):
+        source_name (None | str | Unset): The followed source's hub name, while it is followed and a sync has reached
+            it. Capability `moderation.pages`.
         reason (None | str | Unset):
         listed_at (int | Unset): When the source listed them
         raised_at (int | Unset):
@@ -30,6 +32,7 @@ class ListBanlistFlagsResponse200Item:
     id: str | Unset = UNSET
     subject_pubkey: str | Unset = UNSET
     source_hub_pubkey: str | Unset = UNSET
+    source_name: None | str | Unset = UNSET
     reason: None | str | Unset = UNSET
     listed_at: int | Unset = UNSET
     raised_at: int | Unset = UNSET
@@ -42,6 +45,12 @@ class ListBanlistFlagsResponse200Item:
         subject_pubkey = self.subject_pubkey
 
         source_hub_pubkey = self.source_hub_pubkey
+
+        source_name: None | str | Unset
+        if isinstance(self.source_name, Unset):
+            source_name = UNSET
+        else:
+            source_name = self.source_name
 
         reason: None | str | Unset
         if isinstance(self.reason, Unset):
@@ -66,6 +75,8 @@ class ListBanlistFlagsResponse200Item:
             field_dict["subject_pubkey"] = subject_pubkey
         if source_hub_pubkey is not UNSET:
             field_dict["source_hub_pubkey"] = source_hub_pubkey
+        if source_name is not UNSET:
+            field_dict["source_name"] = source_name
         if reason is not UNSET:
             field_dict["reason"] = reason
         if listed_at is not UNSET:
@@ -85,6 +96,15 @@ class ListBanlistFlagsResponse200Item:
         subject_pubkey = d.pop("subject_pubkey", UNSET)
 
         source_hub_pubkey = d.pop("source_hub_pubkey", UNSET)
+
+        def _parse_source_name(data: object) -> None | str | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(None | str | Unset, data)
+
+        source_name = _parse_source_name(d.pop("source_name", UNSET))
 
         def _parse_reason(data: object) -> None | str | Unset:
             if data is None:
@@ -110,6 +130,7 @@ class ListBanlistFlagsResponse200Item:
             id=id,
             subject_pubkey=subject_pubkey,
             source_hub_pubkey=source_hub_pubkey,
+            source_name=source_name,
             reason=reason,
             listed_at=listed_at,
             raised_at=raised_at,

@@ -1,24 +1,30 @@
 from http import HTTPStatus
 from typing import Any, cast
+from urllib.parse import quote
 
 import httpx
 
 from ... import errors
 from ...client import AuthenticatedClient, Client
-from ...models.hub_languages import HubLanguages
-from ...models.put_hub_default_language_body import PutHubDefaultLanguageBody
+from ...models.rename_pack_sticker_body import RenamePackStickerBody
+from ...models.sticker import Sticker
 from ...types import Response
 
 
 def _get_kwargs(
+    pack_id: str,
+    sticker_id: str,
     *,
-    body: PutHubDefaultLanguageBody,
+    body: RenamePackStickerBody,
 ) -> dict[str, Any]:
     headers: dict[str, Any] = {}
 
     _kwargs: dict[str, Any] = {
-        "method": "put",
-        "url": "/hub/languages/default",
+        "method": "patch",
+        "url": "/stickers/packs/{pack_id}/stickers/{sticker_id}".format(
+            pack_id=quote(str(pack_id), safe=""),
+            sticker_id=quote(str(sticker_id), safe=""),
+        ),
     }
 
     _kwargs["json"] = body.to_dict()
@@ -31,9 +37,9 @@ def _get_kwargs(
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Any | HubLanguages | None:
+) -> Any | Sticker | None:
     if response.status_code == 200:
-        response_200 = HubLanguages.from_dict(response.json())
+        response_200 = Sticker.from_dict(response.json())
 
         return response_200
 
@@ -45,6 +51,10 @@ def _parse_response(
         response_403 = cast(Any, None)
         return response_403
 
+    if response.status_code == 404:
+        response_404 = cast(Any, None)
+        return response_404
+
     if client.raise_on_unexpected_status:
         raise errors.UnexpectedStatus(response.status_code, response.content)
     else:
@@ -53,7 +63,7 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Response[Any | HubLanguages]:
+) -> Response[Any | Sticker]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -63,27 +73,34 @@ def _build_response(
 
 
 def sync_detailed(
+    pack_id: str,
+    sticker_id: str,
     *,
     client: AuthenticatedClient | Client,
-    body: PutHubDefaultLanguageBody,
-) -> Response[Any | HubLanguages]:
-    """Set or clear the hub default language (owner only)
+    body: RenamePackStickerBody,
+) -> Response[Any | Sticker]:
+    """Rename a sticker in a pack (stickers.packs.manage)
 
-     A BCP-47 code: a stored pack's, or a language the client ships. The user's own choice always wins
-    over it.
+     Edits in place, so the id, the hash and messages that used it stay. The name is cleaned as on upload
+    (control characters dropped, trimmed, at most 32 characters); a blank one is refused. Advertised by
+    the `content.edit` capability.
 
     Args:
-        body (PutHubDefaultLanguageBody):
+        pack_id (str):
+        sticker_id (str):
+        body (RenamePackStickerBody):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[Any | HubLanguages]
+        Response[Any | Sticker]
     """
 
     kwargs = _get_kwargs(
+        pack_id=pack_id,
+        sticker_id=sticker_id,
         body=body,
     )
 
@@ -95,54 +112,68 @@ def sync_detailed(
 
 
 def sync(
+    pack_id: str,
+    sticker_id: str,
     *,
     client: AuthenticatedClient | Client,
-    body: PutHubDefaultLanguageBody,
-) -> Any | HubLanguages | None:
-    """Set or clear the hub default language (owner only)
+    body: RenamePackStickerBody,
+) -> Any | Sticker | None:
+    """Rename a sticker in a pack (stickers.packs.manage)
 
-     A BCP-47 code: a stored pack's, or a language the client ships. The user's own choice always wins
-    over it.
+     Edits in place, so the id, the hash and messages that used it stay. The name is cleaned as on upload
+    (control characters dropped, trimmed, at most 32 characters); a blank one is refused. Advertised by
+    the `content.edit` capability.
 
     Args:
-        body (PutHubDefaultLanguageBody):
+        pack_id (str):
+        sticker_id (str):
+        body (RenamePackStickerBody):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Any | HubLanguages
+        Any | Sticker
     """
 
     return sync_detailed(
+        pack_id=pack_id,
+        sticker_id=sticker_id,
         client=client,
         body=body,
     ).parsed
 
 
 async def asyncio_detailed(
+    pack_id: str,
+    sticker_id: str,
     *,
     client: AuthenticatedClient | Client,
-    body: PutHubDefaultLanguageBody,
-) -> Response[Any | HubLanguages]:
-    """Set or clear the hub default language (owner only)
+    body: RenamePackStickerBody,
+) -> Response[Any | Sticker]:
+    """Rename a sticker in a pack (stickers.packs.manage)
 
-     A BCP-47 code: a stored pack's, or a language the client ships. The user's own choice always wins
-    over it.
+     Edits in place, so the id, the hash and messages that used it stay. The name is cleaned as on upload
+    (control characters dropped, trimmed, at most 32 characters); a blank one is refused. Advertised by
+    the `content.edit` capability.
 
     Args:
-        body (PutHubDefaultLanguageBody):
+        pack_id (str):
+        sticker_id (str):
+        body (RenamePackStickerBody):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[Any | HubLanguages]
+        Response[Any | Sticker]
     """
 
     kwargs = _get_kwargs(
+        pack_id=pack_id,
+        sticker_id=sticker_id,
         body=body,
     )
 
@@ -152,28 +183,35 @@ async def asyncio_detailed(
 
 
 async def asyncio(
+    pack_id: str,
+    sticker_id: str,
     *,
     client: AuthenticatedClient | Client,
-    body: PutHubDefaultLanguageBody,
-) -> Any | HubLanguages | None:
-    """Set or clear the hub default language (owner only)
+    body: RenamePackStickerBody,
+) -> Any | Sticker | None:
+    """Rename a sticker in a pack (stickers.packs.manage)
 
-     A BCP-47 code: a stored pack's, or a language the client ships. The user's own choice always wins
-    over it.
+     Edits in place, so the id, the hash and messages that used it stay. The name is cleaned as on upload
+    (control characters dropped, trimmed, at most 32 characters); a blank one is refused. Advertised by
+    the `content.edit` capability.
 
     Args:
-        body (PutHubDefaultLanguageBody):
+        pack_id (str):
+        sticker_id (str):
+        body (RenamePackStickerBody):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Any | HubLanguages
+        Any | Sticker
     """
 
     return (
         await asyncio_detailed(
+            pack_id=pack_id,
+            sticker_id=sticker_id,
             client=client,
             body=body,
         )

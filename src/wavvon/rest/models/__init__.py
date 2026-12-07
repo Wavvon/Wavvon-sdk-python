@@ -196,6 +196,9 @@ from .get_admin_settings_banlist_response_200_sources_item import (
     GetAdminSettingsBanlistResponse200SourcesItem,
 )
 from .get_admin_settings_tags_response_200 import GetAdminSettingsTagsResponse200
+from .get_admin_settings_tags_response_200_emoji import (
+    GetAdminSettingsTagsResponse200Emoji,
+)
 from .get_application_status_response_200 import GetApplicationStatusResponse200
 from .get_application_status_response_200_state import (
     GetApplicationStatusResponse200State,
@@ -230,6 +233,7 @@ from .get_recovery_rotation_request_response_200_status import (
     GetRecoveryRotationRequestResponse200Status,
 )
 from .get_soundboard_settings_response_200 import GetSoundboardSettingsResponse200
+from .get_sticker_pack_limits_response_200 import GetStickerPackLimitsResponse200
 from .get_sticker_usage_response_200 import GetStickerUsageResponse200
 from .get_sticker_usage_response_200_copies import GetStickerUsageResponse200Copies
 from .get_sticker_usage_response_200_packs import GetStickerUsageResponse200Packs
@@ -257,6 +261,7 @@ from .hub_info_message_disclosures_item_channels_item import (
     HubInfoMessageDisclosuresItemChannelsItem,
 )
 from .hub_info_rotation import HubInfoRotation
+from .hub_info_self_tag_emoji import HubInfoSelfTagEmoji
 from .hub_info_theme import HubInfoTheme
 from .hub_language_pack import HubLanguagePack
 from .hub_languages import HubLanguages
@@ -410,6 +415,8 @@ from .list_voice_pins_response_200 import ListVoicePinsResponse200
 from .lobby_status import LobbyStatus
 from .lobby_status_status import LobbyStatusStatus
 from .lockdown_settings import LockdownSettings
+from .lockdown_view import LockdownView
+from .lockdown_view_last_lockdown_type_0 import LockdownViewLastLockdownType0
 from .mark_channel_read_body import MarkChannelReadBody
 from .mark_channel_read_response_200 import MarkChannelReadResponse200
 from .mark_soundboard_sound_played_body import MarkSoundboardSoundPlayedBody
@@ -426,6 +433,7 @@ from .patch_admin_settings_challenge_body_challenge_mode import (
     PatchAdminSettingsChallengeBodyChallengeMode,
 )
 from .patch_admin_settings_lobby_body import PatchAdminSettingsLobbyBody
+from .pending_alliance_invite import PendingAllianceInvite
 from .poll_option import PollOption
 from .post_detail import PostDetail
 from .post_summary import PostSummary
@@ -436,7 +444,6 @@ from .push_federation_alliance_roles_body import PushFederationAllianceRolesBody
 from .put_crest_body import PutCrestBody
 from .put_crest_body_levels_item import PutCrestBodyLevelsItem
 from .put_crest_body_levels_item_kind import PutCrestBodyLevelsItemKind
-from .put_hub_default_language_body import PutHubDefaultLanguageBody
 from .put_hub_theme_response_200 import PutHubThemeResponse200
 from .put_push_subscription_body import PutPushSubscriptionBody
 from .put_push_subscription_body_keys import PutPushSubscriptionBodyKeys
@@ -459,6 +466,8 @@ from .reindex_admin_search_response_202_status import (
     ReindexAdminSearchResponse202Status,
 )
 from .reject_hub_pending_body import RejectHubPendingBody
+from .rename_admin_emoji_body import RenameAdminEmojiBody
+from .rename_pack_sticker_body import RenamePackStickerBody
 from .rename_sticker_pack_body import RenameStickerPackBody
 from .reorder_channels_body import ReorderChannelsBody
 from .reorder_roles_body import ReorderRolesBody
@@ -537,6 +546,11 @@ from .update_admin_settings_certs_body_cert_others import (
 )
 from .update_admin_settings_listing_body import UpdateAdminSettingsListingBody
 from .update_admin_settings_tags_body import UpdateAdminSettingsTagsBody
+from .update_admin_settings_tags_body_emoji import UpdateAdminSettingsTagsBodyEmoji
+from .update_admin_settings_tags_response_200 import UpdateAdminSettingsTagsResponse200
+from .update_admin_settings_tags_response_200_emoji import (
+    UpdateAdminSettingsTagsResponse200Emoji,
+)
 from .update_alliance_role_body import UpdateAllianceRoleBody
 from .update_badge_def_body import UpdateBadgeDefBody
 from .update_channel_body import UpdateChannelBody
@@ -553,6 +567,8 @@ from .update_role_body import UpdateRoleBody
 from .update_role_category_body import UpdateRoleCategoryBody
 from .update_soundboard_settings_body import UpdateSoundboardSettingsBody
 from .update_soundboard_settings_response_200 import UpdateSoundboardSettingsResponse200
+from .update_soundboard_sound_body import UpdateSoundboardSoundBody
+from .update_soundboard_sound_response_200 import UpdateSoundboardSoundResponse200
 from .update_tag_body import UpdateTagBody
 from .upload_channel_file_body import UploadChannelFileBody
 from .user_info import UserInfo
@@ -725,6 +741,7 @@ __all__ = (
     "GetAdminSettingsBanlistResponse200",
     "GetAdminSettingsBanlistResponse200SourcesItem",
     "GetAdminSettingsTagsResponse200",
+    "GetAdminSettingsTagsResponse200Emoji",
     "GetApplicationStatusResponse200",
     "GetApplicationStatusResponse200State",
     "GetChannelMyPermissionsResponse200",
@@ -745,6 +762,7 @@ __all__ = (
     "GetRecoveryRotationRequestResponse200",
     "GetRecoveryRotationRequestResponse200Status",
     "GetSoundboardSettingsResponse200",
+    "GetStickerPackLimitsResponse200",
     "GetStickerUsageResponse200",
     "GetStickerUsageResponse200Copies",
     "GetStickerUsageResponse200Packs",
@@ -768,6 +786,7 @@ __all__ = (
     "HubInfoMessageDisclosuresItem",
     "HubInfoMessageDisclosuresItemChannelsItem",
     "HubInfoRotation",
+    "HubInfoSelfTagEmoji",
     "HubInfoTheme",
     "HubLanguagePack",
     "HubLanguages",
@@ -851,6 +870,8 @@ __all__ = (
     "LobbyStatus",
     "LobbyStatusStatus",
     "LockdownSettings",
+    "LockdownView",
+    "LockdownViewLastLockdownType0",
     "MarkChannelReadBody",
     "MarkChannelReadResponse200",
     "MarkSoundboardSoundPlayedBody",
@@ -865,6 +886,7 @@ __all__ = (
     "PatchAdminSettingsChallengeBody",
     "PatchAdminSettingsChallengeBodyChallengeMode",
     "PatchAdminSettingsLobbyBody",
+    "PendingAllianceInvite",
     "PollOption",
     "PostDetail",
     "PostSummary",
@@ -875,7 +897,6 @@ __all__ = (
     "PutCrestBody",
     "PutCrestBodyLevelsItem",
     "PutCrestBodyLevelsItemKind",
-    "PutHubDefaultLanguageBody",
     "PutHubThemeResponse200",
     "PutPushSubscriptionBody",
     "PutPushSubscriptionBodyKeys",
@@ -890,6 +911,8 @@ __all__ = (
     "ReindexAdminSearchResponse202",
     "ReindexAdminSearchResponse202Status",
     "RejectHubPendingBody",
+    "RenameAdminEmojiBody",
+    "RenamePackStickerBody",
     "RenameStickerPackBody",
     "ReorderChannelsBody",
     "ReorderRolesBody",
@@ -956,6 +979,9 @@ __all__ = (
     "UpdateAdminSettingsCertsBodyCertOthers",
     "UpdateAdminSettingsListingBody",
     "UpdateAdminSettingsTagsBody",
+    "UpdateAdminSettingsTagsBodyEmoji",
+    "UpdateAdminSettingsTagsResponse200",
+    "UpdateAdminSettingsTagsResponse200Emoji",
     "UpdateAllianceRoleBody",
     "UpdateBadgeDefBody",
     "UpdateChannelBody",
@@ -972,6 +998,8 @@ __all__ = (
     "UpdateRoleCategoryBody",
     "UpdateSoundboardSettingsBody",
     "UpdateSoundboardSettingsResponse200",
+    "UpdateSoundboardSoundBody",
+    "UpdateSoundboardSoundResponse200",
     "UpdateTagBody",
     "UploadChannelFileBody",
     "UserInfo",

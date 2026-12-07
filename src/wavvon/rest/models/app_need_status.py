@@ -16,7 +16,7 @@ class AppNeedStatus:
     """
     Attributes:
         permission (str):
-        held (bool): True when the program's roles already give it this permission (in that channel
+        held (bool): True when the program's roles already give it this permission (in that channel, when one is named).
         channel_id (str | Unset):
         channel_name (str | Unset):
     """

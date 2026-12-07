@@ -20,6 +20,8 @@ class CreateFederationBadgeOfferBody:
         label (str):
         payload (str): Canonical BadgePayload JSON string
         signature (str): Hex Ed25519 signature over payload bytes
+        from_hub_name (str | Unset): The issuer's display name, at most 200 characters. Not signed, like `label`; shown
+            beside the badge, never trusted.
         note (None | str | Unset):
     """
 
@@ -28,6 +30,7 @@ class CreateFederationBadgeOfferBody:
     label: str
     payload: str
     signature: str
+    from_hub_name: str | Unset = UNSET
     note: None | str | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
@@ -41,6 +44,8 @@ class CreateFederationBadgeOfferBody:
         payload = self.payload
 
         signature = self.signature
+
+        from_hub_name = self.from_hub_name
 
         note: None | str | Unset
         if isinstance(self.note, Unset):
@@ -59,6 +64,8 @@ class CreateFederationBadgeOfferBody:
                 "signature": signature,
             }
         )
+        if from_hub_name is not UNSET:
+            field_dict["from_hub_name"] = from_hub_name
         if note is not UNSET:
             field_dict["note"] = note
 
@@ -77,6 +84,8 @@ class CreateFederationBadgeOfferBody:
 
         signature = d.pop("signature")
 
+        from_hub_name = d.pop("from_hub_name", UNSET)
+
         def _parse_note(data: object) -> None | str | Unset:
             if data is None:
                 return data
@@ -92,6 +101,7 @@ class CreateFederationBadgeOfferBody:
             label=label,
             payload=payload,
             signature=signature,
+            from_hub_name=from_hub_name,
             note=note,
         )
 

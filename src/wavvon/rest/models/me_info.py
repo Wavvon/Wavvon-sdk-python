@@ -7,6 +7,7 @@ from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
 from ..models.me_info_approval_status import MeInfoApprovalStatus
+from ..types import UNSET, Unset
 
 if TYPE_CHECKING:
     from ..models.me_info_favorite_hubs_item import MeInfoFavoriteHubsItem
@@ -37,6 +38,8 @@ class MeInfo:
         roles (list[Role]):
         birthday (None | str):
         name_color (None | str):
+        hidden_badges (list[str] | Unset): Badge ids hidden from other members on this card. Hubs advertising
+            `badges.hide`.
     """
 
     public_key: str
@@ -56,6 +59,7 @@ class MeInfo:
     roles: list[Role]
     birthday: None | str
     name_color: None | str
+    hidden_badges: list[str] | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -109,6 +113,10 @@ class MeInfo:
         name_color: None | str
         name_color = self.name_color
 
+        hidden_badges: list[str] | Unset = UNSET
+        if not isinstance(self.hidden_badges, Unset):
+            hidden_badges = self.hidden_badges
+
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
@@ -132,6 +140,8 @@ class MeInfo:
                 "name_color": name_color,
             }
         )
+        if hidden_badges is not UNSET:
+            field_dict["hidden_badges"] = hidden_badges
 
         return field_dict
 
@@ -237,6 +247,8 @@ class MeInfo:
 
         name_color = _parse_name_color(d.pop("name_color"))
 
+        hidden_badges = cast(list[str], d.pop("hidden_badges", UNSET))
+
         me_info = cls(
             public_key=public_key,
             display_name=display_name,
@@ -255,6 +267,7 @@ class MeInfo:
             roles=roles,
             birthday=birthday,
             name_color=name_color,
+            hidden_badges=hidden_badges,
         )
 
         me_info.additional_properties = d
