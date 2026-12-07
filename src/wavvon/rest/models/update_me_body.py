@@ -31,6 +31,9 @@ class UpdateMeBody:
         cover (str | Unset):
         favorite_hubs (list[FavoriteHub] | Unset):
         show_hubs (bool | Unset):
+        hidden_badges (list[str] | Unset): Ids of badges (the `id` in `GET /users/{pubkey}/profile` badges) to hide from
+            other members on this hub's card. Full replacement; `[]` unhides all. At most 200 non-empty ids, else 400.
+            Behind the `badges.hide` capability.
         findable_by_allies (bool | Unset): List me to members of allied hubs (see `GET
             /alliances/{alliance_id}/people`). Per hub, off by default; only takes effect while the alliance's own
             `people_visible` switch is on. Hubs advertising `alliance.people`.
@@ -50,6 +53,7 @@ class UpdateMeBody:
     cover: str | Unset = UNSET
     favorite_hubs: list[FavoriteHub] | Unset = UNSET
     show_hubs: bool | Unset = UNSET
+    hidden_badges: list[str] | Unset = UNSET
     findable_by_allies: bool | Unset = UNSET
     widget_hidden: bool | Unset = UNSET
     birthday: str | Unset = UNSET
@@ -88,6 +92,10 @@ class UpdateMeBody:
 
         show_hubs = self.show_hubs
 
+        hidden_badges: list[str] | Unset = UNSET
+        if not isinstance(self.hidden_badges, Unset):
+            hidden_badges = self.hidden_badges
+
         findable_by_allies = self.findable_by_allies
 
         widget_hidden = self.widget_hidden
@@ -121,6 +129,8 @@ class UpdateMeBody:
             field_dict["favorite_hubs"] = favorite_hubs
         if show_hubs is not UNSET:
             field_dict["show_hubs"] = show_hubs
+        if hidden_badges is not UNSET:
+            field_dict["hidden_badges"] = hidden_badges
         if findable_by_allies is not UNSET:
             field_dict["findable_by_allies"] = findable_by_allies
         if widget_hidden is not UNSET:
@@ -173,6 +183,8 @@ class UpdateMeBody:
 
         show_hubs = d.pop("show_hubs", UNSET)
 
+        hidden_badges = cast(list[str], d.pop("hidden_badges", UNSET))
+
         findable_by_allies = d.pop("findable_by_allies", UNSET)
 
         widget_hidden = d.pop("widget_hidden", UNSET)
@@ -193,6 +205,7 @@ class UpdateMeBody:
             cover=cover,
             favorite_hubs=favorite_hubs,
             show_hubs=show_hubs,
+            hidden_badges=hidden_badges,
             findable_by_allies=findable_by_allies,
             widget_hidden=widget_hidden,
             birthday=birthday,

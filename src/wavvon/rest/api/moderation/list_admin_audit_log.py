@@ -15,6 +15,7 @@ def _get_kwargs(
     *,
     event_type: str | Unset = UNSET,
     actor: str | Unset = UNSET,
+    staff_only: bool | Unset = False,
     since: int | Unset = UNSET,
     until: int | Unset = UNSET,
     cursor: int | Unset = UNSET,
@@ -26,6 +27,8 @@ def _get_kwargs(
     params["event_type"] = event_type
 
     params["actor"] = actor
+
+    params["staff_only"] = staff_only
 
     params["since"] = since
 
@@ -83,6 +86,7 @@ def sync_detailed(
     client: AuthenticatedClient | Client,
     event_type: str | Unset = UNSET,
     actor: str | Unset = UNSET,
+    staff_only: bool | Unset = False,
     since: int | Unset = UNSET,
     until: int | Unset = UNSET,
     cursor: int | Unset = UNSET,
@@ -96,6 +100,7 @@ def sync_detailed(
     Args:
         event_type (str | Unset):
         actor (str | Unset):
+        staff_only (bool | Unset):  Default: False.
         since (int | Unset):
         until (int | Unset):
         cursor (int | Unset):
@@ -112,6 +117,7 @@ def sync_detailed(
     kwargs = _get_kwargs(
         event_type=event_type,
         actor=actor,
+        staff_only=staff_only,
         since=since,
         until=until,
         cursor=cursor,
@@ -130,6 +136,7 @@ def sync(
     client: AuthenticatedClient | Client,
     event_type: str | Unset = UNSET,
     actor: str | Unset = UNSET,
+    staff_only: bool | Unset = False,
     since: int | Unset = UNSET,
     until: int | Unset = UNSET,
     cursor: int | Unset = UNSET,
@@ -143,6 +150,7 @@ def sync(
     Args:
         event_type (str | Unset):
         actor (str | Unset):
+        staff_only (bool | Unset):  Default: False.
         since (int | Unset):
         until (int | Unset):
         cursor (int | Unset):
@@ -160,6 +168,7 @@ def sync(
         client=client,
         event_type=event_type,
         actor=actor,
+        staff_only=staff_only,
         since=since,
         until=until,
         cursor=cursor,
@@ -172,6 +181,7 @@ async def asyncio_detailed(
     client: AuthenticatedClient | Client,
     event_type: str | Unset = UNSET,
     actor: str | Unset = UNSET,
+    staff_only: bool | Unset = False,
     since: int | Unset = UNSET,
     until: int | Unset = UNSET,
     cursor: int | Unset = UNSET,
@@ -185,6 +195,7 @@ async def asyncio_detailed(
     Args:
         event_type (str | Unset):
         actor (str | Unset):
+        staff_only (bool | Unset):  Default: False.
         since (int | Unset):
         until (int | Unset):
         cursor (int | Unset):
@@ -201,6 +212,7 @@ async def asyncio_detailed(
     kwargs = _get_kwargs(
         event_type=event_type,
         actor=actor,
+        staff_only=staff_only,
         since=since,
         until=until,
         cursor=cursor,
@@ -217,6 +229,7 @@ async def asyncio(
     client: AuthenticatedClient | Client,
     event_type: str | Unset = UNSET,
     actor: str | Unset = UNSET,
+    staff_only: bool | Unset = False,
     since: int | Unset = UNSET,
     until: int | Unset = UNSET,
     cursor: int | Unset = UNSET,
@@ -230,6 +243,7 @@ async def asyncio(
     Args:
         event_type (str | Unset):
         actor (str | Unset):
+        staff_only (bool | Unset):  Default: False.
         since (int | Unset):
         until (int | Unset):
         cursor (int | Unset):
@@ -248,6 +262,7 @@ async def asyncio(
             client=client,
             event_type=event_type,
             actor=actor,
+            staff_only=staff_only,
             since=since,
             until=until,
             cursor=cursor,

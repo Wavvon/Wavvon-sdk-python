@@ -6,28 +6,28 @@ from typing import Any, Self, TypeVar, cast
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
-T = TypeVar("T", bound="PutHubDefaultLanguageBody")
+T = TypeVar("T", bound="UpdateSoundboardSoundBody")
 
 
 @_attrs_define
-class PutHubDefaultLanguageBody:
+class UpdateSoundboardSoundBody:
     """
     Attributes:
-        code (None | str): null clears the default
+        emoji (None | str):
     """
 
-    code: None | str
+    emoji: None | str
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
-        code: None | str
-        code = self.code
+        emoji: None | str
+        emoji = self.emoji
 
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
             {
-                "code": code,
+                "emoji": emoji,
             }
         )
 
@@ -37,19 +37,19 @@ class PutHubDefaultLanguageBody:
     def from_dict(cls, src_dict: Mapping[str, Any]) -> Self:
         d = dict(src_dict)
 
-        def _parse_code(data: object) -> None | str:
+        def _parse_emoji(data: object) -> None | str:
             if data is None:
                 return data
             return cast(None | str, data)
 
-        code = _parse_code(d.pop("code"))
+        emoji = _parse_emoji(d.pop("emoji"))
 
-        put_hub_default_language_body = cls(
-            code=code,
+        update_soundboard_sound_body = cls(
+            emoji=emoji,
         )
 
-        put_hub_default_language_body.additional_properties = d
-        return put_hub_default_language_body
+        update_soundboard_sound_body.additional_properties = d
+        return update_soundboard_sound_body
 
     @property
     def additional_keys(self) -> list[str]:

@@ -22,19 +22,22 @@ class ListPendingBadgesResponse200Item:
         id (str | Unset):
         from_hub_pubkey (str | Unset):
         from_hub_url (str | Unset):
+        from_hub_name (None | str | Unset): The issuing hub's name as it sent it with the offer; null when it did not.
+            Capability `links.names`.
         label (str | Unset):
         note (None | str | Unset):
         payload (BadgePayload | Unset): Canonical badge payload signed by the issuing hub.
-        created_at (str | Unset):
+        created_at (int | Unset):
     """
 
     id: str | Unset = UNSET
     from_hub_pubkey: str | Unset = UNSET
     from_hub_url: str | Unset = UNSET
+    from_hub_name: None | str | Unset = UNSET
     label: str | Unset = UNSET
     note: None | str | Unset = UNSET
     payload: BadgePayload | Unset = UNSET
-    created_at: str | Unset = UNSET
+    created_at: int | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -43,6 +46,12 @@ class ListPendingBadgesResponse200Item:
         from_hub_pubkey = self.from_hub_pubkey
 
         from_hub_url = self.from_hub_url
+
+        from_hub_name: None | str | Unset
+        if isinstance(self.from_hub_name, Unset):
+            from_hub_name = UNSET
+        else:
+            from_hub_name = self.from_hub_name
 
         label = self.label
 
@@ -67,6 +76,8 @@ class ListPendingBadgesResponse200Item:
             field_dict["from_hub_pubkey"] = from_hub_pubkey
         if from_hub_url is not UNSET:
             field_dict["from_hub_url"] = from_hub_url
+        if from_hub_name is not UNSET:
+            field_dict["from_hub_name"] = from_hub_name
         if label is not UNSET:
             field_dict["label"] = label
         if note is not UNSET:
@@ -88,6 +99,15 @@ class ListPendingBadgesResponse200Item:
         from_hub_pubkey = d.pop("from_hub_pubkey", UNSET)
 
         from_hub_url = d.pop("from_hub_url", UNSET)
+
+        def _parse_from_hub_name(data: object) -> None | str | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(None | str | Unset, data)
+
+        from_hub_name = _parse_from_hub_name(d.pop("from_hub_name", UNSET))
 
         label = d.pop("label", UNSET)
 
@@ -113,6 +133,7 @@ class ListPendingBadgesResponse200Item:
             id=id,
             from_hub_pubkey=from_hub_pubkey,
             from_hub_url=from_hub_url,
+            from_hub_name=from_hub_name,
             label=label,
             note=note,
             payload=payload,

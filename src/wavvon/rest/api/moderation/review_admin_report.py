@@ -38,6 +38,9 @@ def _parse_response(
     if response.status_code == 200:
         return None
 
+    if response.status_code == 403:
+        return None
+
     if client.raise_on_unexpected_status:
         raise errors.UnexpectedStatus(response.status_code, response.content)
     else:
@@ -62,6 +65,11 @@ def sync_detailed(
     body: ReviewAdminReportBody,
 ) -> Response[Any]:
     """Review a report — dismiss, delete the message, or ban the sender (admin)
+
+     `delete_message` publishes `message.deleted_by_moderator` (with `report_id` in the payload).
+    `ban_user` is a permanent ban on the same terms as `POST /moderation/bans`: it needs
+    `moderation.ban.permanent` and a rank above the author's, ends the membership, and publishes
+    `member.banned` (with `report_id`). Capability `moderation.pages`.
 
     Args:
         id (str):
@@ -94,6 +102,11 @@ async def asyncio_detailed(
     body: ReviewAdminReportBody,
 ) -> Response[Any]:
     """Review a report — dismiss, delete the message, or ban the sender (admin)
+
+     `delete_message` publishes `message.deleted_by_moderator` (with `report_id` in the payload).
+    `ban_user` is a permanent ban on the same terms as `POST /moderation/bans`: it needs
+    `moderation.ban.permanent` and a rank above the author's, ends the membership, and publishes
+    `member.banned` (with `report_id`). Capability `moderation.pages`.
 
     Args:
         id (str):

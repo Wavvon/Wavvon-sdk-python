@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import TYPE_CHECKING, Any, Self, TypeVar
+from typing import TYPE_CHECKING, Any, Self, TypeVar, cast
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
@@ -22,17 +22,20 @@ class ListBadgesResponse200Item:
         id (str | Unset):
         issuer_pubkey (str | Unset):
         issuer_url (str | Unset):
+        issuer_name (None | str | Unset): The issuing hub's name as it sent it with the offer; null when it did not.
+            Capability `links.names`.
         label (str | Unset):
         payload (BadgePayload | Unset): Canonical badge payload signed by the issuing hub.
-        accepted_at (str | Unset):
+        accepted_at (int | Unset):
     """
 
     id: str | Unset = UNSET
     issuer_pubkey: str | Unset = UNSET
     issuer_url: str | Unset = UNSET
+    issuer_name: None | str | Unset = UNSET
     label: str | Unset = UNSET
     payload: BadgePayload | Unset = UNSET
-    accepted_at: str | Unset = UNSET
+    accepted_at: int | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -41,6 +44,12 @@ class ListBadgesResponse200Item:
         issuer_pubkey = self.issuer_pubkey
 
         issuer_url = self.issuer_url
+
+        issuer_name: None | str | Unset
+        if isinstance(self.issuer_name, Unset):
+            issuer_name = UNSET
+        else:
+            issuer_name = self.issuer_name
 
         label = self.label
 
@@ -59,6 +68,8 @@ class ListBadgesResponse200Item:
             field_dict["issuer_pubkey"] = issuer_pubkey
         if issuer_url is not UNSET:
             field_dict["issuer_url"] = issuer_url
+        if issuer_name is not UNSET:
+            field_dict["issuer_name"] = issuer_name
         if label is not UNSET:
             field_dict["label"] = label
         if payload is not UNSET:
@@ -79,6 +90,15 @@ class ListBadgesResponse200Item:
 
         issuer_url = d.pop("issuer_url", UNSET)
 
+        def _parse_issuer_name(data: object) -> None | str | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(None | str | Unset, data)
+
+        issuer_name = _parse_issuer_name(d.pop("issuer_name", UNSET))
+
         label = d.pop("label", UNSET)
 
         _payload = d.pop("payload", UNSET)
@@ -94,6 +114,7 @@ class ListBadgesResponse200Item:
             id=id,
             issuer_pubkey=issuer_pubkey,
             issuer_url=issuer_url,
+            issuer_name=issuer_name,
             label=label,
             payload=payload,
             accepted_at=accepted_at,

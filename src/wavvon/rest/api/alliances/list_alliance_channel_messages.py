@@ -1,5 +1,5 @@
 from http import HTTPStatus
-from typing import Any
+from typing import Any, cast
 from urllib.parse import quote
 
 import httpx
@@ -40,7 +40,7 @@ def _get_kwargs(
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> list[Message] | None:
+) -> Any | list[Message] | None:
     if response.status_code == 200:
         response_200 = []
         _response_200 = response.json()
@@ -51,6 +51,14 @@ def _parse_response(
 
         return response_200
 
+    if response.status_code == 403:
+        response_403 = cast(Any, None)
+        return response_403
+
+    if response.status_code == 502:
+        response_502 = cast(Any, None)
+        return response_502
+
     if client.raise_on_unexpected_status:
         raise errors.UnexpectedStatus(response.status_code, response.content)
     else:
@@ -59,7 +67,7 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Response[list[Message]]:
+) -> Response[Any | list[Message]]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -75,7 +83,7 @@ def sync_detailed(
     client: AuthenticatedClient | Client,
     cursor: str | Unset = UNSET,
     limit: int | Unset = 50,
-) -> Response[list[Message]]:
+) -> Response[Any | list[Message]]:
     """Fetch federated channel messages
 
     Args:
@@ -89,7 +97,7 @@ def sync_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[list[Message]]
+        Response[Any | list[Message]]
     """
 
     kwargs = _get_kwargs(
@@ -113,7 +121,7 @@ def sync(
     client: AuthenticatedClient | Client,
     cursor: str | Unset = UNSET,
     limit: int | Unset = 50,
-) -> list[Message] | None:
+) -> Any | list[Message] | None:
     """Fetch federated channel messages
 
     Args:
@@ -127,7 +135,7 @@ def sync(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        list[Message]
+        Any | list[Message]
     """
 
     return sync_detailed(
@@ -146,7 +154,7 @@ async def asyncio_detailed(
     client: AuthenticatedClient | Client,
     cursor: str | Unset = UNSET,
     limit: int | Unset = 50,
-) -> Response[list[Message]]:
+) -> Response[Any | list[Message]]:
     """Fetch federated channel messages
 
     Args:
@@ -160,7 +168,7 @@ async def asyncio_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[list[Message]]
+        Response[Any | list[Message]]
     """
 
     kwargs = _get_kwargs(
@@ -182,7 +190,7 @@ async def asyncio(
     client: AuthenticatedClient | Client,
     cursor: str | Unset = UNSET,
     limit: int | Unset = 50,
-) -> list[Message] | None:
+) -> Any | list[Message] | None:
     """Fetch federated channel messages
 
     Args:
@@ -196,7 +204,7 @@ async def asyncio(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        list[Message]
+        Any | list[Message]
     """
 
     return (

@@ -54,7 +54,8 @@ def sync_detailed(
     """Unban (moderation.ban.permanent)
 
      Lifts either kind. It stays on the permanent permission because removing a ban is never the
-    escalation the split guards against.
+    escalation the split guards against. Lifting a ban records `member.unbanned` (actor, the unbanned
+    key as target); a key that was not banned records nothing.
 
     Args:
         pubkey (str):
@@ -86,7 +87,8 @@ async def asyncio_detailed(
     """Unban (moderation.ban.permanent)
 
      Lifts either kind. It stays on the permanent permission because removing a ban is never the
-    escalation the split guards against.
+    escalation the split guards against. Lifting a ban records `member.unbanned` (actor, the unbanned
+    key as target); a key that was not banned records nothing.
 
     Args:
         pubkey (str):

@@ -19,6 +19,7 @@ class ListAdminReportsResponse200Item:
         message_id (str | Unset):
         message_content (None | str | Unset):
         channel_id (str | Unset):
+        message_author_pubkey (str | Unset): Who wrote the reported message. Capability `moderation.pages`.
         reporter_pubkey (str | Unset):
         reason (str | Unset):
         reported_at (int | Unset):
@@ -29,6 +30,7 @@ class ListAdminReportsResponse200Item:
     message_id: str | Unset = UNSET
     message_content: None | str | Unset = UNSET
     channel_id: str | Unset = UNSET
+    message_author_pubkey: str | Unset = UNSET
     reporter_pubkey: str | Unset = UNSET
     reason: str | Unset = UNSET
     reported_at: int | Unset = UNSET
@@ -47,6 +49,8 @@ class ListAdminReportsResponse200Item:
             message_content = self.message_content
 
         channel_id = self.channel_id
+
+        message_author_pubkey = self.message_author_pubkey
 
         reporter_pubkey = self.reporter_pubkey
 
@@ -67,6 +71,8 @@ class ListAdminReportsResponse200Item:
             field_dict["message_content"] = message_content
         if channel_id is not UNSET:
             field_dict["channel_id"] = channel_id
+        if message_author_pubkey is not UNSET:
+            field_dict["message_author_pubkey"] = message_author_pubkey
         if reporter_pubkey is not UNSET:
             field_dict["reporter_pubkey"] = reporter_pubkey
         if reason is not UNSET:
@@ -96,6 +102,8 @@ class ListAdminReportsResponse200Item:
 
         channel_id = d.pop("channel_id", UNSET)
 
+        message_author_pubkey = d.pop("message_author_pubkey", UNSET)
+
         reporter_pubkey = d.pop("reporter_pubkey", UNSET)
 
         reason = d.pop("reason", UNSET)
@@ -109,6 +117,7 @@ class ListAdminReportsResponse200Item:
             message_id=message_id,
             message_content=message_content,
             channel_id=channel_id,
+            message_author_pubkey=message_author_pubkey,
             reporter_pubkey=reporter_pubkey,
             reason=reason,
             reported_at=reported_at,

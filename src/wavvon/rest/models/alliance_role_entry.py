@@ -20,7 +20,7 @@ class AllianceRoleEntry:
         name (str):
         updated_at (int): Milliseconds; last write wins
         colour (None | str | Unset):
-        deleted (bool | Unset): A removal
+        deleted (bool | Unset): A removal, kept so it propagates
     """
 
     id: str
