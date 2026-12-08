@@ -1,10 +1,9 @@
 from enum import StrEnum
 
 
-class WidgetSettingsMode(StrEnum):
+class WidgetMode(StrEnum):
     COUNTS = "counts"
     NAMES = "names"
-    OFF = "off"
     VOICE = "voice"
 
     def __str__(self) -> str:

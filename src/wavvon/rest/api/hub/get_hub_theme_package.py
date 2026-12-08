@@ -1,19 +1,23 @@
 from http import HTTPStatus
 from typing import Any
+from urllib.parse import quote
 
 import httpx
 
 from ... import errors
 from ...client import AuthenticatedClient, Client
-from ...models.widget_settings import WidgetSettings
 from ...types import Response
 
 
-def _get_kwargs() -> dict[str, Any]:
+def _get_kwargs(
+    id: str,
+) -> dict[str, Any]:
 
     _kwargs: dict[str, Any] = {
         "method": "get",
-        "url": "/admin/settings/widget",
+        "url": "/hub/themes/{id}/package".format(
+            id=quote(str(id), safe=""),
+        ),
     }
 
     return _kwargs
@@ -21,11 +25,12 @@ def _get_kwargs() -> dict[str, Any]:
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> WidgetSettings | None:
-    if response.status_code == 200:
-        response_200 = WidgetSettings.from_dict(response.json())
+) -> Any | None:
+    if response.status_code == 403:
+        return None
 
-        return response_200
+    if response.status_code == 404:
+        return None
 
     if client.raise_on_unexpected_status:
         raise errors.UnexpectedStatus(response.status_code, response.content)
@@ -35,7 +40,7 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Response[WidgetSettings]:
+) -> Response[Any]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -45,20 +50,29 @@ def _build_response(
 
 
 def sync_detailed(
+    id: str,
     *,
     client: AuthenticatedClient | Client,
-) -> Response[WidgetSettings]:
-    """Public online widget settings (hub.settings)
+) -> Response[Any]:
+    """Download any saved theme's package (hub.appearance)
+
+     For the editor and for export. Not public, and not cached: a theme that is not in use is not served
+    to members.
+
+    Args:
+        id (str):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[WidgetSettings]
+        Response[Any]
     """
 
-    kwargs = _get_kwargs()
+    kwargs = _get_kwargs(
+        id=id,
+    )
 
     response = client.get_httpx_client().request(
         **kwargs,
@@ -67,62 +81,31 @@ def sync_detailed(
     return _build_response(client=client, response=response)
 
 
-def sync(
-    *,
-    client: AuthenticatedClient | Client,
-) -> WidgetSettings | None:
-    """Public online widget settings (hub.settings)
-
-    Raises:
-        errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
-        httpx.TimeoutException: If the request takes longer than Client.timeout.
-
-    Returns:
-        WidgetSettings
-    """
-
-    return sync_detailed(
-        client=client,
-    ).parsed
-
-
 async def asyncio_detailed(
+    id: str,
     *,
     client: AuthenticatedClient | Client,
-) -> Response[WidgetSettings]:
-    """Public online widget settings (hub.settings)
+) -> Response[Any]:
+    """Download any saved theme's package (hub.appearance)
+
+     For the editor and for export. Not public, and not cached: a theme that is not in use is not served
+    to members.
+
+    Args:
+        id (str):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[WidgetSettings]
+        Response[Any]
     """
 
-    kwargs = _get_kwargs()
+    kwargs = _get_kwargs(
+        id=id,
+    )
 
     response = await client.get_async_httpx_client().request(**kwargs)
 
     return _build_response(client=client, response=response)
-
-
-async def asyncio(
-    *,
-    client: AuthenticatedClient | Client,
-) -> WidgetSettings | None:
-    """Public online widget settings (hub.settings)
-
-    Raises:
-        errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
-        httpx.TimeoutException: If the request takes longer than Client.timeout.
-
-    Returns:
-        WidgetSettings
-    """
-
-    return (
-        await asyncio_detailed(
-            client=client,
-        )
-    ).parsed
