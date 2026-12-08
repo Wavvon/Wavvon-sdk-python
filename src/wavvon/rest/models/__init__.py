@@ -244,7 +244,6 @@ from .get_user_profile_response_200_badges_item import (
 from .get_user_profile_response_200_exit import GetUserProfileResponse200Exit
 from .get_user_profile_response_200_exit_kind import GetUserProfileResponse200ExitKind
 from .get_user_profile_response_200_roles_item import GetUserProfileResponse200RolesItem
-from .get_widget_page_theme import GetWidgetPageTheme
 from .grant_badge_body import GrantBadgeBody
 from .grant_program_badge_body import GrantProgramBadgeBody
 from .group_encrypted_envelope import GroupEncryptedEnvelope
@@ -265,6 +264,7 @@ from .hub_info_self_tag_emoji import HubInfoSelfTagEmoji
 from .hub_info_theme import HubInfoTheme
 from .hub_language_pack import HubLanguagePack
 from .hub_languages import HubLanguages
+from .hub_theme import HubTheme
 from .invite import Invite
 from .invite_status import InviteStatus
 from .issue_admin_badge_body import IssueAdminBadgeBody
@@ -444,7 +444,6 @@ from .push_federation_alliance_roles_body import PushFederationAllianceRolesBody
 from .put_crest_body import PutCrestBody
 from .put_crest_body_levels_item import PutCrestBodyLevelsItem
 from .put_crest_body_levels_item_kind import PutCrestBodyLevelsItemKind
-from .put_hub_theme_response_200 import PutHubThemeResponse200
 from .put_push_subscription_body import PutPushSubscriptionBody
 from .put_push_subscription_body_keys import PutPushSubscriptionBodyKeys
 from .put_push_subscription_body_notify import PutPushSubscriptionBodyNotify
@@ -578,11 +577,17 @@ from .verify_auth_response_200_scope import VerifyAuthResponse200Scope
 from .verify_challenge_body import VerifyChallengeBody
 from .vote_poll_body import VotePollBody
 from .webhook_subscription_dto import WebhookSubscriptionDto
+from .widget import Widget
 from .widget_data import WidgetData
 from .widget_data_members_item import WidgetDataMembersItem
 from .widget_data_voice_item import WidgetDataVoiceItem
-from .widget_settings import WidgetSettings
-from .widget_settings_mode import WidgetSettingsMode
+from .widget_input import WidgetInput
+from .widget_input_lang import WidgetInputLang
+from .widget_input_mode import WidgetInputMode
+from .widget_input_theme import WidgetInputTheme
+from .widget_lang import WidgetLang
+from .widget_mode import WidgetMode
+from .widget_theme import WidgetTheme
 from .worn_crest import WornCrest
 from .worn_crest_kind import WornCrestKind
 
@@ -771,7 +776,6 @@ __all__ = (
     "GetUserProfileResponse200Exit",
     "GetUserProfileResponse200ExitKind",
     "GetUserProfileResponse200RolesItem",
-    "GetWidgetPageTheme",
     "GrantBadgeBody",
     "GrantProgramBadgeBody",
     "GroupEncryptedEnvelope",
@@ -790,6 +794,7 @@ __all__ = (
     "HubInfoTheme",
     "HubLanguagePack",
     "HubLanguages",
+    "HubTheme",
     "Invite",
     "InviteStatus",
     "IssueAdminBadgeBody",
@@ -897,7 +902,6 @@ __all__ = (
     "PutCrestBody",
     "PutCrestBodyLevelsItem",
     "PutCrestBodyLevelsItemKind",
-    "PutHubThemeResponse200",
     "PutPushSubscriptionBody",
     "PutPushSubscriptionBodyKeys",
     "PutPushSubscriptionBodyNotify",
@@ -1009,11 +1013,17 @@ __all__ = (
     "VerifyChallengeBody",
     "VotePollBody",
     "WebhookSubscriptionDto",
+    "Widget",
     "WidgetData",
     "WidgetDataMembersItem",
     "WidgetDataVoiceItem",
-    "WidgetSettings",
-    "WidgetSettingsMode",
+    "WidgetInput",
+    "WidgetInputLang",
+    "WidgetInputMode",
+    "WidgetInputTheme",
+    "WidgetLang",
+    "WidgetMode",
+    "WidgetTheme",
     "WornCrest",
     "WornCrestKind",
 )

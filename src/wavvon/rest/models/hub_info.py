@@ -64,7 +64,7 @@ class HubInfo:
             address.
         landing (Landing | Unset): How the invite landing looks (hubs advertising `hub.landing`). Each field is omitted
             when unset.
-        theme (HubInfoTheme | Unset): The hub default theme (`hub.theme`), present while one is set. The package is at
+        theme (HubInfoTheme | Unset): The hub theme in use (`hub.theme`), present while one is in use. The package is at
             `/hub/theme/{sha256}` and, when `has_preview`, its preview image at `/hub/theme/{sha256}/preview`.
         languages (HubLanguages | Unset):
         message_disclosures (list[HubInfoMessageDisclosuresItem] | Unset): Capability `webhooks.disclosure`. One entry

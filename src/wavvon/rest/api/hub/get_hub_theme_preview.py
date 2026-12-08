@@ -51,7 +51,7 @@ def sync_detailed(
     *,
     client: AuthenticatedClient | Client,
 ) -> Response[Any]:
-    """The hub default theme's preview image (public, immutable)
+    """The preview image of the theme in use (public, immutable)
 
     Args:
         sha256 (str):
@@ -80,7 +80,7 @@ async def asyncio_detailed(
     *,
     client: AuthenticatedClient | Client,
 ) -> Response[Any]:
-    """The hub default theme's preview image (public, immutable)
+    """The preview image of the theme in use (public, immutable)
 
     Args:
         sha256 (str):

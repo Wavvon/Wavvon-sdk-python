@@ -1,36 +1,23 @@
 from http import HTTPStatus
 from typing import Any, cast
+from urllib.parse import quote
 
 import httpx
 
 from ... import errors
 from ...client import AuthenticatedClient, Client
-from ...models.get_widget_page_theme import GetWidgetPageTheme
-from ...types import UNSET, Response, Unset
+from ...types import Response
 
 
 def _get_kwargs(
-    *,
-    theme: GetWidgetPageTheme | Unset = UNSET,
-    lang: str | Unset = UNSET,
+    id: str,
 ) -> dict[str, Any]:
-
-    params: dict[str, Any] = {}
-
-    json_theme: str | Unset = UNSET
-    if not isinstance(theme, Unset):
-        json_theme = theme.value
-
-    params["theme"] = json_theme
-
-    params["lang"] = lang
-
-    params = {k: v for k, v in params.items() if v is not UNSET and v is not None}
 
     _kwargs: dict[str, Any] = {
         "method": "get",
-        "url": "/widget",
-        "params": params,
+        "url": "/widget/{id}".format(
+            id=quote(str(id), safe=""),
+        ),
     }
 
     return _kwargs
@@ -65,18 +52,20 @@ def _build_response(
 
 
 def sync_detailed(
+    id: str,
     *,
     client: AuthenticatedClient | Client,
-    theme: GetWidgetPageTheme | Unset = UNSET,
-    lang: str | Unset = UNSET,
 ) -> Response[Any | str]:
-    """The online widget as a page for an iframe
+    """A saved widget as a page for an iframe, or as data with a `.json` suffix
 
-     Script-free HTML whose Content-Security-Policy allows any site to frame it. Capability `hub.widget`.
+     Public, unauthenticated, rate limited per address and cached for ten seconds per widget (dropped
+    when the widget is updated or deleted). `/widget/{id}` is script-free HTML whose Content-Security-
+    Policy allows any site to frame it (`default-src 'none'; style-src 'unsafe-inline'; img-src data:
+    'self'; frame-ancestors *`). `/widget/{id}.json` is the same widget's data, served with `Access-
+    Control-Allow-Origin: *`. A deleted or unknown id answers 404 on both. Capability `hub.widgets`.
 
     Args:
-        theme (GetWidgetPageTheme | Unset):
-        lang (str | Unset):
+        id (str):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -87,8 +76,7 @@ def sync_detailed(
     """
 
     kwargs = _get_kwargs(
-        theme=theme,
-        lang=lang,
+        id=id,
     )
 
     response = client.get_httpx_client().request(
@@ -99,18 +87,20 @@ def sync_detailed(
 
 
 def sync(
+    id: str,
     *,
     client: AuthenticatedClient | Client,
-    theme: GetWidgetPageTheme | Unset = UNSET,
-    lang: str | Unset = UNSET,
 ) -> Any | str | None:
-    """The online widget as a page for an iframe
+    """A saved widget as a page for an iframe, or as data with a `.json` suffix
 
-     Script-free HTML whose Content-Security-Policy allows any site to frame it. Capability `hub.widget`.
+     Public, unauthenticated, rate limited per address and cached for ten seconds per widget (dropped
+    when the widget is updated or deleted). `/widget/{id}` is script-free HTML whose Content-Security-
+    Policy allows any site to frame it (`default-src 'none'; style-src 'unsafe-inline'; img-src data:
+    'self'; frame-ancestors *`). `/widget/{id}.json` is the same widget's data, served with `Access-
+    Control-Allow-Origin: *`. A deleted or unknown id answers 404 on both. Capability `hub.widgets`.
 
     Args:
-        theme (GetWidgetPageTheme | Unset):
-        lang (str | Unset):
+        id (str):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -121,25 +111,26 @@ def sync(
     """
 
     return sync_detailed(
+        id=id,
         client=client,
-        theme=theme,
-        lang=lang,
     ).parsed
 
 
 async def asyncio_detailed(
+    id: str,
     *,
     client: AuthenticatedClient | Client,
-    theme: GetWidgetPageTheme | Unset = UNSET,
-    lang: str | Unset = UNSET,
 ) -> Response[Any | str]:
-    """The online widget as a page for an iframe
+    """A saved widget as a page for an iframe, or as data with a `.json` suffix
 
-     Script-free HTML whose Content-Security-Policy allows any site to frame it. Capability `hub.widget`.
+     Public, unauthenticated, rate limited per address and cached for ten seconds per widget (dropped
+    when the widget is updated or deleted). `/widget/{id}` is script-free HTML whose Content-Security-
+    Policy allows any site to frame it (`default-src 'none'; style-src 'unsafe-inline'; img-src data:
+    'self'; frame-ancestors *`). `/widget/{id}.json` is the same widget's data, served with `Access-
+    Control-Allow-Origin: *`. A deleted or unknown id answers 404 on both. Capability `hub.widgets`.
 
     Args:
-        theme (GetWidgetPageTheme | Unset):
-        lang (str | Unset):
+        id (str):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -150,8 +141,7 @@ async def asyncio_detailed(
     """
 
     kwargs = _get_kwargs(
-        theme=theme,
-        lang=lang,
+        id=id,
     )
 
     response = await client.get_async_httpx_client().request(**kwargs)
@@ -160,18 +150,20 @@ async def asyncio_detailed(
 
 
 async def asyncio(
+    id: str,
     *,
     client: AuthenticatedClient | Client,
-    theme: GetWidgetPageTheme | Unset = UNSET,
-    lang: str | Unset = UNSET,
 ) -> Any | str | None:
-    """The online widget as a page for an iframe
+    """A saved widget as a page for an iframe, or as data with a `.json` suffix
 
-     Script-free HTML whose Content-Security-Policy allows any site to frame it. Capability `hub.widget`.
+     Public, unauthenticated, rate limited per address and cached for ten seconds per widget (dropped
+    when the widget is updated or deleted). `/widget/{id}` is script-free HTML whose Content-Security-
+    Policy allows any site to frame it (`default-src 'none'; style-src 'unsafe-inline'; img-src data:
+    'self'; frame-ancestors *`). `/widget/{id}.json` is the same widget's data, served with `Access-
+    Control-Allow-Origin: *`. A deleted or unknown id answers 404 on both. Capability `hub.widgets`.
 
     Args:
-        theme (GetWidgetPageTheme | Unset):
-        lang (str | Unset):
+        id (str):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -183,8 +175,7 @@ async def asyncio(
 
     return (
         await asyncio_detailed(
+            id=id,
             client=client,
-            theme=theme,
-            lang=lang,
         )
     ).parsed

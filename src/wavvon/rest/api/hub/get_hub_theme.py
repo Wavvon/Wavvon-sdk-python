@@ -51,9 +51,9 @@ def sync_detailed(
     *,
     client: AuthenticatedClient | Client,
 ) -> Response[Any]:
-    """The hub default theme package (public, immutable)
+    """The hub theme in use, as a package (public, immutable)
 
-     Answers only for the current theme's hash, with `Cache-Control: public, max-age=31536000,
+     Answers only for the hash of the theme in use, with `Cache-Control: public, max-age=31536000,
     immutable`.
 
     Args:
@@ -83,9 +83,9 @@ async def asyncio_detailed(
     *,
     client: AuthenticatedClient | Client,
 ) -> Response[Any]:
-    """The hub default theme package (public, immutable)
+    """The hub theme in use, as a package (public, immutable)
 
-     Answers only for the current theme's hash, with `Cache-Control: public, max-age=31536000,
+     Answers only for the hash of the theme in use, with `Cache-Control: public, max-age=31536000,
     immutable`.
 
     Args:
