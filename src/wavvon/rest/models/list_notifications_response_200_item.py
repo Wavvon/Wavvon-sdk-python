@@ -30,6 +30,10 @@ class ListNotificationsResponse200Item:
         created_at (int): Unix milliseconds
         read (bool):
         sender_name (None | str | Unset):
+        reply_excerpt (None | str | Unset): The first 200 characters of the message this one answers; null when it is
+            not a reply or that message is gone
+        role_name (None | str | Unset): For kind `role`, the name of the caller's role the message mentions, while the
+            caller still holds it
     """
 
     id: str
@@ -42,6 +46,8 @@ class ListNotificationsResponse200Item:
     created_at: int
     read: bool
     sender_name: None | str | Unset = UNSET
+    reply_excerpt: None | str | Unset = UNSET
+    role_name: None | str | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -69,6 +75,18 @@ class ListNotificationsResponse200Item:
         else:
             sender_name = self.sender_name
 
+        reply_excerpt: None | str | Unset
+        if isinstance(self.reply_excerpt, Unset):
+            reply_excerpt = UNSET
+        else:
+            reply_excerpt = self.reply_excerpt
+
+        role_name: None | str | Unset
+        if isinstance(self.role_name, Unset):
+            role_name = UNSET
+        else:
+            role_name = self.role_name
+
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
@@ -86,6 +104,10 @@ class ListNotificationsResponse200Item:
         )
         if sender_name is not UNSET:
             field_dict["sender_name"] = sender_name
+        if reply_excerpt is not UNSET:
+            field_dict["reply_excerpt"] = reply_excerpt
+        if role_name is not UNSET:
+            field_dict["role_name"] = role_name
 
         return field_dict
 
@@ -119,6 +141,24 @@ class ListNotificationsResponse200Item:
 
         sender_name = _parse_sender_name(d.pop("sender_name", UNSET))
 
+        def _parse_reply_excerpt(data: object) -> None | str | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(None | str | Unset, data)
+
+        reply_excerpt = _parse_reply_excerpt(d.pop("reply_excerpt", UNSET))
+
+        def _parse_role_name(data: object) -> None | str | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(None | str | Unset, data)
+
+        role_name = _parse_role_name(d.pop("role_name", UNSET))
+
         list_notifications_response_200_item = cls(
             id=id,
             kind=kind,
@@ -130,6 +170,8 @@ class ListNotificationsResponse200Item:
             created_at=created_at,
             read=read,
             sender_name=sender_name,
+            reply_excerpt=reply_excerpt,
+            role_name=role_name,
         )
 
         list_notifications_response_200_item.additional_properties = d
