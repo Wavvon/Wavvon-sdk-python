@@ -66,10 +66,11 @@ def sync_detailed(
 
      Keyed by `endpoint` per identity: a second call updates the keys and
     the notify modes. The hub pushes a mention, a reply to the caller's
-    message or a DM while the caller has no socket open, is not in
-    `dnd`, and the channel (or the hub) is not `silent` in `notify`.
+    message, a mention of a role they hold or of `@everyone`, or a DM
+    while the caller has no socket open, is not in `dnd`, and the
+    channel (or the hub) is not `silent` in `notify`.
     The encrypted payload (RFC 8291) is only
-    `{hub, kind: mention|reply|dm, channel_id | conversation_id}`, never
+    `{hub, kind: mention|reply|role|everyone|dm, channel_id | conversation_id}`, never
     message text. The endpoint must be https and resolve to a public
     address unless the operator set `WAVVON_ALLOW_PRIVATE_WEBHOOKS`; a
     404 or 410 from the push service drops the subscription. At most 20
@@ -106,10 +107,11 @@ async def asyncio_detailed(
 
      Keyed by `endpoint` per identity: a second call updates the keys and
     the notify modes. The hub pushes a mention, a reply to the caller's
-    message or a DM while the caller has no socket open, is not in
-    `dnd`, and the channel (or the hub) is not `silent` in `notify`.
+    message, a mention of a role they hold or of `@everyone`, or a DM
+    while the caller has no socket open, is not in `dnd`, and the
+    channel (or the hub) is not `silent` in `notify`.
     The encrypted payload (RFC 8291) is only
-    `{hub, kind: mention|reply|dm, channel_id | conversation_id}`, never
+    `{hub, kind: mention|reply|role|everyone|dm, channel_id | conversation_id}`, never
     message text. The endpoint must be https and resolve to a public
     address unless the operator set `WAVVON_ALLOW_PRIVATE_WEBHOOKS`; a
     404 or 410 from the push service drops the subscription. At most 20
