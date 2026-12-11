@@ -1,5 +1,5 @@
 """End-to-end encrypted DMs for a program (sdk-dm.md): 1:1 double ratchet (v2
-send, v2 and v1 receive) and group sender keys. Nothing here ever falls back
+send, v2 and v1 receive); direct messages are 1:1 only. Nothing here ever falls back
 to plaintext: that is the separate, explicit `send_plaintext`."""
 
 from __future__ import annotations
@@ -24,12 +24,9 @@ from .errors import (
 )
 from .wire import (
     dm_envelope_signing_bytes,
-    dm_member_change_signing_bytes,
     dr_envelope_signing_bytes,
     federated_plaintext_dm_signing_bytes,
     federated_plaintext_dm_v2_signing_bytes,
-    group_dm_envelope_signing_bytes,
-    sender_key_dist_signing_bytes,
     verify_signature,
     verify_subkey_cert,
 )
@@ -65,7 +62,7 @@ class DmPlaintext:
 class Conversation:
     id: str
     conv_type: str
-    """"dm" for 1:1, "group" otherwise."""
+    """"dm": direct messages are 1:1 only."""
     members: list[str]
 
     @staticmethod
@@ -92,30 +89,11 @@ class DmMessage:
 
 
 @dataclass
-class SkippedMember:
-    public_key: str
-    error: Exception
-    """RecipientHasNoKeyError, DhKeyChangedError or DhKeyUnsignedError."""
-
-
-@dataclass
-class Distribution:
-    """Who got a group sender key and who was skipped (no DH key, a changed
-    key). A skipped member cannot read messages under that key."""
-
-    version: int
-    delivered: list[str] = field(default_factory=list)
-    skipped: list[SkippedMember] = field(default_factory=list)
-
-
-@dataclass
 class Sent:
     """A message the hub accepted."""
 
     id: str
     created_at: int
-    distribution: Distribution | None = None
-    """Set when this send created the group sender key first."""
 
 
 def _err(reason: DmErrorReason, detail: str = "") -> DmError:
@@ -263,6 +241,10 @@ def _hex_field(env: Envelope, k: str) -> bytes:
         raise _err(DmErrorReason.MALFORMED, f"{k} is not hex") from e
 
 
+def _is_direct(cv: Conversation) -> bool:
+    return cv.conv_type == "dm" and len(cv.members) == 2
+
+
 def verify_envelope(conv: str, env: Envelope, sender: str) -> None:
     """Checks that `sender` (the member the hub names) signed the envelope:
     directly, or through a device whose SubkeyCert `sender` issued. The hub
@@ -274,12 +256,7 @@ def verify_envelope(conv: str, env: Envelope, sender: str) -> None:
     def text(k: str) -> str:
         return str(env.get(k) or "")
 
-    if "sender_key_version" in env:
-        version, iteration = _u32(env, "sender_key_version"), _u32(env, "iteration")
-        if version is None or iteration is None:
-            raise bad
-        signed = group_dm_envelope_signing_bytes(conv, version, iteration, text("ciphertext_hex"), text("nonce_hex"))
-    elif env.get("v") == 2:
+    if env.get("v") == 2:
         index, prev = _u32(env, "message_index"), _u32(env, "prev_count")
         if index is None or prev is None:
             raise bad
@@ -351,30 +328,28 @@ class Dms:
             page = await self._c.json_call("GET", "/conversations", params=params)
             out += [Conversation.from_json(v) for v in page]
             if not paged or len(page) < 500:
-                return out
+                # Direct messages are 1:1 only: a group an older hub still
+                # holds is not listed.
+                return [cv for cv in out if _is_direct(cv)]
 
-    async def create_conversation(self, members: list[str]) -> Conversation:
-        """Creates a conversation with `members` (the others; the hub adds the
-        caller). A 1:1 with a member you already talk to is returned, not duplicated."""
-        return Conversation.from_json(await self._c.json_call("POST", "/conversations", json={"members": members}))
+    async def create_conversation(self, member: str) -> Conversation:
+        """Creates a direct conversation with `member` (the hub adds the caller).
+        One with a member you already talk to is returned, not duplicated."""
+        return Conversation.from_json(await self._c.json_call("POST", "/conversations", json={"members": [member]}))
 
     async def send_text(self, conv: str, text: str) -> Sent:
         return await self.send(conv, DmPlaintext(content=text))
 
     async def send(self, conv: str, message: DmPlaintext) -> Sent:
-        """Encrypts and sends: the double ratchet in a 1:1, the sender-key chain
-        in a group. Raises RecipientHasNoKeyError or DhKeyChangedError rather
-        than ever sending in the clear."""
+        """Encrypts with the double ratchet and sends. Raises
+        RecipientHasNoKeyError or DhKeyChangedError rather than ever sending in
+        the clear."""
         async with self._lock:
             cv = await self.conversation(conv)
-            dist: Distribution | None = None
-            if cv.conv_type == "dm":
-                body = await self._seal_dr(cv, message.to_json())
-            else:
-                body, dist = await self._seal_group(cv, message.to_json())
-            sent = await self._post(conv, body)
-            sent.distribution = dist
-            return sent
+            if not _is_direct(cv):
+                raise _err(DmErrorReason.MALFORMED, "not a direct conversation")
+            body = await self._seal_dr(cv, message.to_json())
+            return await self._post(conv, body)
 
     async def send_plaintext(self, conv: str, content: str) -> Sent:
         """The explicit, signed plaintext DM. Whether to ever call it is the
@@ -436,124 +411,6 @@ class Dms:
             }
         }
 
-    async def _seal_group(self, cv: Conversation, plaintext: bytes) -> tuple[dict[str, Any], Distribution | None]:
-        own = self._get(f"group-own/{cv.id}")
-        dist: Distribution | None = None
-        if own is None:
-            own, dist = await self._new_chain(cv, 1)
-        iteration, version = own["iteration"], own["version"]
-        ct, nonce, nxt = c.group_message_seal(_h32(own["chain_key"]), iteration, plaintext)
-        own["chain_key"] = nxt.hex()
-        own["iteration"] = iteration + 1
-        self._put(f"group-own/{cv.id}", own)
-        ct_hex, nonce_hex = ct.hex(), nonce.hex()
-        sig = self._c.identity.sign(group_dm_envelope_signing_bytes(cv.id, version, iteration, ct_hex, nonce_hex)).hex()
-        return {
-            "group_encrypted_envelope": {
-                "sender_pubkey": self._me(),
-                "conv_id": cv.id,
-                "sender_key_version": version,
-                "iteration": iteration,
-                "ciphertext_hex": ct_hex,
-                "nonce_hex": nonce_hex,
-                "signature_hex": sig,
-            }
-        }, dist
-
-    async def _new_chain(self, cv: Conversation, version: int) -> tuple[dict[str, Any], Distribution]:
-        """A fresh chain at `version`, distributed to every other member and
-        stored once the hub accepted the distribution."""
-        own = {"version": version, "chain_key": _random32().hex(), "iteration": 0}
-        dist = await self._distribute(cv, own)
-        self._put(f"group-own/{cv.id}", own)
-        return own, dist
-
-    async def _distribute(self, cv: Conversation, own: dict[str, Any]) -> Distribution:
-        me, my_dh = self._me(), self._c._dh_secret()
-        chain = _h32(own["chain_key"])
-        dist = Distribution(version=own["version"])
-        blobs: list[dict[str, Any]] = []
-        pairs: list[tuple[str, str]] = []
-        for member in cv.members:
-            if member == me:
-                continue
-            try:
-                their = await self._c.peer_dh_key(member)
-            except _PER_MESSAGE as e:
-                dist.skipped.append(SkippedMember(member, e))
-                continue
-            nonce = os.urandom(12)
-            try:
-                wrapped = c.group_key_wrap(my_dh, their, cv.id, chain, own["iteration"], nonce).hex()
-            except ValueError as e:
-                raise _crypto_err(e) from e
-            blobs.append(
-                {
-                    "recipient_pubkey": member,
-                    "wrapped_key_hex": wrapped,
-                    "wrap_nonce_hex": nonce.hex(),
-                    "iteration": own["iteration"],
-                }
-            )
-            pairs.append((member, wrapped))
-            dist.delivered.append(member)
-        sig = self._c.identity.sign(sender_key_dist_signing_bytes(cv.id, own["version"], pairs)).hex()
-        await self._c.json_call(
-            "PUT",
-            f"/conversations/{quote(cv.id, safe='')}/sender-keys",
-            json={"sender_key_version": own["version"], "recipients": blobs, "signature_hex": sig},
-        )
-        return dist
-
-    async def rotate_group_key(self, conv: str) -> Distribution:
-        """Makes a new sender key (version + 1) and re-distributes it to the
-        members now in the conversation, so someone who left cannot read what
-        follows. Earlier messages stay readable: peers keep a chain per version."""
-        async with self._lock:
-            cv = await self.conversation(conv)
-            old = self._get(f"group-own/{conv}")
-            _, dist = await self._new_chain(cv, old["version"] + 1 if old else 1)
-            return dist
-
-    async def handle_event(self, event: dict[str, Any]) -> Distribution | None:
-        """Rotates the sender key on a `dm_member_changed` event when this
-        program holds one for that conversation; None for every other event.
-        Call it with the events you read, or call `rotate_group_key` yourself."""
-        if event.get("type") != "dm_member_changed":
-            return None
-        conv = event.get("conversation_id")
-        if not isinstance(conv, str) or self._get(f"group-own/{conv}") is None:
-            return None
-        return await self.rotate_group_key(conv)
-
-    async def _signed_change(self, conv: str, added: list[str], removed: list[str]) -> dict[str, Any] | None:
-        """The signed membership change the hub's dms.group.signedmembers wants; None on a hub without it."""
-        if not await self._c.has_capability("dms.group.signedmembers"):
-            return None
-        issued_at = int(time.time())
-        sig = self._c.identity.sign(dm_member_change_signing_bytes(conv, self._me(), added, removed, issued_at))
-        return {"issued_at": issued_at, "signature": sig.hex()}
-
-    async def add_members(self, conv: str, members: list[str]) -> None:
-        """Adds members (one request each, as the hub takes them), then rotates
-        the sender key if this program holds one."""
-        for m in members:
-            body: dict[str, Any] = {"public_key": m}
-            signed = await self._signed_change(conv, [m], [])
-            if signed is not None:
-                body["signed"] = signed
-            await self._c.json_call("POST", f"/conversations/{quote(conv, safe='')}/members", json=body)
-        if self._get(f"group-own/{conv}") is not None:
-            await self.rotate_group_key(conv)
-
-    async def leave(self, conv: str) -> None:
-        """Leaves a group. The hub lets a member remove only themselves."""
-        me = self._me()
-        signed = await self._signed_change(conv, [], [me])
-        await self._c.json_call(
-            "DELETE", f"/conversations/{quote(conv, safe='')}/members/{quote(me, safe='')}", json=signed
-        )
-
     # ---- receiving ----
 
     async def messages(self, conv: str, *, limit: int | None = None, cursor: str | None = None) -> list[DmMessage]:
@@ -600,7 +457,7 @@ class Dms:
             sender=row["sender"],
             sender_name=row.get("sender_name"),
             created_at=row.get("created_at", 0),
-            encrypted=row.get("encrypted_envelope") is not None or row.get("group_encrypted_envelope") is not None,
+            encrypted=row.get("encrypted_envelope") is not None,
         )
         try:
             m.content = await self._open_row(conv, row)
@@ -613,16 +470,12 @@ class Dms:
         if hit is not None:
             return hit
         async with self._lock:
-            env: Envelope | None = row.get("encrypted_envelope")
-            group: Envelope | None = row.get("group_encrypted_envelope")
-            e = env if env is not None else group
+            e: Envelope | None = row.get("encrypted_envelope")
             if e is not None:
                 verify_envelope(conv, e, row["sender"])
                 if row["sender"] == self._me():
                     raise _err(DmErrorReason.OWN_MESSAGE)
-                if group is not None:
-                    raw = await self._open_group(conv, e, row["sender"])
-                elif e.get("v") == 2:
+                if e.get("v") == 2:
                     raw = await self._open_dr(conv, e, row["sender"])
                 else:
                     raw = self._open_v1(conv, e)
@@ -660,50 +513,3 @@ class Dms:
         plain = session.open(dh_pub, index, prev, _hex_field(env, "ciphertext_hex"))
         self._put(key, session)
         return plain
-
-    async def _open_group(self, conv: str, env: Envelope, sender: str) -> bytes:
-        version, iteration = _must_u32(env, "sender_key_version"), _must_u32(env, "iteration")
-        key = f"group-peer/{conv}/{sender}/{version}"
-        chain = self._get(key)
-        if chain is None:
-            await self._refresh_sender_keys(conv)
-            chain = self._get(key)
-        if chain is None:
-            raise _err(DmErrorReason.KEY_NOT_FOUND, f"{sender} at version {version}")
-        if chain["iteration"] > iteration:
-            raise _err(DmErrorReason.CHAIN_ADVANCED)
-        try:
-            return c.group_message_open(
-                _h32(chain["chain_key"]),
-                chain["iteration"],
-                iteration,
-                _hex_field(env, "nonce_hex"),
-                _hex_field(env, "ciphertext_hex"),
-            )
-        except c.DecryptionError as e:
-            raise _err(DmErrorReason.DECRYPTION_FAILED) from e
-
-    async def _refresh_sender_keys(self, conv: str) -> None:
-        """Unwraps the sender keys the hub holds for this program and stores the
-        ones not held yet. A sender whose DH key is missing or changed is skipped:
-        its messages then report KEY_NOT_FOUND."""
-        entries = await self._c.json_call("GET", f"/conversations/{quote(conv, safe='')}/sender-keys")
-        my_dh = self._c._dh_secret()
-        for e in entries or []:
-            try:
-                wrapped, nonce = bytes.fromhex(e["wrapped_key_hex"]), bytes.fromhex(e["wrap_nonce_hex"])
-                sender, version = e["sender_pubkey"], e["sender_key_version"]
-            except (KeyError, ValueError, TypeError):
-                continue
-            key = f"group-peer/{conv}/{sender}/{version}"
-            if not sender or self._c.store.get(key) is not None:
-                continue
-            try:
-                their = await self._c.peer_dh_key(sender)
-            except _PER_MESSAGE:
-                continue
-            try:
-                chain, iteration = c.group_key_unwrap(my_dh, their, conv, nonce, wrapped)
-            except (c.DecryptionError, ValueError):
-                continue
-            self._put(key, {"chain_key": chain.hex(), "iteration": iteration})

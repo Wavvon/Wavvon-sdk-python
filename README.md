@@ -108,18 +108,18 @@ uvicorn, hypercorn, Starlette or FastAPI.
 ```python
 await client.publish_dh_key()  # once per hub; without it nobody can encrypt to you
 dms = client.dms()
-conv = await dms.create_conversation([peer_pubkey])
-await dms.send_text(conv.id, "hello")  # double ratchet; groups use sender keys
+conv = await dms.create_conversation(peer_pubkey)
+await dms.send_text(conv.id, "hello")  # double ratchet
 for m in await dms.poll(conv.id):  # call it when a `dm` event arrives
     print(m.sender, m.content.content if m.error is None else m.error)
 ```
 
-A 1:1 sends the double-ratchet envelope and reads both it and the older static
-one; groups use sender keys. Nothing is ever sent in the clear because
+Direct messages are 1:1 only. `send` uses the double-ratchet envelope; reads
+accept both it and the older static one. Nothing is ever sent in the clear because
 encryption failed: a peer without a key raises `RecipientHasNoKeyError`, a
 changed key raises `DhKeyChangedError` until you call `accept_dh_key`, and
-plaintext is the separate `send_plaintext`. DH pins, ratchet sessions and group
-chains live in a `StateStore` (in memory by default): pass `store=` to
+plaintext is the separate `send_plaintext`. DH pins and ratchet sessions
+live in a `StateStore` (in memory by default): pass `store=` to
 `WavvonClient` to keep them across restarts, since losing ratchet state makes
 those conversations unreadable. Design: [sdk-dm.md](https://github.com/Wavvon/Wavvon-docs/blob/main/docs/sdk-dm.md).
 
@@ -160,7 +160,7 @@ advertise raises `UnsupportedByHubError`.
 | Paging bans, mutes, invites, pending, conversations, pins, polls | `list.cursor.lists` |
 | `ping` / `pong` over the socket | `ws.ping` |
 | `join_voice` | `channels.voice` |
-| Signed plaintext DMs (`send_plaintext`), signed group changes | `dms.plaintext.v2`, `dms.group.signedmembers` |
+| Signed plaintext DMs (`send_plaintext`) | `dms.plaintext.v2` |
 
 Login, REST, the socket and polling need no capability.
 

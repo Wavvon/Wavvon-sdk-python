@@ -1,6 +1,6 @@
 """Key derivations and AEADs behind E2E DMs and voice, byte for byte as in
 Wavvon-server crates/identity/src/{dm,voice}.rs, pinned by the dm_key_v1,
-dr_session, group_ratchet, group_key_wrap, voice_key_wrap and voice_packet_*
+dr_session, voice_key_wrap and voice_packet_*
 vectors. Secrets and public keys are raw 32-byte X25519 values; every
 ciphertext is AES-256-GCM with the tag appended. The functions are pure:
 nonces and ephemeral scalars are arguments."""
@@ -116,57 +116,6 @@ def dr_responder_init(my_static: bytes, their_static: bytes, conv_id: str, incom
     rk1, ckr = dr_kdf_rk(rk0, x25519(my_static, incoming_dhr))
     rk, cks = dr_kdf_rk(rk1, x25519(eph, incoming_dhr))
     return DrInit(rk, cks, ckr, x25519_pub(eph))
-
-
-# ---- group sender-key ratchet ----
-
-
-def group_msg_key(chain: bytes, iteration: int) -> bytes:
-    return hkdf(chain, be32(iteration), "wavvon/group-msg/v1")
-
-
-def group_next_chain_key(chain: bytes, iteration: int) -> bytes:
-    return hkdf(chain, be32(iteration), "wavvon/group-chain/v1")
-
-
-def group_nonce(iteration: int) -> bytes:
-    return b"\0" * 8 + be32(iteration)
-
-
-def group_message_seal(chain: bytes, iteration: int, plaintext: bytes) -> tuple[bytes, bytes, bytes]:
-    """Returns the ciphertext, the nonce and the chain key for iteration + 1;
-    the caller stores that before reusing the chain."""
-    nonce = group_nonce(iteration)
-    return aead_seal(group_msg_key(chain, iteration), nonce, plaintext), nonce, group_next_chain_key(chain, iteration)
-
-
-def group_message_open(chain: bytes, held: int, iteration: int, nonce: bytes, ciphertext: bytes) -> bytes:
-    """`chain` is the chain key at iteration `held`; an earlier message cannot be read."""
-    if iteration < held:
-        raise DecryptionError("the chain was already advanced past this message")
-    ck = chain
-    for i in range(held, iteration):
-        ck = group_next_chain_key(ck, i)
-    return aead_open(group_msg_key(ck, iteration), nonce, ciphertext)
-
-
-def _group_wrap_key(my_secret: bytes, peer_pub: bytes, conv_id: str) -> bytes:
-    return hkdf(x25519(my_secret, peer_pub), conv_id.encode(), "wavvon/group-key-dist/v1")
-
-
-def group_key_wrap(
-    my_secret: bytes, recipient_pub: bytes, conv_id: str, chain: bytes, iteration: int, nonce: bytes
-) -> bytes:
-    return aead_seal(_group_wrap_key(my_secret, recipient_pub, conv_id), nonce, chain + be32(iteration))
-
-
-def group_key_unwrap(
-    my_secret: bytes, sender_pub: bytes, conv_id: str, nonce: bytes, wrapped: bytes
-) -> tuple[bytes, int]:
-    plain = aead_open(_group_wrap_key(my_secret, sender_pub, conv_id), nonce, wrapped)
-    if len(plain) < 36:
-        raise DecryptionError("bad wrapped chain key")
-    return plain[:32], int(struct.unpack(">I", plain[32:36])[0])
 
 
 # ---- voice ----

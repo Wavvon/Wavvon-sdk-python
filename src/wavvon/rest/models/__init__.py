@@ -112,7 +112,6 @@ from .create_channel_voice_mute_body import CreateChannelVoiceMuteBody
 from .create_conversation_body import CreateConversationBody
 from .create_conversation_body_member_hubs import CreateConversationBodyMemberHubs
 from .create_conversation_body_member_masters import CreateConversationBodyMemberMasters
-from .create_conversation_member_body import CreateConversationMemberBody
 from .create_conversation_message_body import CreateConversationMessageBody
 from .create_event_body import CreateEventBody
 from .create_event_slot_response_201 import CreateEventSlotResponse201
@@ -121,7 +120,6 @@ from .create_federation_alliance_invite_body import CreateFederationAllianceInvi
 from .create_federation_alliance_member_body import CreateFederationAllianceMemberBody
 from .create_federation_badge_offer_body import CreateFederationBadgeOfferBody
 from .create_federation_dm_body import CreateFederationDmBody
-from .create_federation_dm_member_change_body import CreateFederationDmMemberChangeBody
 from .create_federation_forum_channel_post_body import (
     CreateFederationForumChannelPostBody,
 )
@@ -176,12 +174,6 @@ from .dm_message import DmMessage
 from .dm_message_encrypted_envelope_type_0 import DmMessageEncryptedEnvelopeType0
 from .dm_message_encrypted_envelope_type_0_signer_cert import (
     DmMessageEncryptedEnvelopeType0SignerCert,
-)
-from .dm_message_group_encrypted_envelope_type_0 import (
-    DmMessageGroupEncryptedEnvelopeType0,
-)
-from .dm_message_group_encrypted_envelope_type_0_signer_cert import (
-    DmMessageGroupEncryptedEnvelopeType0SignerCert,
 )
 from .embed import Embed
 from .embed_field import EmbedField
@@ -258,7 +250,6 @@ from .get_user_profile_response_200_exit_kind import GetUserProfileResponse200Ex
 from .get_user_profile_response_200_roles_item import GetUserProfileResponse200RolesItem
 from .grant_badge_body import GrantBadgeBody
 from .grant_program_badge_body import GrantProgramBadgeBody
-from .group_encrypted_envelope import GroupEncryptedEnvelope
 from .hub_event import HubEvent
 from .hub_event_payload import HubEventPayload
 from .hub_event_type import HubEventType
@@ -375,9 +366,6 @@ from .list_channel_polls_response_200_item_totals import (
 )
 from .list_channel_voice_mutes_response_200_item import (
     ListChannelVoiceMutesResponse200Item,
-)
-from .list_conversation_sender_keys_response_200_item import (
-    ListConversationSenderKeysResponse200Item,
 )
 from .list_emojis_response_200_item import ListEmojisResponse200Item
 from .list_event_assignments_response_200_item import (
@@ -504,7 +492,6 @@ from .rsvp_event_body_status import RsvpEventBodyStatus
 from .search_channel_posts_response_200_item import SearchChannelPostsResponse200Item
 from .search_response_200_item import SearchResponse200Item
 from .select_option import SelectOption
-from .sender_key_recipient_blob import SenderKeyRecipientBlob
 from .set_admin_application_body import SetAdminApplicationBody
 from .set_admin_outgoing_webhook_subscriptions_body import (
     SetAdminOutgoingWebhookSubscriptionsBody,
@@ -516,7 +503,6 @@ from .set_admin_survey_body import SetAdminSurveyBody
 from .set_alliance_people_visibility_body import SetAlliancePeopleVisibilityBody
 from .set_channel_permission_body import SetChannelPermissionBody
 from .set_channel_talk_power_body import SetChannelTalkPowerBody
-from .set_conversation_sender_keys_body import SetConversationSenderKeysBody
 from .set_event_body import SetEventBody
 from .set_identity_dh_key_body import SetIdentityDhKeyBody
 from .set_identity_dm_blocks_body import SetIdentityDmBlocksBody
@@ -528,7 +514,6 @@ from .set_me_app_subscriptions_response_200 import SetMeAppSubscriptionsResponse
 from .set_profile_body import SetProfileBody
 from .set_recovery_contacts_body import SetRecoveryContactsBody
 from .sign_admin_directory_listing_body import SignAdminDirectoryListingBody
-from .signed_member_change import SignedMemberChange
 from .start_screenshare_body import StartScreenshareBody
 from .start_screenshare_response_200 import StartScreenshareResponse200
 from .sticker import Sticker
@@ -698,7 +683,6 @@ __all__ = (
     "CreateConversationBody",
     "CreateConversationBodyMemberHubs",
     "CreateConversationBodyMemberMasters",
-    "CreateConversationMemberBody",
     "CreateConversationMessageBody",
     "CreateEventBody",
     "CreateEventSlotResponse201",
@@ -707,7 +691,6 @@ __all__ = (
     "CreateFederationAllianceMemberBody",
     "CreateFederationBadgeOfferBody",
     "CreateFederationDmBody",
-    "CreateFederationDmMemberChangeBody",
     "CreateFederationForumChannelPostBody",
     "CreateFederationForumChannelPostReactionBody",
     "CreateFederationForumChannelPostReplyBody",
@@ -745,8 +728,6 @@ __all__ = (
     "DmMessage",
     "DmMessageEncryptedEnvelopeType0",
     "DmMessageEncryptedEnvelopeType0SignerCert",
-    "DmMessageGroupEncryptedEnvelopeType0",
-    "DmMessageGroupEncryptedEnvelopeType0SignerCert",
     "Embed",
     "EmbedField",
     "EmbedFooter",
@@ -798,7 +779,6 @@ __all__ = (
     "GetUserProfileResponse200RolesItem",
     "GrantBadgeBody",
     "GrantProgramBadgeBody",
-    "GroupEncryptedEnvelope",
     "HubEvent",
     "HubEventPayload",
     "HubEventType",
@@ -866,7 +846,6 @@ __all__ = (
     "ListChannelPollsResponse200Item",
     "ListChannelPollsResponse200ItemTotals",
     "ListChannelVoiceMutesResponse200Item",
-    "ListConversationSenderKeysResponse200Item",
     "ListEmojisResponse200Item",
     "ListEventAssignmentsResponse200Item",
     "ListEventRsvpsResponse200Item",
@@ -958,7 +937,6 @@ __all__ = (
     "SearchChannelPostsResponse200Item",
     "SearchResponse200Item",
     "SelectOption",
-    "SenderKeyRecipientBlob",
     "SetAdminApplicationBody",
     "SetAdminOutgoingWebhookSubscriptionsBody",
     "SetAdminOutgoingWebhookSubscriptionsResponse200",
@@ -966,7 +944,6 @@ __all__ = (
     "SetAlliancePeopleVisibilityBody",
     "SetChannelPermissionBody",
     "SetChannelTalkPowerBody",
-    "SetConversationSenderKeysBody",
     "SetEventBody",
     "SetIdentityDhKeyBody",
     "SetIdentityDmBlocksBody",
@@ -978,7 +955,6 @@ __all__ = (
     "SetProfileBody",
     "SetRecoveryContactsBody",
     "SignAdminDirectoryListingBody",
-    "SignedMemberChange",
     "StartScreenshareBody",
     "StartScreenshareResponse200",
     "Sticker",

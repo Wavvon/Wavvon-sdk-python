@@ -25,7 +25,7 @@ from .client import (
     WavvonClient,
     ok,
 )
-from .dm import Conversation, Distribution, DmMessage, DmPlaintext, Dms, Sent, SkippedMember
+from .dm import Conversation, DmMessage, DmPlaintext, Dms, Sent
 from .errors import (
     AuthSchemeError,
     DhKeyChangedError,
@@ -120,7 +120,6 @@ __all__ = [
     "DhKeyChangedError",
     "DhKeyUnsignedError",
     "Dispatch",
-    "Distribution",
     "DmError",
     "DmErrorReason",
     "DmEvent",
@@ -156,7 +155,6 @@ __all__ = [
     "Sent",
     "Session",
     "SessionState",
-    "SkippedMember",
     "SlashInvocation",
     "StateStore",
     "TypingEvent",
