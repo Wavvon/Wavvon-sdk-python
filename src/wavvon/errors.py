@@ -91,10 +91,6 @@ class DmErrorReason(StrEnum):
     DECRYPTION_FAILED = "decryption_failed"
     NO_SESSION = "no_session"
     TOO_MANY_SKIPPED = "too_many_skipped"
-    KEY_NOT_FOUND = "key_not_found"
-    """No sender key from that member at that version."""
-    CHAIN_ADVANCED = "chain_advanced"
-    """The sender's chain was already advanced past this message."""
 
 
 class DmError(WavvonError):

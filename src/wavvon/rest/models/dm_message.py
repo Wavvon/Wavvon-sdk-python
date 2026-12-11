@@ -11,9 +11,6 @@ if TYPE_CHECKING:
     from ..models.dm_message_encrypted_envelope_type_0 import (
         DmMessageEncryptedEnvelopeType0,
     )
-    from ..models.dm_message_group_encrypted_envelope_type_0 import (
-        DmMessageGroupEncryptedEnvelopeType0,
-    )
 
 
 T = TypeVar("T", bound="DmMessage")
@@ -33,8 +30,6 @@ class DmMessage:
         delivery_failed (bool):
         is_encrypted (bool):
         encrypted_envelope (DmMessageEncryptedEnvelopeType0 | None): 1-on-1 encrypted envelope (docs/wire-format.md).
-        group_encrypted_envelope (DmMessageGroupEncryptedEnvelopeType0 | None): Group sender-key envelope (docs/wire-
-            format.md).
     """
 
     id: str
@@ -47,15 +42,11 @@ class DmMessage:
     delivery_failed: bool
     is_encrypted: bool
     encrypted_envelope: DmMessageEncryptedEnvelopeType0 | None
-    group_encrypted_envelope: DmMessageGroupEncryptedEnvelopeType0 | None
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
         from ..models.dm_message_encrypted_envelope_type_0 import (
             DmMessageEncryptedEnvelopeType0,
-        )
-        from ..models.dm_message_group_encrypted_envelope_type_0 import (
-            DmMessageGroupEncryptedEnvelopeType0,
         )
 
         id = self.id
@@ -87,14 +78,6 @@ class DmMessage:
         else:
             encrypted_envelope = self.encrypted_envelope
 
-        group_encrypted_envelope: dict[str, Any] | None
-        if isinstance(
-            self.group_encrypted_envelope, DmMessageGroupEncryptedEnvelopeType0
-        ):
-            group_encrypted_envelope = self.group_encrypted_envelope.to_dict()
-        else:
-            group_encrypted_envelope = self.group_encrypted_envelope
-
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
@@ -109,7 +92,6 @@ class DmMessage:
                 "delivery_failed": delivery_failed,
                 "is_encrypted": is_encrypted,
                 "encrypted_envelope": encrypted_envelope,
-                "group_encrypted_envelope": group_encrypted_envelope,
             }
         )
 
@@ -120,9 +102,6 @@ class DmMessage:
         from ..models.attachment import Attachment
         from ..models.dm_message_encrypted_envelope_type_0 import (
             DmMessageEncryptedEnvelopeType0,
-        )
-        from ..models.dm_message_group_encrypted_envelope_type_0 import (
-            DmMessageGroupEncryptedEnvelopeType0,
         )
 
         d = dict(src_dict)
@@ -178,27 +157,6 @@ class DmMessage:
 
         encrypted_envelope = _parse_encrypted_envelope(d.pop("encrypted_envelope"))
 
-        def _parse_group_encrypted_envelope(
-            data: object,
-        ) -> DmMessageGroupEncryptedEnvelopeType0 | None:
-            if data is None:
-                return data
-            try:
-                if not isinstance(data, dict):
-                    raise TypeError()
-                group_encrypted_envelope_type_0 = (
-                    DmMessageGroupEncryptedEnvelopeType0.from_dict(data)
-                )
-
-                return group_encrypted_envelope_type_0
-            except (TypeError, ValueError, AttributeError, KeyError):
-                pass
-            return cast(DmMessageGroupEncryptedEnvelopeType0 | None, data)
-
-        group_encrypted_envelope = _parse_group_encrypted_envelope(
-            d.pop("group_encrypted_envelope")
-        )
-
         dm_message = cls(
             id=id,
             conversation_id=conversation_id,
@@ -210,7 +168,6 @@ class DmMessage:
             delivery_failed=delivery_failed,
             is_encrypted=is_encrypted,
             encrypted_envelope=encrypted_envelope,
-            group_encrypted_envelope=group_encrypted_envelope,
         )
 
         dm_message.additional_properties = d

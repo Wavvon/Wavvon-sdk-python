@@ -53,40 +53,6 @@ def dr_envelope_signing_bytes(
     )
 
 
-def group_dm_envelope_signing_bytes(
-    conv_id: str, sender_key_version: int, iteration: int, ciphertext_hex: str, nonce_hex: str
-) -> bytes:
-    """Signing input of a group envelope. The integers are length-prefixed
-    decimal strings, not raw integers."""
-    return (
-        b"wavvon/group-dm-ciphertext/v1\0"
-        + _str(conv_id)
-        + _str(str(sender_key_version))
-        + _str(str(iteration))
-        + _str(ciphertext_hex)
-        + _str(nonce_hex)
-    )
-
-
-def sender_key_dist_signing_bytes(conv_id: str, version: int, recipients: Iterable[tuple[str, str]]) -> bytes:
-    """Signing input of a sender-key distribution. `recipients` are
-    `(public_key, wrapped_key_hex)` pairs; they are sorted here, so the order
-    given does not matter."""
-    out = b"wavvon/group-key-dist/v1\0" + _str(conv_id) + _str(str(version))
-    for pub, wrapped in sorted(recipients, key=lambda r: r[0]):
-        out += _str(pub) + _str(wrapped)
-    return out
-
-
-def dm_member_change_signing_bytes(
-    conv_id: str, actor: str, added: Iterable[str], removed: Iterable[str], issued_at: int
-) -> bytes:
-    """What a group member signs to add members or to leave."""
-    return (
-        b"wavvon/dm-member-change/v1\0" + _str(conv_id) + _str(actor) + _strs(added) + _strs(removed) + _u64(issued_at)
-    )
-
-
 def federated_plaintext_dm_signing_bytes(conv_id: str, conv_type: str, content: str) -> bytes:
     """The v1 signing input of a plaintext DM."""
     return b"wavvon/federated-dm/v1\0" + _str(conv_id) + _str(conv_type) + _str(content)

@@ -70,7 +70,6 @@ async def main() -> int:
     echo_bin = os.environ["WAVVON_RUST_DM_ECHO"]
     owner = WavvonClient(hub, seed=os.environ.get("WAVVON_SMOKE_SEED", "5a" * 32))
     me, _ = await joined(hub, owner)
-    carol, _ = await joined(hub, owner)
     echo_seed = secrets.token_hex(32)
     echo_pub = identity_from_seed(echo_seed).public_key
     invite = await owner.json_call("POST", "/invites", json={"bound_pubkey": echo_pub})
@@ -84,29 +83,12 @@ async def main() -> int:
         await until("the Rust program's DH key", lambda: _has_key(probe, echo_pub))
 
         dms = me.dms()
-        conv = (await dms.create_conversation([echo_pub])).id
+        conv = (await dms.create_conversation(echo_pub)).id
         for i in range(3):
             sent = await dms.send_text(conv, f"hello {i}")
             await until(f"echo of hello {i}", poller(me, conv, f"echo: hello {i}"))
             assert sent.id
         step("1:1: three messages out, three echoes decrypted (ratchet stepped both ways)")
-
-        group = (await dms.create_conversation([echo_pub, carol.identity.public_key])).id
-        sent = await dms.send_text(group, "group hi")
-        assert sent.distribution is not None and sorted(sent.distribution.delivered) == sorted(
-            [echo_pub, carol.identity.public_key]
-        ), sent.distribution
-        await until("echo in the group", poller(me, group, "echo: group hi"))
-        await until("carol reading Python's group message", poller(carol, group, "group hi"))
-        await until("carol reading the Rust echo", poller(carol, group, "echo: group hi"))
-        step("group: Rust and a second Python member read Python's message; Python and carol read Rust's")
-
-        dist = await dms.rotate_group_key(group)
-        assert dist.version == 2 and not dist.skipped
-        await dms.send_text(group, "after rotate")
-        await until("echo after rotation", poller(me, group, "echo: after rotate"))
-        await until("carol after rotation", poller(carol, group, "after rotate"))
-        step("group: rotated to version 2, both still read")
 
         refused = await dms.send_plaintext(conv, "explicit plaintext")
         assert refused.id
@@ -116,7 +98,7 @@ async def main() -> int:
     finally:
         echo.kill()
         echo.wait()
-        for c in (me, carol, owner):
+        for c in (me, owner):
             await c.aclose()
 
 

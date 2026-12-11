@@ -117,8 +117,7 @@ class DmEvent(TypedDict):
 
 
 class DmMemberChangedEvent(TypedDict):
-    """Members were added to or removed from a conversation. Pass it to `Dms.handle_event`
-    to rotate a group sender key."""
+    """A direct conversation was created; both members get it."""
 
     type: Literal["dm_member_changed"]
     conversation_id: str

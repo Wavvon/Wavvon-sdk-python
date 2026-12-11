@@ -64,7 +64,10 @@ def sync_detailed(
     client: AuthenticatedClient | Client,
     body: CreateConversationBody,
 ) -> Response[Conversation]:
-    """Create a DM conversation
+    """Create a 1:1 DM conversation
+
+     Direct messages are 1:1 only: `members` holds exactly one other key, and any other count is refused
+    with 400 (decisions.md, "Direct messages are 1:1 only").
 
     Args:
         body (CreateConversationBody):
@@ -93,7 +96,10 @@ def sync(
     client: AuthenticatedClient | Client,
     body: CreateConversationBody,
 ) -> Conversation | None:
-    """Create a DM conversation
+    """Create a 1:1 DM conversation
+
+     Direct messages are 1:1 only: `members` holds exactly one other key, and any other count is refused
+    with 400 (decisions.md, "Direct messages are 1:1 only").
 
     Args:
         body (CreateConversationBody):
@@ -117,7 +123,10 @@ async def asyncio_detailed(
     client: AuthenticatedClient | Client,
     body: CreateConversationBody,
 ) -> Response[Conversation]:
-    """Create a DM conversation
+    """Create a 1:1 DM conversation
+
+     Direct messages are 1:1 only: `members` holds exactly one other key, and any other count is refused
+    with 400 (decisions.md, "Direct messages are 1:1 only").
 
     Args:
         body (CreateConversationBody):
@@ -144,7 +153,10 @@ async def asyncio(
     client: AuthenticatedClient | Client,
     body: CreateConversationBody,
 ) -> Conversation | None:
-    """Create a DM conversation
+    """Create a 1:1 DM conversation
+
+     Direct messages are 1:1 only: `members` holds exactly one other key, and any other count is refused
+    with 400 (decisions.md, "Direct messages are 1:1 only").
 
     Args:
         body (CreateConversationBody):
