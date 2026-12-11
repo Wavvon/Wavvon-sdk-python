@@ -80,6 +80,9 @@ from .create_alliance_channel_post_reply_body import CreateAllianceChannelPostRe
 from .create_alliance_channel_post_reply_body_attachments_item import (
     CreateAllianceChannelPostReplyBodyAttachmentsItem,
 )
+from .create_alliance_channel_reply_reaction_body import (
+    CreateAllianceChannelReplyReactionBody,
+)
 from .create_alliance_push_invite_body import CreateAlliancePushInviteBody
 from .create_alliance_role_body import CreateAllianceRoleBody
 from .create_alliance_voice_grant_body import CreateAllianceVoiceGrantBody
@@ -128,6 +131,9 @@ from .create_federation_forum_channel_post_reaction_body import (
 from .create_federation_forum_channel_post_reply_body import (
     CreateFederationForumChannelPostReplyBody,
 )
+from .create_federation_forum_channel_reply_reaction_body import (
+    CreateFederationForumChannelReplyReactionBody,
+)
 from .create_friend_body import CreateFriendBody
 from .create_hub_icon_body import CreateHubIconBody
 from .create_identity_designation_body import CreateIdentityDesignationBody
@@ -156,8 +162,14 @@ from .delete_federation_alliance_member_body import DeleteFederationAllianceMemb
 from .delete_federation_forum_channel_post_body import (
     DeleteFederationForumChannelPostBody,
 )
+from .delete_federation_forum_channel_post_reaction_body import (
+    DeleteFederationForumChannelPostReactionBody,
+)
 from .delete_federation_forum_channel_post_reply_body import (
     DeleteFederationForumChannelPostReplyBody,
+)
+from .delete_federation_forum_channel_reply_reaction_body import (
+    DeleteFederationForumChannelReplyReactionBody,
 )
 from .delete_push_subscription_body import DeletePushSubscriptionBody
 from .dm_message import DmMessage
@@ -384,6 +396,10 @@ from .list_hub_pending_response_200_item import ListHubPendingResponse200Item
 from .list_identity_dm_blocks_response_200 import ListIdentityDmBlocksResponse200
 from .list_me_events_response_410 import ListMeEventsResponse410
 from .list_me_events_response_410_type import ListMeEventsResponse410Type
+from .list_notifications_response_200_item import ListNotificationsResponse200Item
+from .list_notifications_response_200_item_kind import (
+    ListNotificationsResponse200ItemKind,
+)
 from .list_pending_badges_response_200_item import ListPendingBadgesResponse200Item
 from .list_permissions_response_200 import ListPermissionsResponse200
 from .list_permissions_response_200_permissions_item import (
@@ -658,6 +674,7 @@ __all__ = (
     "CreateAllianceChannelPostReactionBody",
     "CreateAllianceChannelPostReplyBody",
     "CreateAllianceChannelPostReplyBodyAttachmentsItem",
+    "CreateAllianceChannelReplyReactionBody",
     "CreateAlliancePushInviteBody",
     "CreateAllianceRoleBody",
     "CreateAllianceVoiceGrantBody",
@@ -694,6 +711,7 @@ __all__ = (
     "CreateFederationForumChannelPostBody",
     "CreateFederationForumChannelPostReactionBody",
     "CreateFederationForumChannelPostReplyBody",
+    "CreateFederationForumChannelReplyReactionBody",
     "CreateFriendBody",
     "CreateHubIconBody",
     "CreateIdentityDesignationBody",
@@ -720,7 +738,9 @@ __all__ = (
     "DeleteAdminBanlistSourcesBody",
     "DeleteFederationAllianceMemberBody",
     "DeleteFederationForumChannelPostBody",
+    "DeleteFederationForumChannelPostReactionBody",
     "DeleteFederationForumChannelPostReplyBody",
+    "DeleteFederationForumChannelReplyReactionBody",
     "DeletePushSubscriptionBody",
     "DmMessage",
     "DmMessageEncryptedEnvelopeType0",
@@ -858,6 +878,8 @@ __all__ = (
     "ListIdentityDmBlocksResponse200",
     "ListMeEventsResponse410",
     "ListMeEventsResponse410Type",
+    "ListNotificationsResponse200Item",
+    "ListNotificationsResponse200ItemKind",
     "ListPendingBadgesResponse200Item",
     "ListPermissionsResponse200",
     "ListPermissionsResponse200PermissionsItem",

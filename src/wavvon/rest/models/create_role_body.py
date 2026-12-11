@@ -19,6 +19,7 @@ class CreateRoleBody:
         permissions (list[str]):
         priority (int):
         display_separately (bool | Unset):
+        mentionable (bool | Unset):  Default: False.
         color (str | Unset):
         icon (str | Unset):
         category_id (str | Unset):
@@ -28,6 +29,7 @@ class CreateRoleBody:
     permissions: list[str]
     priority: int
     display_separately: bool | Unset = UNSET
+    mentionable: bool | Unset = False
     color: str | Unset = UNSET
     icon: str | Unset = UNSET
     category_id: str | Unset = UNSET
@@ -41,6 +43,8 @@ class CreateRoleBody:
         priority = self.priority
 
         display_separately = self.display_separately
+
+        mentionable = self.mentionable
 
         color = self.color
 
@@ -59,6 +63,8 @@ class CreateRoleBody:
         )
         if display_separately is not UNSET:
             field_dict["display_separately"] = display_separately
+        if mentionable is not UNSET:
+            field_dict["mentionable"] = mentionable
         if color is not UNSET:
             field_dict["color"] = color
         if icon is not UNSET:
@@ -79,6 +85,8 @@ class CreateRoleBody:
 
         display_separately = d.pop("display_separately", UNSET)
 
+        mentionable = d.pop("mentionable", UNSET)
+
         color = d.pop("color", UNSET)
 
         icon = d.pop("icon", UNSET)
@@ -90,6 +98,7 @@ class CreateRoleBody:
             permissions=permissions,
             priority=priority,
             display_separately=display_separately,
+            mentionable=mentionable,
             color=color,
             icon=icon,
             category_id=category_id,

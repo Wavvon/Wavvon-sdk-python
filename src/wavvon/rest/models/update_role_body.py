@@ -19,6 +19,7 @@ class UpdateRoleBody:
         permissions (list[str] | Unset):
         priority (int | Unset):
         display_separately (bool | Unset):
+        mentionable (bool | Unset): Refused on the built-in everyone role.
         color (None | str | Unset):
         icon (None | str | Unset):
         category_id (None | str | Unset):
@@ -28,6 +29,7 @@ class UpdateRoleBody:
     permissions: list[str] | Unset = UNSET
     priority: int | Unset = UNSET
     display_separately: bool | Unset = UNSET
+    mentionable: bool | Unset = UNSET
     color: None | str | Unset = UNSET
     icon: None | str | Unset = UNSET
     category_id: None | str | Unset = UNSET
@@ -43,6 +45,8 @@ class UpdateRoleBody:
         priority = self.priority
 
         display_separately = self.display_separately
+
+        mentionable = self.mentionable
 
         color: None | str | Unset
         if isinstance(self.color, Unset):
@@ -73,6 +77,8 @@ class UpdateRoleBody:
             field_dict["priority"] = priority
         if display_separately is not UNSET:
             field_dict["display_separately"] = display_separately
+        if mentionable is not UNSET:
+            field_dict["mentionable"] = mentionable
         if color is not UNSET:
             field_dict["color"] = color
         if icon is not UNSET:
@@ -92,6 +98,8 @@ class UpdateRoleBody:
         priority = d.pop("priority", UNSET)
 
         display_separately = d.pop("display_separately", UNSET)
+
+        mentionable = d.pop("mentionable", UNSET)
 
         def _parse_color(data: object) -> None | str | Unset:
             if data is None:
@@ -125,6 +133,7 @@ class UpdateRoleBody:
             permissions=permissions,
             priority=priority,
             display_separately=display_separately,
+            mentionable=mentionable,
             color=color,
             icon=icon,
             category_id=category_id,
