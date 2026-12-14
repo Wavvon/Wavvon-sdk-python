@@ -42,6 +42,11 @@ class Channel:
             channels.slowmode)
         can_move_members (bool | Unset): The caller's own `voice.move_members` on this channel, resolved channel-scoped,
             so a move-destination picker can offer only the channels that will accept the move (events.md §7.1).
+        default_shown (bool | None | Unset): Shown on arrival, as set on this row (channel-browse.md, capability
+            `channels.browse`). Null on a channel that inherits its category's; a category always has a value.
+        shown (bool | Unset): Whether the caller shows this channel in the sidebar: their own choice, else the resolved
+            default. Every readable channel is listed either way; hiding is the client's rendering (capability
+            `channels.browse`).
     """
 
     id: str | Unset = UNSET
@@ -66,6 +71,8 @@ class Channel:
     nsfw: bool | Unset = UNSET
     slowmode_secs: int | Unset = UNSET
     can_move_members: bool | Unset = UNSET
+    default_shown: bool | None | Unset = UNSET
+    shown: bool | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -133,6 +140,14 @@ class Channel:
 
         can_move_members = self.can_move_members
 
+        default_shown: bool | None | Unset
+        if isinstance(self.default_shown, Unset):
+            default_shown = UNSET
+        else:
+            default_shown = self.default_shown
+
+        shown = self.shown
+
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update({})
@@ -180,6 +195,10 @@ class Channel:
             field_dict["slowmode_secs"] = slowmode_secs
         if can_move_members is not UNSET:
             field_dict["can_move_members"] = can_move_members
+        if default_shown is not UNSET:
+            field_dict["default_shown"] = default_shown
+        if shown is not UNSET:
+            field_dict["shown"] = shown
 
         return field_dict
 
@@ -265,6 +284,17 @@ class Channel:
 
         can_move_members = d.pop("can_move_members", UNSET)
 
+        def _parse_default_shown(data: object) -> bool | None | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(bool | None | Unset, data)
+
+        default_shown = _parse_default_shown(d.pop("default_shown", UNSET))
+
+        shown = d.pop("shown", UNSET)
+
         channel = cls(
             id=id,
             name=name,
@@ -288,6 +318,8 @@ class Channel:
             nsfw=nsfw,
             slowmode_secs=slowmode_secs,
             can_move_members=can_move_members,
+            default_shown=default_shown,
+            shown=shown,
         )
 
         channel.additional_properties = d
