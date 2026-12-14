@@ -1,30 +1,25 @@
 from http import HTTPStatus
 from typing import Any
+from urllib.parse import quote
 
 import httpx
 
 from ... import errors
 from ...client import AuthenticatedClient, Client
-from ...models.stop_screenshare_body import StopScreenshareBody
 from ...types import Response
 
 
 def _get_kwargs(
-    *,
-    body: StopScreenshareBody,
+    channel_id: str,
 ) -> dict[str, Any]:
-    headers: dict[str, Any] = {}
 
     _kwargs: dict[str, Any] = {
         "method": "delete",
-        "url": "/screenshare/stop",
+        "url": "/channels/{channel_id}/visibility".format(
+            channel_id=quote(str(channel_id), safe=""),
+        ),
     }
 
-    _kwargs["json"] = body.to_dict()
-
-    headers["Content-Type"] = "application/json"
-
-    _kwargs["headers"] = headers
     return _kwargs
 
 
@@ -32,6 +27,12 @@ def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
 ) -> Any | None:
     if response.status_code == 204:
+        return None
+
+    if response.status_code == 400:
+        return None
+
+    if response.status_code == 404:
         return None
 
     if client.raise_on_unexpected_status:
@@ -52,18 +53,14 @@ def _build_response(
 
 
 def sync_detailed(
+    channel_id: str,
     *,
     client: AuthenticatedClient | Client,
-    body: StopScreenshareBody,
 ) -> Response[Any]:
-    """Stop a previously started video stream
-
-     Deregisters the caller's stream and broadcasts `screen_share_stopped` to all channel subscribers.
-    Notifies any cross-channel subscribers that their subscription ended. Idempotent — safe to call if
-    the stream is already gone.
+    """Back to what the hub shows on arrival
 
     Args:
-        body (StopScreenshareBody):
+        channel_id (str):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -74,7 +71,7 @@ def sync_detailed(
     """
 
     kwargs = _get_kwargs(
-        body=body,
+        channel_id=channel_id,
     )
 
     response = client.get_httpx_client().request(
@@ -85,18 +82,14 @@ def sync_detailed(
 
 
 async def asyncio_detailed(
+    channel_id: str,
     *,
     client: AuthenticatedClient | Client,
-    body: StopScreenshareBody,
 ) -> Response[Any]:
-    """Stop a previously started video stream
-
-     Deregisters the caller's stream and broadcasts `screen_share_stopped` to all channel subscribers.
-    Notifies any cross-channel subscribers that their subscription ended. Idempotent — safe to call if
-    the stream is already gone.
+    """Back to what the hub shows on arrival
 
     Args:
-        body (StopScreenshareBody):
+        channel_id (str):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -107,7 +100,7 @@ async def asyncio_detailed(
     """
 
     kwargs = _get_kwargs(
-        body=body,
+        channel_id=channel_id,
     )
 
     response = await client.get_async_httpx_client().request(**kwargs)

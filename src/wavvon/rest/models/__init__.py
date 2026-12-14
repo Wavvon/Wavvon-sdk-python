@@ -503,6 +503,7 @@ from .set_admin_survey_body import SetAdminSurveyBody
 from .set_alliance_people_visibility_body import SetAlliancePeopleVisibilityBody
 from .set_channel_permission_body import SetChannelPermissionBody
 from .set_channel_talk_power_body import SetChannelTalkPowerBody
+from .set_channel_visibility_body import SetChannelVisibilityBody
 from .set_event_body import SetEventBody
 from .set_identity_dh_key_body import SetIdentityDhKeyBody
 from .set_identity_dm_blocks_body import SetIdentityDmBlocksBody
@@ -514,12 +515,9 @@ from .set_me_app_subscriptions_response_200 import SetMeAppSubscriptionsResponse
 from .set_profile_body import SetProfileBody
 from .set_recovery_contacts_body import SetRecoveryContactsBody
 from .sign_admin_directory_listing_body import SignAdminDirectoryListingBody
-from .start_screenshare_body import StartScreenshareBody
-from .start_screenshare_response_200 import StartScreenshareResponse200
 from .sticker import Sticker
 from .sticker_pack import StickerPack
 from .sticker_state import StickerState
-from .stop_screenshare_body import StopScreenshareBody
 from .stream_limits import StreamLimits
 from .subkey_cert import SubkeyCert
 from .submit_application_body import SubmitApplicationBody
@@ -944,6 +942,7 @@ __all__ = (
     "SetAlliancePeopleVisibilityBody",
     "SetChannelPermissionBody",
     "SetChannelTalkPowerBody",
+    "SetChannelVisibilityBody",
     "SetEventBody",
     "SetIdentityDhKeyBody",
     "SetIdentityDmBlocksBody",
@@ -955,12 +954,9 @@ __all__ = (
     "SetProfileBody",
     "SetRecoveryContactsBody",
     "SignAdminDirectoryListingBody",
-    "StartScreenshareBody",
-    "StartScreenshareResponse200",
     "Sticker",
     "StickerPack",
     "StickerState",
-    "StopScreenshareBody",
     "StreamLimits",
     "SubkeyCert",
     "SubmitApplicationBody",

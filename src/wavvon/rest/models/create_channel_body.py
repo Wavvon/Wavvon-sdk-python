@@ -24,6 +24,8 @@ class CreateChannelBody:
         banner_file_id (str | Unset):
         spawner_name_template (str | Unset):
         nsfw (bool | Unset):
+        default_shown (bool | None | Unset): Shown on arrival. Absent or null on a channel inherits its category's; a
+            category takes true when absent.
     """
 
     name: str
@@ -35,6 +37,7 @@ class CreateChannelBody:
     banner_file_id: str | Unset = UNSET
     spawner_name_template: str | Unset = UNSET
     nsfw: bool | Unset = UNSET
+    default_shown: bool | None | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -60,6 +63,12 @@ class CreateChannelBody:
 
         nsfw = self.nsfw
 
+        default_shown: bool | None | Unset
+        if isinstance(self.default_shown, Unset):
+            default_shown = UNSET
+        else:
+            default_shown = self.default_shown
+
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
@@ -83,6 +92,8 @@ class CreateChannelBody:
             field_dict["spawner_name_template"] = spawner_name_template
         if nsfw is not UNSET:
             field_dict["nsfw"] = nsfw
+        if default_shown is not UNSET:
+            field_dict["default_shown"] = default_shown
 
         return field_dict
 
@@ -114,6 +125,15 @@ class CreateChannelBody:
 
         nsfw = d.pop("nsfw", UNSET)
 
+        def _parse_default_shown(data: object) -> bool | None | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(bool | None | Unset, data)
+
+        default_shown = _parse_default_shown(d.pop("default_shown", UNSET))
+
         create_channel_body = cls(
             name=name,
             parent_id=parent_id,
@@ -124,6 +144,7 @@ class CreateChannelBody:
             banner_file_id=banner_file_id,
             spawner_name_template=spawner_name_template,
             nsfw=nsfw,
+            default_shown=default_shown,
         )
 
         create_channel_body.additional_properties = d

@@ -6,32 +6,27 @@ from typing import Any, Self, TypeVar
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
-T = TypeVar("T", bound="StopScreenshareBody")
+T = TypeVar("T", bound="SetChannelVisibilityBody")
 
 
 @_attrs_define
-class StopScreenshareBody:
+class SetChannelVisibilityBody:
     """
     Attributes:
-        channel_id (str):
-        stream_id (str):
+        shown (bool):
     """
 
-    channel_id: str
-    stream_id: str
+    shown: bool
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
-        channel_id = self.channel_id
-
-        stream_id = self.stream_id
+        shown = self.shown
 
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
             {
-                "channel_id": channel_id,
-                "stream_id": stream_id,
+                "shown": shown,
             }
         )
 
@@ -40,17 +35,14 @@ class StopScreenshareBody:
     @classmethod
     def from_dict(cls, src_dict: Mapping[str, Any]) -> Self:
         d = dict(src_dict)
-        channel_id = d.pop("channel_id")
+        shown = d.pop("shown")
 
-        stream_id = d.pop("stream_id")
-
-        stop_screenshare_body = cls(
-            channel_id=channel_id,
-            stream_id=stream_id,
+        set_channel_visibility_body = cls(
+            shown=shown,
         )
 
-        stop_screenshare_body.additional_properties = d
-        return stop_screenshare_body
+        set_channel_visibility_body.additional_properties = d
+        return set_channel_visibility_body
 
     @property
     def additional_keys(self) -> list[str]:

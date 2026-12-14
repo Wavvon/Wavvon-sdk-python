@@ -58,8 +58,16 @@ def sync_detailed(
 ) -> Response[Any]:
     """Submit survey answers
 
-     Choice answers auto-apply configured roles. Free-text answers route the
-    user to pending approval. Returns the resulting approval state.
+     The survey runs after joining and decides nothing about admission:
+    `approval_status` never changes and `next_state` is always
+    `approved` (older hubs answered `pending` when free text was given).
+    Chosen answers give their roles and show their channels; free text is
+    stored for moderators and earns nothing.
+
+    Answering again (capability `channels.browse`) replaces the previous
+    answers: their channels give way to the new ones (the member's own
+    choices stay), and roles the previous answers granted and these do not
+    are removed (never a role given by hand).
 
     Args:
         body (SubmitSurveyBody):
@@ -90,8 +98,16 @@ async def asyncio_detailed(
 ) -> Response[Any]:
     """Submit survey answers
 
-     Choice answers auto-apply configured roles. Free-text answers route the
-    user to pending approval. Returns the resulting approval state.
+     The survey runs after joining and decides nothing about admission:
+    `approval_status` never changes and `next_state` is always
+    `approved` (older hubs answered `pending` when free text was given).
+    Chosen answers give their roles and show their channels; free text is
+    stored for moderators and earns nothing.
+
+    Answering again (capability `channels.browse`) replaces the previous
+    answers: their channels give way to the new ones (the member's own
+    choices stay), and roles the previous answers granted and these do not
+    are removed (never a role given by hand).
 
     Args:
         body (SubmitSurveyBody):
