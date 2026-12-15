@@ -93,7 +93,7 @@ from .webhooks import (
     webhook_delivery_signing_bytes,
 )
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"
 
 __all__ = [
     "AUTH_CHALLENGE_SCHEME",
