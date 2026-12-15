@@ -7,8 +7,9 @@ by pytest: it needs a hub. scripts/smoke_local.py boots one and runs this.
     WAVVON_SMOKE_WEBHOOK_HOST   host the hub can reach this process at (default localhost)
 
 Authenticates as a fresh identity, posts a message, registers a slash command,
-invokes it, checks that the verified invocation's reply lands in the channel, and
-polls the message back from GET /me/events.
+invokes it, checks that the verified invocation's reply lands in the channel,
+polls the message back from GET /me/events, and (on a hub with apps.needs)
+declares permission needs and reads them back.
 """
 
 from __future__ import annotations
@@ -25,7 +26,9 @@ from typing import Any
 import uvicorn
 
 from wavvon import (
+    AppNeedStatus,
     AppResponse,
+    HubError,
     MessageEvent,
     RetryInfo,
     RetryOptions,
@@ -93,8 +96,11 @@ async def main() -> None:
         await client.set_app_profile(
             {"name": "SDK smoke", "description": "wavvon-sdk smoke test", "webhook_url": webhook_url}
         )
-        await client.set_app_commands([{"name": "sdksmoke", "description": "Answers pong", "cooldown_seconds": 0}])
-        step(f"registered /sdksmoke -> {webhook_url}")
+        # A command name belongs to one app per hub, so a fixed one collides with
+        # an earlier run's identity on a hub that is reused between runs.
+        command = f"sdksmoke{secrets.token_hex(3)}"
+        await client.set_app_commands([{"name": command, "description": "Answers pong", "cooldown_seconds": 0}])
+        step(f"registered /{command} -> {webhook_url}")
 
         # After the profile, so the hub treats this socket as an app's.
         stream = client.connect()
@@ -133,13 +139,13 @@ async def main() -> None:
         await wait_until(lambda: any(m.get("content") == text for m in seen), "our own message over the socket")
         step("posted a message and saw it come back")
 
-        body = CreateChannelMessageBody(content="/sdksmoke ping")
+        body = CreateChannelMessageBody(content=f"/{command} ping")
         ok(await create_channel_message.asyncio_detailed(channel_id, client=client.rest, body=body))
         reply = await wait_until(
             lambda: next((m for m in seen if m.get("content") == "pong: ping"), None), "the slash command reply"
         )
         inv = invocations[0] if invocations else None
-        if not inv or inv["command"] != "sdksmoke" or inv["args_raw"] != "ping":
+        if not inv or inv["command"] != command or inv["args_raw"] != "ping":
             raise AssertionError(f"odd invocation {inv}")
         if reply.get("sender") != session.canonical_pubkey:
             raise AssertionError(f"reply sent by {reply.get('sender')}")
@@ -155,6 +161,44 @@ async def main() -> None:
         if any(e["seq"] <= last for e in await client.poll_events(cursor=last)):
             raise AssertionError("the cursor did not page forward")
         step(f"polled {len(polled)} events, ours at seq {ours['seq']}")
+
+        if await client.has_capability("apps.needs"):
+            profile = {"name": "SDK smoke", "description": "wavvon-sdk smoke test", "webhook_url": webhook_url}
+            needs = [{"permission": "messages.send"}, {"permission": "messages.manage", "channel_id": channel_id}]
+            await client.set_app_profile({**profile, "needs": needs})
+
+            async def read_needs() -> list[AppNeedStatus]:
+                registration = await client.get_app_registration()
+                if registration is None or "needs" not in registration:
+                    raise AssertionError(f"GET /me/app returned no needs: {registration}")
+                return registration["needs"]
+
+            declared = await read_needs()
+            if not declared:
+                raise AssertionError("GET /me/app returned an empty needs list")
+            shape = [(n["permission"], n.get("channel_id")) for n in declared]
+            if shape != [("messages.send", None), ("messages.manage", channel_id)]:
+                raise AssertionError(f"needs read back as {declared}")
+            if any(not isinstance(n.get("held"), bool) for n in declared):
+                raise AssertionError(f"held missing in {declared}")
+            if declared[1]["held"]:
+                raise AssertionError("messages.manage reported held: the declaration must grant nothing")
+            await client.set_app_profile(profile)
+            if len(await read_needs()) != 2:
+                raise AssertionError("omitting needs did not keep them")
+            try:
+                await client.set_app_profile({**profile, "needs": [{"permission": "no.such.permission"}]})
+                raise AssertionError("an unknown permission was accepted")
+            except HubError as e:
+                if e.status != 400:
+                    raise AssertionError(f"unknown permission answered {e.status}") from e
+            await client.set_app_profile({**profile, "needs": []})
+            if await read_needs():
+                raise AssertionError("needs: [] did not clear them")
+            held = ", ".join(f"{n['permission']} held={n['held']}" for n in declared)
+            step(f"declared needs and read them back ({held})")
+        else:
+            step("hub lacks apps.needs: needs not declared")
 
         if unknown:
             step(f"frames this SDK does not model (delivered as unknown): {', '.join(sorted(unknown))}")

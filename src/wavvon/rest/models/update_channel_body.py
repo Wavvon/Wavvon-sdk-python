@@ -31,6 +31,8 @@ class UpdateChannelBody:
         slowmode_secs (int | Unset): Seconds between one member's messages here, 0 to turn slowmode off. Needs
             channels.manage.
         channel_type (UpdateChannelBodyChannelType | Unset): Switch between text and voice; both keep their chat.
+        default_shown (bool | None | Unset): Shown on arrival (capability `channels.browse`). Null makes a channel
+            inherit its category's; a category refuses null with 400. Needs channels.manage.
     """
 
     name: str | Unset = UNSET
@@ -47,6 +49,7 @@ class UpdateChannelBody:
     nsfw: bool | Unset = UNSET
     slowmode_secs: int | Unset = UNSET
     channel_type: UpdateChannelBodyChannelType | Unset = UNSET
+    default_shown: bool | None | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -100,6 +103,12 @@ class UpdateChannelBody:
         if not isinstance(self.channel_type, Unset):
             channel_type = self.channel_type.value
 
+        default_shown: bool | None | Unset
+        if isinstance(self.default_shown, Unset):
+            default_shown = UNSET
+        else:
+            default_shown = self.default_shown
+
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update({})
@@ -131,6 +140,8 @@ class UpdateChannelBody:
             field_dict["slowmode_secs"] = slowmode_secs
         if channel_type is not UNSET:
             field_dict["channel_type"] = channel_type
+        if default_shown is not UNSET:
+            field_dict["default_shown"] = default_shown
 
         return field_dict
 
@@ -205,6 +216,15 @@ class UpdateChannelBody:
         else:
             channel_type = UpdateChannelBodyChannelType(_channel_type)
 
+        def _parse_default_shown(data: object) -> bool | None | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(bool | None | Unset, data)
+
+        default_shown = _parse_default_shown(d.pop("default_shown", UNSET))
+
         update_channel_body = cls(
             name=name,
             description=description,
@@ -220,6 +240,7 @@ class UpdateChannelBody:
             nsfw=nsfw,
             slowmode_secs=slowmode_secs,
             channel_type=channel_type,
+            default_shown=default_shown,
         )
 
         update_channel_body.additional_properties = d

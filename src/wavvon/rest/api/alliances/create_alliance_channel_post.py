@@ -73,8 +73,8 @@ def sync_detailed(
 ) -> Response[Any | PostDetail]:
     """Create a post in an alliance-shared forum channel
 
-     Subject to the owning channel's `forum_remote_write` policy — `none`, `replies_only` (rejects this)
-    or `posts_and_replies`.
+     For a partner's channel, needs `forum.posts.create` for the visitor on that channel: granted to
+    "Alleati" or to an alliance role the visitor's hub vouches for.
 
     Args:
         alliance_id (str):
@@ -111,8 +111,8 @@ def sync(
 ) -> Any | PostDetail | None:
     """Create a post in an alliance-shared forum channel
 
-     Subject to the owning channel's `forum_remote_write` policy — `none`, `replies_only` (rejects this)
-    or `posts_and_replies`.
+     For a partner's channel, needs `forum.posts.create` for the visitor on that channel: granted to
+    "Alleati" or to an alliance role the visitor's hub vouches for.
 
     Args:
         alliance_id (str):
@@ -144,8 +144,8 @@ async def asyncio_detailed(
 ) -> Response[Any | PostDetail]:
     """Create a post in an alliance-shared forum channel
 
-     Subject to the owning channel's `forum_remote_write` policy — `none`, `replies_only` (rejects this)
-    or `posts_and_replies`.
+     For a partner's channel, needs `forum.posts.create` for the visitor on that channel: granted to
+    "Alleati" or to an alliance role the visitor's hub vouches for.
 
     Args:
         alliance_id (str):
@@ -180,8 +180,8 @@ async def asyncio(
 ) -> Any | PostDetail | None:
     """Create a post in an alliance-shared forum channel
 
-     Subject to the owning channel's `forum_remote_write` policy — `none`, `replies_only` (rejects this)
-    or `posts_and_replies`.
+     For a partner's channel, needs `forum.posts.create` for the visitor on that channel: granted to
+    "Alleati" or to an alliance role the visitor's hub vouches for.
 
     Args:
         alliance_id (str):

@@ -20,6 +20,8 @@ class UpdateMeBody:
     """
     Attributes:
         display_name (str | Unset):
+        crest_hub_url (str | Unset): The hub whose crest to wear here; empty for none. Refused (400) when that hub says
+            the caller holds none.
         avatar (None | str | Unset):
         bio (str | Unset):
         pronouns (str | Unset):
@@ -29,6 +31,9 @@ class UpdateMeBody:
         cover (str | Unset):
         favorite_hubs (list[FavoriteHub] | Unset):
         show_hubs (bool | Unset):
+        hidden_badges (list[str] | Unset): Ids of badges (the `id` in `GET /users/{pubkey}/profile` badges) to hide from
+            other members on this hub's card. Full replacement; `[]` unhides all. At most 200 non-empty ids, else 400.
+            Behind the `badges.hide` capability.
         findable_by_allies (bool | Unset): List me to members of allied hubs (see `GET
             /alliances/{alliance_id}/people`). Per hub, off by default; only takes effect while the alliance's own
             `people_visible` switch is on. Hubs advertising `alliance.people`.
@@ -38,6 +43,7 @@ class UpdateMeBody:
     """
 
     display_name: str | Unset = UNSET
+    crest_hub_url: str | Unset = UNSET
     avatar: None | str | Unset = UNSET
     bio: str | Unset = UNSET
     pronouns: str | Unset = UNSET
@@ -47,6 +53,7 @@ class UpdateMeBody:
     cover: str | Unset = UNSET
     favorite_hubs: list[FavoriteHub] | Unset = UNSET
     show_hubs: bool | Unset = UNSET
+    hidden_badges: list[str] | Unset = UNSET
     findable_by_allies: bool | Unset = UNSET
     widget_hidden: bool | Unset = UNSET
     birthday: str | Unset = UNSET
@@ -55,6 +62,8 @@ class UpdateMeBody:
 
     def to_dict(self) -> dict[str, Any]:
         display_name = self.display_name
+
+        crest_hub_url = self.crest_hub_url
 
         avatar: None | str | Unset
         if isinstance(self.avatar, Unset):
@@ -83,6 +92,10 @@ class UpdateMeBody:
 
         show_hubs = self.show_hubs
 
+        hidden_badges: list[str] | Unset = UNSET
+        if not isinstance(self.hidden_badges, Unset):
+            hidden_badges = self.hidden_badges
+
         findable_by_allies = self.findable_by_allies
 
         widget_hidden = self.widget_hidden
@@ -96,6 +109,8 @@ class UpdateMeBody:
         field_dict.update({})
         if display_name is not UNSET:
             field_dict["display_name"] = display_name
+        if crest_hub_url is not UNSET:
+            field_dict["crest_hub_url"] = crest_hub_url
         if avatar is not UNSET:
             field_dict["avatar"] = avatar
         if bio is not UNSET:
@@ -114,6 +129,8 @@ class UpdateMeBody:
             field_dict["favorite_hubs"] = favorite_hubs
         if show_hubs is not UNSET:
             field_dict["show_hubs"] = show_hubs
+        if hidden_badges is not UNSET:
+            field_dict["hidden_badges"] = hidden_badges
         if findable_by_allies is not UNSET:
             field_dict["findable_by_allies"] = findable_by_allies
         if widget_hidden is not UNSET:
@@ -131,6 +148,8 @@ class UpdateMeBody:
 
         d = dict(src_dict)
         display_name = d.pop("display_name", UNSET)
+
+        crest_hub_url = d.pop("crest_hub_url", UNSET)
 
         def _parse_avatar(data: object) -> None | str | Unset:
             if data is None:
@@ -164,6 +183,8 @@ class UpdateMeBody:
 
         show_hubs = d.pop("show_hubs", UNSET)
 
+        hidden_badges = cast(list[str], d.pop("hidden_badges", UNSET))
+
         findable_by_allies = d.pop("findable_by_allies", UNSET)
 
         widget_hidden = d.pop("widget_hidden", UNSET)
@@ -174,6 +195,7 @@ class UpdateMeBody:
 
         update_me_body = cls(
             display_name=display_name,
+            crest_hub_url=crest_hub_url,
             avatar=avatar,
             bio=bio,
             pronouns=pronouns,
@@ -183,6 +205,7 @@ class UpdateMeBody:
             cover=cover,
             favorite_hubs=favorite_hubs,
             show_hubs=show_hubs,
+            hidden_badges=hidden_badges,
             findable_by_allies=findable_by_allies,
             widget_hidden=widget_hidden,
             birthday=birthday,

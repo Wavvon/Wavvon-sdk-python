@@ -20,6 +20,9 @@ class Role:
         permissions (list[str] | Unset):
         priority (int | Unset):
         display_separately (bool | Unset):
+        mentionable (bool | Unset): Members may mention it as `@Name` (the whole name,
+            case-insensitive), notifying its holders who can read the
+            channel. Capability `mentions.roles`.
         created_at (int | Unset):
         color (None | str | Unset):
         icon (None | str | Unset):
@@ -31,6 +34,7 @@ class Role:
     permissions: list[str] | Unset = UNSET
     priority: int | Unset = UNSET
     display_separately: bool | Unset = UNSET
+    mentionable: bool | Unset = UNSET
     created_at: int | Unset = UNSET
     color: None | str | Unset = UNSET
     icon: None | str | Unset = UNSET
@@ -49,6 +53,8 @@ class Role:
         priority = self.priority
 
         display_separately = self.display_separately
+
+        mentionable = self.mentionable
 
         created_at = self.created_at
 
@@ -83,6 +89,8 @@ class Role:
             field_dict["priority"] = priority
         if display_separately is not UNSET:
             field_dict["display_separately"] = display_separately
+        if mentionable is not UNSET:
+            field_dict["mentionable"] = mentionable
         if created_at is not UNSET:
             field_dict["created_at"] = created_at
         if color is not UNSET:
@@ -106,6 +114,8 @@ class Role:
         priority = d.pop("priority", UNSET)
 
         display_separately = d.pop("display_separately", UNSET)
+
+        mentionable = d.pop("mentionable", UNSET)
 
         created_at = d.pop("created_at", UNSET)
 
@@ -142,6 +152,7 @@ class Role:
             permissions=permissions,
             priority=priority,
             display_separately=display_separately,
+            mentionable=mentionable,
             created_at=created_at,
             color=color,
             icon=icon,

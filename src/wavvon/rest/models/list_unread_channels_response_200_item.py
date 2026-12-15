@@ -17,16 +17,28 @@ class ListUnreadChannelsResponse200Item:
     Attributes:
         channel_id (str | Unset):
         unread_count (int | Unset):
+        mention_count (int | Unset): Of the unread, those addressed to the caller (mentions
+            and replies). Capability `notifications.inbox`.
+        shown (bool | Unset): Whether the caller shows the channel (capability
+            `channels.browse`). A hidden channel is reported so
+            Browse channels can mark new activity, but adds
+            nothing to the hub's total.
     """
 
     channel_id: str | Unset = UNSET
     unread_count: int | Unset = UNSET
+    mention_count: int | Unset = UNSET
+    shown: bool | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
         channel_id = self.channel_id
 
         unread_count = self.unread_count
+
+        mention_count = self.mention_count
+
+        shown = self.shown
 
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
@@ -35,6 +47,10 @@ class ListUnreadChannelsResponse200Item:
             field_dict["channel_id"] = channel_id
         if unread_count is not UNSET:
             field_dict["unread_count"] = unread_count
+        if mention_count is not UNSET:
+            field_dict["mention_count"] = mention_count
+        if shown is not UNSET:
+            field_dict["shown"] = shown
 
         return field_dict
 
@@ -45,9 +61,15 @@ class ListUnreadChannelsResponse200Item:
 
         unread_count = d.pop("unread_count", UNSET)
 
+        mention_count = d.pop("mention_count", UNSET)
+
+        shown = d.pop("shown", UNSET)
+
         list_unread_channels_response_200_item = cls(
             channel_id=channel_id,
             unread_count=unread_count,
+            mention_count=mention_count,
+            shown=shown,
         )
 
         list_unread_channels_response_200_item.additional_properties = d

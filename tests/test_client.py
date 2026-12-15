@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import json
+
 import httpx
 import pytest
 
@@ -28,6 +30,7 @@ class FakeHub:
         self.flaky = 0
         self.log: list[str] = []
         self.events: list[dict[str, object]] = []
+        self.bodies: dict[str, object] = {}
         self.transport = httpx.MockTransport(self.handle)
 
     def handle(self, req: httpx.Request) -> httpx.Response:
@@ -48,6 +51,14 @@ class FakeHub:
             return httpx.Response(429)
         if path == "/me/app/commands":
             return httpx.Response(200)
+        if path == "/me/app/profile":
+            self.bodies[path] = json.loads(req.content)
+            return httpx.Response(200, json={"pubkey": "me", "name": "Echo", "commands": []})
+        if path == "/me/app":
+            if "/me/app/profile" not in self.bodies:
+                return httpx.Response(404, text="no app")
+            needs = [{"permission": "messages.send", "held": False}]
+            return httpx.Response(200, json={"pubkey": "me", "name": "Echo", "commands": [], "needs": needs})
         if path == "/me/events":
             self.log.append(f"cursor={req.url.params.get('cursor')}")
             if req.url.params.get("cursor") == "1":
@@ -90,6 +101,27 @@ async def test_gates_app_registration_on_apps_register() -> None:
     async with hub.client() as client:
         await client.set_app_commands([{"name": "echo", "description": "Echo"}])
     assert "PUT /me/app/commands" in hub.log
+
+
+async def test_declares_needs_only_to_a_hub_that_advertises_apps_needs() -> None:
+    needs = [{"permission": "messages.send"}, {"permission": "messages.manage", "channel_id": "c1"}]
+    hub = FakeHub(["apps.register", "apps.needs"])
+    async with hub.client() as client:
+        assert await client.get_app_registration() is None
+        await client.set_app_profile({"name": "Echo", "needs": needs})
+        assert hub.bodies["/me/app/profile"] == {"name": "Echo", "needs": needs}
+        registration = await client.get_app_registration()
+        assert registration is not None
+        assert registration.get("needs") == [{"permission": "messages.send", "held": False}]
+
+    old = FakeHub(["apps.register"])
+    async with old.client() as client:
+        await client.set_app_profile({"name": "Echo", "needs": needs})
+    assert old.bodies["/me/app/profile"] == {"name": "Echo"}
+
+    async with FakeHub([]).client() as without:
+        with pytest.raises(UnsupportedByHubError):
+            await without.get_app_registration()
 
 
 async def test_polls_hub_events_after_a_cursor_and_reports_a_cursor_outside_the_window() -> None:

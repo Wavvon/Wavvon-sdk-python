@@ -27,6 +27,10 @@ def _parse_response(
 
         return response_200
 
+    if response.status_code == 403:
+        response_403 = cast(Any, None)
+        return response_403
+
     if response.status_code == 404:
         response_404 = cast(Any, None)
         return response_404
@@ -52,7 +56,7 @@ def sync_detailed(
     *,
     client: AuthenticatedClient | Client,
 ) -> Response[Any | AppRegistration]:
-    """The caller's own app registration (apps.register)
+    """The caller's own app registration (apps.register, or seated through a bound invite)
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -75,7 +79,7 @@ def sync(
     *,
     client: AuthenticatedClient | Client,
 ) -> Any | AppRegistration | None:
-    """The caller's own app registration (apps.register)
+    """The caller's own app registration (apps.register, or seated through a bound invite)
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -94,7 +98,7 @@ async def asyncio_detailed(
     *,
     client: AuthenticatedClient | Client,
 ) -> Response[Any | AppRegistration]:
-    """The caller's own app registration (apps.register)
+    """The caller's own app registration (apps.register, or seated through a bound invite)
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -115,7 +119,7 @@ async def asyncio(
     *,
     client: AuthenticatedClient | Client,
 ) -> Any | AppRegistration | None:
-    """The caller's own app registration (apps.register)
+    """The caller's own app registration (apps.register, or seated through a bound invite)
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.

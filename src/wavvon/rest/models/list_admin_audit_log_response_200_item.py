@@ -28,6 +28,7 @@ class ListAdminAuditLogResponse200Item:
         target_pubkey (None | str | Unset):
         channel_id (None | str | Unset):
         payload (ListAdminAuditLogResponse200ItemPayload | Unset):
+        origin_hub_pubkey (str | Unset): Present on an entry by a visitor from an allied hub: the hub they acted from.
     """
 
     seq: int | Unset = UNSET
@@ -37,6 +38,7 @@ class ListAdminAuditLogResponse200Item:
     target_pubkey: None | str | Unset = UNSET
     channel_id: None | str | Unset = UNSET
     payload: ListAdminAuditLogResponse200ItemPayload | Unset = UNSET
+    origin_hub_pubkey: str | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -68,6 +70,8 @@ class ListAdminAuditLogResponse200Item:
         if not isinstance(self.payload, Unset):
             payload = self.payload.to_dict()
 
+        origin_hub_pubkey = self.origin_hub_pubkey
+
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update({})
@@ -85,6 +89,8 @@ class ListAdminAuditLogResponse200Item:
             field_dict["channel_id"] = channel_id
         if payload is not UNSET:
             field_dict["payload"] = payload
+        if origin_hub_pubkey is not UNSET:
+            field_dict["origin_hub_pubkey"] = origin_hub_pubkey
 
         return field_dict
 
@@ -135,6 +141,8 @@ class ListAdminAuditLogResponse200Item:
         else:
             payload = ListAdminAuditLogResponse200ItemPayload.from_dict(_payload)
 
+        origin_hub_pubkey = d.pop("origin_hub_pubkey", UNSET)
+
         list_admin_audit_log_response_200_item = cls(
             seq=seq,
             event_type=event_type,
@@ -143,6 +151,7 @@ class ListAdminAuditLogResponse200Item:
             target_pubkey=target_pubkey,
             channel_id=channel_id,
             payload=payload,
+            origin_hub_pubkey=origin_hub_pubkey,
         )
 
         list_admin_audit_log_response_200_item.additional_properties = d

@@ -4,7 +4,7 @@ import asyncio
 import json
 from typing import Any
 
-from wavvon import ConnectionState, EventStream, RetryOptions, WebSocketLike, WsEvent, parse_frame
+from wavvon import ConnectionState, EventStream, HubError, RetryOptions, WebSocketLike, WsEvent, parse_frame
 
 FAST = RetryOptions(base_delay=0.001, max_delay=0.001)
 
@@ -161,3 +161,21 @@ async def test_a_failing_handler_does_not_kill_the_stream_and_async_handlers_run
     assert seen == ["unknown", "unknown"]
     assert stream.state == "open"
     await stream.close()
+
+
+async def test_stops_for_good_when_the_hub_refuses_a_fresh_login() -> None:
+    sockets = Sockets()
+
+    async def url() -> str:
+        return "ws://hub/ws"
+
+    async def reauth() -> None:
+        raise HubError(403, "banned")
+
+    stream = EventStream(url=url, reauthenticate=reauth, ws_connect=sockets.connect, retry=FAST)
+    await tick()
+    await sockets.all[0].close()
+    await tick()
+    assert stream.state == "closed"
+    assert stream.ended_by is not None and stream.ended_by.status == 403
+    assert len(sockets.all) == 1

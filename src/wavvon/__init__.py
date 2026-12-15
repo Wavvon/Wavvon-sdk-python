@@ -15,17 +15,26 @@ from .auth import (
 )
 from .client import (
     AppCommand,
+    AppNeed,
+    AppNeedStatus,
     AppProfile,
+    AppRegistration,
     AppSubscription,
     HubInfo,
     SessionState,
     WavvonClient,
     ok,
 )
+from .dm import Conversation, DmMessage, DmPlaintext, Dms, Sent
 from .errors import (
     AuthSchemeError,
+    DhKeyChangedError,
+    DhKeyUnsignedError,
+    DmError,
+    DmErrorReason,
     HubError,
     HubUnavailableError,
+    RecipientHasNoKeyError,
     ReplayUnavailableError,
     UnsupportedByHubError,
     WavvonError,
@@ -37,6 +46,7 @@ from .events import (
     AppOpenEvent,
     ConnectionState,
     DmEvent,
+    DmMemberChangedEvent,
     ErrorEvent,
     EventStream,
     HelloEvent,
@@ -59,6 +69,7 @@ from .events import (
 )
 from .pager import MAX_PAGE_SIZE, paginate
 from .retry import RetryInfo, RetryOptions, backoff_delay, fetch_with_retry, is_transient_status
+from .store import MemoryStore, StateStore
 from .webhooks import (
     AppComponent,
     AppResponse,
@@ -82,7 +93,7 @@ from .webhooks import (
     webhook_delivery_signing_bytes,
 )
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"
 
 __all__ = [
     "AUTH_CHALLENGE_SCHEME",
@@ -92,8 +103,11 @@ __all__ = [
     "AppCommand",
     "AppComponent",
     "AppLaunchEvent",
+    "AppNeed",
+    "AppNeedStatus",
     "AppOpenEvent",
     "AppProfile",
+    "AppRegistration",
     "AppResponse",
     "AppSubscription",
     "AuthSchemeError",
@@ -102,8 +116,17 @@ __all__ = [
     "ComponentResponse",
     "ComponentRow",
     "ConnectionState",
+    "Conversation",
+    "DhKeyChangedError",
+    "DhKeyUnsignedError",
     "Dispatch",
+    "DmError",
+    "DmErrorReason",
     "DmEvent",
+    "DmMemberChangedEvent",
+    "DmMessage",
+    "DmPlaintext",
+    "Dms",
     "Embed",
     "ErrorEvent",
     "EventStream",
@@ -115,6 +138,7 @@ __all__ = [
     "HubUnavailableError",
     "Identity",
     "KnownEvent",
+    "MemoryStore",
     "Message",
     "MessageEvent",
     "MessageRefEvent",
@@ -122,14 +146,17 @@ __all__ = [
     "OutgoingWebhookEvent",
     "PongEvent",
     "ReactionsUpdatedEvent",
+    "RecipientHasNoKeyError",
     "ReplayCompleteEvent",
     "ReplayUnavailableError",
     "ReplayUnavailableEvent",
     "RetryInfo",
     "RetryOptions",
+    "Sent",
     "Session",
     "SessionState",
     "SlashInvocation",
+    "StateStore",
     "TypingEvent",
     "UnknownDispatch",
     "UnknownEvent",

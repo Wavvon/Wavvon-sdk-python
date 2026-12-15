@@ -12,9 +12,13 @@ if TYPE_CHECKING:
     from ..models.get_user_profile_response_200_badges_item import (
         GetUserProfileResponse200BadgesItem,
     )
+    from ..models.get_user_profile_response_200_exit import (
+        GetUserProfileResponse200Exit,
+    )
     from ..models.get_user_profile_response_200_roles_item import (
         GetUserProfileResponse200RolesItem,
     )
+    from ..models.worn_crest import WornCrest
 
 
 T = TypeVar("T", bound="GetUserProfileResponse200")
@@ -29,7 +33,15 @@ class GetUserProfileResponse200:
         avatar (None | str | Unset):
         joined_at (int | Unset):
         roles (list[GetUserProfileResponse200RolesItem] | Unset):
-        badges (list[GetUserProfileResponse200BadgesItem] | Unset):
+        badges (list[GetUserProfileResponse200BadgesItem] | Unset): The member's active catalogue badges on this hub (an
+            award whose certificate is neither revoked nor expired, of a badge an admin has not hidden), oldest award first.
+            Behind the `badges.earned` capability; an older hub listed hub-to-hub badges here, which never matched a member.
+        former_member (bool | Unset): Left, kicked or banned. Every field but the name is then empty. Behind the
+            `members.former` capability.
+        exit_ (GetUserProfileResponse200Exit | Unset): How the membership ended. Present only for a former member, and
+            only to a caller who may kick or ban.
+        crest (WornCrest | Unset): A crest worn on this hub, from another hub, with the look this hub cached. Absent
+            when none, or when the hub's crest policy hides it.
     """
 
     public_key: str | Unset = UNSET
@@ -38,6 +50,9 @@ class GetUserProfileResponse200:
     joined_at: int | Unset = UNSET
     roles: list[GetUserProfileResponse200RolesItem] | Unset = UNSET
     badges: list[GetUserProfileResponse200BadgesItem] | Unset = UNSET
+    former_member: bool | Unset = UNSET
+    exit_: GetUserProfileResponse200Exit | Unset = UNSET
+    crest: WornCrest | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -71,6 +86,16 @@ class GetUserProfileResponse200:
                 badges_item = badges_item_data.to_dict()
                 badges.append(badges_item)
 
+        former_member = self.former_member
+
+        exit_: dict[str, Any] | Unset = UNSET
+        if not isinstance(self.exit_, Unset):
+            exit_ = self.exit_.to_dict()
+
+        crest: dict[str, Any] | Unset = UNSET
+        if not isinstance(self.crest, Unset):
+            crest = self.crest.to_dict()
+
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update({})
@@ -86,6 +111,12 @@ class GetUserProfileResponse200:
             field_dict["roles"] = roles
         if badges is not UNSET:
             field_dict["badges"] = badges
+        if former_member is not UNSET:
+            field_dict["former_member"] = former_member
+        if exit_ is not UNSET:
+            field_dict["exit"] = exit_
+        if crest is not UNSET:
+            field_dict["crest"] = crest
 
         return field_dict
 
@@ -94,9 +125,13 @@ class GetUserProfileResponse200:
         from ..models.get_user_profile_response_200_badges_item import (
             GetUserProfileResponse200BadgesItem,
         )
+        from ..models.get_user_profile_response_200_exit import (
+            GetUserProfileResponse200Exit,
+        )
         from ..models.get_user_profile_response_200_roles_item import (
             GetUserProfileResponse200RolesItem,
         )
+        from ..models.worn_crest import WornCrest
 
         d = dict(src_dict)
         public_key = d.pop("public_key", UNSET)
@@ -143,6 +178,22 @@ class GetUserProfileResponse200:
 
                 badges.append(badges_item)
 
+        former_member = d.pop("former_member", UNSET)
+
+        _exit_ = d.pop("exit", UNSET)
+        exit_: GetUserProfileResponse200Exit | Unset
+        if isinstance(_exit_, Unset):
+            exit_ = UNSET
+        else:
+            exit_ = GetUserProfileResponse200Exit.from_dict(_exit_)
+
+        _crest = d.pop("crest", UNSET)
+        crest: WornCrest | Unset
+        if isinstance(_crest, Unset):
+            crest = UNSET
+        else:
+            crest = WornCrest.from_dict(_crest)
+
         get_user_profile_response_200 = cls(
             public_key=public_key,
             display_name=display_name,
@@ -150,6 +201,9 @@ class GetUserProfileResponse200:
             joined_at=joined_at,
             roles=roles,
             badges=badges,
+            former_member=former_member,
+            exit_=exit_,
+            crest=crest,
         )
 
         get_user_profile_response_200.additional_properties = d

@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import Any, Self, TypeVar
+from typing import Any, Self, TypeVar, cast
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
@@ -19,12 +19,15 @@ class AllianceInfo:
         name (str | Unset):
         created_by (str | Unset):
         created_at (int | Unset):
+        member_hub_names (list[str] | Unset): Names of the alliance's member hubs other than this one, oldest member
+            first. Empty on a just-created alliance. Capability `links.names`.
     """
 
     id: str | Unset = UNSET
     name: str | Unset = UNSET
     created_by: str | Unset = UNSET
     created_at: int | Unset = UNSET
+    member_hub_names: list[str] | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -35,6 +38,10 @@ class AllianceInfo:
         created_by = self.created_by
 
         created_at = self.created_at
+
+        member_hub_names: list[str] | Unset = UNSET
+        if not isinstance(self.member_hub_names, Unset):
+            member_hub_names = self.member_hub_names
 
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
@@ -47,6 +54,8 @@ class AllianceInfo:
             field_dict["created_by"] = created_by
         if created_at is not UNSET:
             field_dict["created_at"] = created_at
+        if member_hub_names is not UNSET:
+            field_dict["member_hub_names"] = member_hub_names
 
         return field_dict
 
@@ -61,11 +70,14 @@ class AllianceInfo:
 
         created_at = d.pop("created_at", UNSET)
 
+        member_hub_names = cast(list[str], d.pop("member_hub_names", UNSET))
+
         alliance_info = cls(
             id=id,
             name=name,
             created_by=created_by,
             created_at=created_at,
+            member_hub_names=member_hub_names,
         )
 
         alliance_info.additional_properties = d

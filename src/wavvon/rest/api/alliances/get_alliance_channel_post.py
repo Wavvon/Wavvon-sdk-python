@@ -1,5 +1,5 @@
 from http import HTTPStatus
-from typing import Any
+from typing import Any, cast
 from urllib.parse import quote
 
 import httpx
@@ -30,11 +30,15 @@ def _get_kwargs(
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> PostDetail | None:
+) -> Any | PostDetail | None:
     if response.status_code == 200:
         response_200 = PostDetail.from_dict(response.json())
 
         return response_200
+
+    if response.status_code == 403:
+        response_403 = cast(Any, None)
+        return response_403
 
     if client.raise_on_unexpected_status:
         raise errors.UnexpectedStatus(response.status_code, response.content)
@@ -44,7 +48,7 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Response[PostDetail]:
+) -> Response[Any | PostDetail]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -59,7 +63,7 @@ def sync_detailed(
     post_id: str,
     *,
     client: AuthenticatedClient | Client,
-) -> Response[PostDetail]:
+) -> Response[Any | PostDetail]:
     """One post with its replies, from an alliance-shared forum channel
 
     Args:
@@ -72,7 +76,7 @@ def sync_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[PostDetail]
+        Response[Any | PostDetail]
     """
 
     kwargs = _get_kwargs(
@@ -94,7 +98,7 @@ def sync(
     post_id: str,
     *,
     client: AuthenticatedClient | Client,
-) -> PostDetail | None:
+) -> Any | PostDetail | None:
     """One post with its replies, from an alliance-shared forum channel
 
     Args:
@@ -107,7 +111,7 @@ def sync(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        PostDetail
+        Any | PostDetail
     """
 
     return sync_detailed(
@@ -124,7 +128,7 @@ async def asyncio_detailed(
     post_id: str,
     *,
     client: AuthenticatedClient | Client,
-) -> Response[PostDetail]:
+) -> Response[Any | PostDetail]:
     """One post with its replies, from an alliance-shared forum channel
 
     Args:
@@ -137,7 +141,7 @@ async def asyncio_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[PostDetail]
+        Response[Any | PostDetail]
     """
 
     kwargs = _get_kwargs(
@@ -157,7 +161,7 @@ async def asyncio(
     post_id: str,
     *,
     client: AuthenticatedClient | Client,
-) -> PostDetail | None:
+) -> Any | PostDetail | None:
     """One post with its replies, from an alliance-shared forum channel
 
     Args:
@@ -170,7 +174,7 @@ async def asyncio(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        PostDetail
+        Any | PostDetail
     """
 
     return (

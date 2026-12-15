@@ -15,18 +15,32 @@ T = TypeVar("T", bound="GetUserProfileResponse200BadgesItem")
 class GetUserProfileResponse200BadgesItem:
     """
     Attributes:
-        id (str | Unset):
-        label (str | Unset):
+        id (str | Unset): The catalogue badge id (`GET /badges/defs`), stable across levels: the id `PATCH /me`
+            `hidden_badges` names.
+        label (str | Unset): The name of the level held, else the badge's name.
+        icon (str | Unset): The badge's icon, when it has one.
+        program_pubkey (str | Unset): The program that owns the badge, when a program made it.
+        hidden (bool | Unset): Only present, and true, on the holder's own read of a badge they hid from others.
+            Everyone else's read omits hidden badges. Behind the `badges.hide` capability.
     """
 
     id: str | Unset = UNSET
     label: str | Unset = UNSET
+    icon: str | Unset = UNSET
+    program_pubkey: str | Unset = UNSET
+    hidden: bool | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
         id = self.id
 
         label = self.label
+
+        icon = self.icon
+
+        program_pubkey = self.program_pubkey
+
+        hidden = self.hidden
 
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
@@ -35,6 +49,12 @@ class GetUserProfileResponse200BadgesItem:
             field_dict["id"] = id
         if label is not UNSET:
             field_dict["label"] = label
+        if icon is not UNSET:
+            field_dict["icon"] = icon
+        if program_pubkey is not UNSET:
+            field_dict["program_pubkey"] = program_pubkey
+        if hidden is not UNSET:
+            field_dict["hidden"] = hidden
 
         return field_dict
 
@@ -45,9 +65,18 @@ class GetUserProfileResponse200BadgesItem:
 
         label = d.pop("label", UNSET)
 
+        icon = d.pop("icon", UNSET)
+
+        program_pubkey = d.pop("program_pubkey", UNSET)
+
+        hidden = d.pop("hidden", UNSET)
+
         get_user_profile_response_200_badges_item = cls(
             id=id,
             label=label,
+            icon=icon,
+            program_pubkey=program_pubkey,
+            hidden=hidden,
         )
 
         get_user_profile_response_200_badges_item.additional_properties = d

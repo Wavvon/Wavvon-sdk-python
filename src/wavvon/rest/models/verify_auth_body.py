@@ -11,7 +11,6 @@ from ..types import UNSET, Unset
 if TYPE_CHECKING:
     from ..models.alliance_voice_grant import AllianceVoiceGrant
     from ..models.certification import Certification
-    from ..models.pow_proof import PowProof
     from ..models.subkey_cert import SubkeyCert
 
 
@@ -25,10 +24,13 @@ class VerifyAuthBody:
         public_key (str):
         challenge (str):
         signature (str): Hex-encoded Ed25519 signature over the challenge bytes
-        invite_code (str | Unset): Required for invite-only hubs
+        invite_code (str | Unset): Required for invite-only hubs. An invite bound to the caller's key (`bound_pubkey`,
+            answering to the presented key, its canonical identity or its master) also stands in for the admission challenge
+            and seats the caller `approved`, skipping `require_approval` and the join application; the member may then
+            declare an app profile without `apps.register` (capability `apps.boundinvite`). A ban-evasion match is still
+            held pending.
         security_nonce (int | Unset): PoW nonce
         security_level (int | Unset): Claimed PoW level
-        pow_proof (PowProof | Unset):
         subkey_cert (SubkeyCert | Unset):
         challenge_token (str | Unset): Token from POST /challenge/verify (required when challenge_mode != off)
         is_hub (bool | Unset): Set by a hub authenticating to federate; yields a `peer` session unless the key is
@@ -43,7 +45,6 @@ class VerifyAuthBody:
     invite_code: str | Unset = UNSET
     security_nonce: int | Unset = UNSET
     security_level: int | Unset = UNSET
-    pow_proof: PowProof | Unset = UNSET
     subkey_cert: SubkeyCert | Unset = UNSET
     challenge_token: str | Unset = UNSET
     is_hub: bool | Unset = UNSET
@@ -63,10 +64,6 @@ class VerifyAuthBody:
         security_nonce = self.security_nonce
 
         security_level = self.security_level
-
-        pow_proof: dict[str, Any] | Unset = UNSET
-        if not isinstance(self.pow_proof, Unset):
-            pow_proof = self.pow_proof.to_dict()
 
         subkey_cert: dict[str, Any] | Unset = UNSET
         if not isinstance(self.subkey_cert, Unset):
@@ -102,8 +99,6 @@ class VerifyAuthBody:
             field_dict["security_nonce"] = security_nonce
         if security_level is not UNSET:
             field_dict["security_level"] = security_level
-        if pow_proof is not UNSET:
-            field_dict["pow_proof"] = pow_proof
         if subkey_cert is not UNSET:
             field_dict["subkey_cert"] = subkey_cert
         if challenge_token is not UNSET:
@@ -121,7 +116,6 @@ class VerifyAuthBody:
     def from_dict(cls, src_dict: Mapping[str, Any]) -> Self:
         from ..models.alliance_voice_grant import AllianceVoiceGrant
         from ..models.certification import Certification
-        from ..models.pow_proof import PowProof
         from ..models.subkey_cert import SubkeyCert
 
         d = dict(src_dict)
@@ -136,13 +130,6 @@ class VerifyAuthBody:
         security_nonce = d.pop("security_nonce", UNSET)
 
         security_level = d.pop("security_level", UNSET)
-
-        _pow_proof = d.pop("pow_proof", UNSET)
-        pow_proof: PowProof | Unset
-        if isinstance(_pow_proof, Unset):
-            pow_proof = UNSET
-        else:
-            pow_proof = PowProof.from_dict(_pow_proof)
 
         _subkey_cert = d.pop("subkey_cert", UNSET)
         subkey_cert: SubkeyCert | Unset
@@ -178,7 +165,6 @@ class VerifyAuthBody:
             invite_code=invite_code,
             security_nonce=security_nonce,
             security_level=security_level,
-            pow_proof=pow_proof,
             subkey_cert=subkey_cert,
             challenge_token=challenge_token,
             is_hub=is_hub,

@@ -17,14 +17,14 @@ class SignAdminDirectoryListingBody:
     Attributes:
         hub_url (str):
         tags (list[str]):
-        language (str):
+        languages (list[str]): Language codes spoken on the hub; sorted in the payload.
         bio (str):
         invite_code (str | Unset):
     """
 
     hub_url: str
     tags: list[str]
-    language: str
+    languages: list[str]
     bio: str
     invite_code: str | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
@@ -34,7 +34,7 @@ class SignAdminDirectoryListingBody:
 
         tags = self.tags
 
-        language = self.language
+        languages = self.languages
 
         bio = self.bio
 
@@ -46,7 +46,7 @@ class SignAdminDirectoryListingBody:
             {
                 "hub_url": hub_url,
                 "tags": tags,
-                "language": language,
+                "languages": languages,
                 "bio": bio,
             }
         )
@@ -62,7 +62,7 @@ class SignAdminDirectoryListingBody:
 
         tags = cast(list[str], d.pop("tags"))
 
-        language = d.pop("language")
+        languages = cast(list[str], d.pop("languages"))
 
         bio = d.pop("bio")
 
@@ -71,7 +71,7 @@ class SignAdminDirectoryListingBody:
         sign_admin_directory_listing_body = cls(
             hub_url=hub_url,
             tags=tags,
-            language=language,
+            languages=languages,
             bio=bio,
             invite_code=invite_code,
         )

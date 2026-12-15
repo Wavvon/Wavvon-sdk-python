@@ -61,8 +61,8 @@ def sync_detailed(
 ) -> Response[list[Certification]]:
     """List valid certs for a user (public)
 
-     Returns non-revoked, non-expired certs this hub issued for the user plus cross-hub certs deposited
-    into the user's portfolio. Used by receiving hubs to pull certs directly from the issuer.
+     Returns non-revoked, non-expired certs this hub issued for the user. A receiving hub confirms a
+    presented cert by pulling it from here.
 
     Args:
         pubkey (str):
@@ -93,8 +93,8 @@ def sync(
 ) -> list[Certification] | None:
     """List valid certs for a user (public)
 
-     Returns non-revoked, non-expired certs this hub issued for the user plus cross-hub certs deposited
-    into the user's portfolio. Used by receiving hubs to pull certs directly from the issuer.
+     Returns non-revoked, non-expired certs this hub issued for the user. A receiving hub confirms a
+    presented cert by pulling it from here.
 
     Args:
         pubkey (str):
@@ -120,8 +120,8 @@ async def asyncio_detailed(
 ) -> Response[list[Certification]]:
     """List valid certs for a user (public)
 
-     Returns non-revoked, non-expired certs this hub issued for the user plus cross-hub certs deposited
-    into the user's portfolio. Used by receiving hubs to pull certs directly from the issuer.
+     Returns non-revoked, non-expired certs this hub issued for the user. A receiving hub confirms a
+    presented cert by pulling it from here.
 
     Args:
         pubkey (str):
@@ -150,8 +150,8 @@ async def asyncio(
 ) -> list[Certification] | None:
     """List valid certs for a user (public)
 
-     Returns non-revoked, non-expired certs this hub issued for the user plus cross-hub certs deposited
-    into the user's portfolio. Used by receiving hubs to pull certs directly from the issuer.
+     Returns non-revoked, non-expired certs this hub issued for the user. A receiving hub confirms a
+    presented cert by pulling it from here.
 
     Args:
         pubkey (str):

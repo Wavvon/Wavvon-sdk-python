@@ -11,8 +11,7 @@ from ...types import UNSET, Response, Unset
 
 def _get_kwargs(
     *,
-    status: ListAdminSurveyResponsesStatus
-    | Unset = ListAdminSurveyResponsesStatus.PENDING,
+    status: ListAdminSurveyResponsesStatus | Unset = ListAdminSurveyResponsesStatus.ALL,
     limit: int | Unset = 50,
     cursor: str | Unset = UNSET,
 ) -> dict[str, Any]:
@@ -66,8 +65,7 @@ def _build_response(
 def sync_detailed(
     *,
     client: AuthenticatedClient | Client,
-    status: ListAdminSurveyResponsesStatus
-    | Unset = ListAdminSurveyResponsesStatus.PENDING,
+    status: ListAdminSurveyResponsesStatus | Unset = ListAdminSurveyResponsesStatus.ALL,
     limit: int | Unset = 50,
     cursor: str | Unset = UNSET,
 ) -> Response[Any]:
@@ -75,7 +73,7 @@ def sync_detailed(
 
     Args:
         status (ListAdminSurveyResponsesStatus | Unset):  Default:
-            ListAdminSurveyResponsesStatus.PENDING.
+            ListAdminSurveyResponsesStatus.ALL.
         limit (int | Unset):  Default: 50.
         cursor (str | Unset):
 
@@ -103,8 +101,7 @@ def sync_detailed(
 async def asyncio_detailed(
     *,
     client: AuthenticatedClient | Client,
-    status: ListAdminSurveyResponsesStatus
-    | Unset = ListAdminSurveyResponsesStatus.PENDING,
+    status: ListAdminSurveyResponsesStatus | Unset = ListAdminSurveyResponsesStatus.ALL,
     limit: int | Unset = 50,
     cursor: str | Unset = UNSET,
 ) -> Response[Any]:
@@ -112,7 +109,7 @@ async def asyncio_detailed(
 
     Args:
         status (ListAdminSurveyResponsesStatus | Unset):  Default:
-            ListAdminSurveyResponsesStatus.PENDING.
+            ListAdminSurveyResponsesStatus.ALL.
         limit (int | Unset):  Default: 50.
         cursor (str | Unset):
 

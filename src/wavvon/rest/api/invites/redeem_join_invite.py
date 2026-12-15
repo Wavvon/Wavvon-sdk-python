@@ -56,7 +56,10 @@ def sync_detailed(
 ) -> Response[Any]:
     """Redeem an invite (requires session token)
 
-     Increments the invite's use count and auto-approves the caller, bypassing the approval queue.
+     Increments the invite's use count and auto-approves the caller, bypassing the approval queue, except
+    while a join application is enabled or a ban-evasion flag holds the caller. An invite bound to the
+    caller's key approves through an application too, and lets the member declare an app profile without
+    `apps.register` (capability `apps.boundinvite`).
 
     Args:
         code (str):
@@ -87,7 +90,10 @@ async def asyncio_detailed(
 ) -> Response[Any]:
     """Redeem an invite (requires session token)
 
-     Increments the invite's use count and auto-approves the caller, bypassing the approval queue.
+     Increments the invite's use count and auto-approves the caller, bypassing the approval queue, except
+    while a join application is enabled or a ban-evasion flag holds the caller. An invite bound to the
+    caller's key approves through an application too, and lets the member declare an app profile without
+    `apps.register` (capability `apps.boundinvite`).
 
     Args:
         code (str):

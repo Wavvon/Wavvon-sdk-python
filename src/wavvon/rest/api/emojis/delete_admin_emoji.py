@@ -29,6 +29,9 @@ def _parse_response(
     if response.status_code == 204:
         return None
 
+    if response.status_code == 403:
+        return None
+
     if client.raise_on_unexpected_status:
         raise errors.UnexpectedStatus(response.status_code, response.content)
     else:
@@ -51,7 +54,7 @@ def sync_detailed(
     *,
     client: AuthenticatedClient | Client,
 ) -> Response[Any]:
-    """Delete a custom emoji (admin)
+    """Delete a custom emoji (requires emojis.manage)
 
     Args:
         id (str):
@@ -80,7 +83,7 @@ async def asyncio_detailed(
     *,
     client: AuthenticatedClient | Client,
 ) -> Response[Any]:
-    """Delete a custom emoji (admin)
+    """Delete a custom emoji (requires emojis.manage)
 
     Args:
         id (str):

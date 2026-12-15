@@ -4,30 +4,38 @@ import asyncio
 import json
 import re
 from collections.abc import Callable, Mapping, Sequence
-from typing import Any, Literal, TypedDict, TypeVar, cast
+from typing import TYPE_CHECKING, Any, Literal, NotRequired, TypedDict, TypeVar, cast
 from urllib.parse import quote
 
+import attrs
 import httpx
 
+from . import dhkey
+from ._crypto import x25519_pub
 from .auth import Identity, Session, authenticate, identity_from_seed
-from .errors import HubError, ReplayUnavailableError, UnsupportedByHubError
+from .dm import Dms
+from .errors import HubError, ReplayUnavailableError, UnsupportedByHubError, WavvonError
 from .events import EventStream, HubEvent, WebSocketConnect
 from .rest.api.apps import (
     list_me_events,
     set_me_app_commands,
-    set_me_app_profile,
     set_me_app_subscriptions,
 )
 from .rest.api.web_socket import create_ws_ticket
 from .rest.client import Client as RestClient
 from .rest.models.app_command_def import AppCommandDef
+from .rest.models.app_need import AppNeed as AppNeed
 from .rest.models.app_subscription import AppSubscription as AppSubscription
 from .rest.models.create_ws_ticket_response_200 import CreateWsTicketResponse200
 from .rest.models.set_me_app_commands_body import SetMeAppCommandsBody
 from .rest.models.set_me_app_profile_body import SetMeAppProfileBody
 from .rest.models.set_me_app_subscriptions_body import SetMeAppSubscriptionsBody
-from .rest.types import Response
+from .rest.types import UNSET, Response
 from .retry import RetryOptions, fetch_with_retry
+from .store import MemoryStore, StateStore
+
+if TYPE_CHECKING:
+    from .voice import Voice
 
 AppProfile = SetMeAppProfileBody
 AppCommand = AppCommandDef
@@ -35,6 +43,30 @@ AppCommand = AppCommandDef
 SessionState = Literal["signed-out", "authenticating", "ready"]
 
 T = TypeVar("T")
+
+
+class AppNeedStatus(TypedDict):
+    """A declared need as the hub reports it back, with whether the program
+    already holds it (in that channel, for a channel-scoped one)."""
+
+    permission: str
+    held: bool
+    channel_id: NotRequired[str]
+    channel_name: NotRequired[str]
+
+
+class AppRegistration(TypedDict):
+    """GET /me/app, kept as the hub's JSON. `needs` is absent on a hub without
+    the `apps.needs` capability, which the generated model would refuse."""
+
+    pubkey: str
+    name: str
+    commands: list[dict[str, Any]]
+    avatar_url: NotRequired[str]
+    description: NotRequired[str]
+    webhook_url: NotRequired[str]
+    homepage_url: NotRequired[str]
+    needs: NotRequired[list[AppNeedStatus]]
 
 
 class HubInfo(TypedDict, total=False):
@@ -104,7 +136,8 @@ class WavvonClient:
 
     `seed` is a 32-byte Ed25519 seed (hex or bytes) and is never sent
     anywhere; pass `identity` instead to sign elsewhere. `invite_code` admits
-    the program on an invite_only hub. `transport` and `ws_connect` are seams
+    the program on an invite_only hub. `certifications` are presented at every
+    login (see `authenticate`). `transport` and `ws_connect` are seams
     for tests and custom networking."""
 
     def __init__(
@@ -114,9 +147,11 @@ class WavvonClient:
         seed: str | bytes | None = None,
         identity: Identity | None = None,
         invite_code: str | None = None,
+        certifications: list[Any] | None = None,
         retry: RetryOptions | None = None,
         transport: httpx.AsyncBaseTransport | None = None,
         ws_connect: WebSocketConnect | None = None,
+        store: StateStore | None = None,
     ) -> None:
         self.hub_url = hub_url.rstrip("/")
         if identity is not None:
@@ -126,6 +161,11 @@ class WavvonClient:
         else:
             raise ValueError("WavvonClient needs a seed or an identity")
         self._invite_code = invite_code
+        self._certifications = certifications
+        self.store: StateStore = store or MemoryStore()
+        """DH pins, DM ratchet sessions and group chains. In memory by default; pass
+        `store` to keep them across restarts."""
+        self._dms: Dms | None = None
         self._retry = retry
         self._transport = transport or httpx.AsyncHTTPTransport()
         self._ws_connect = ws_connect
@@ -185,6 +225,7 @@ class WavvonClient:
                 self.hub_url,
                 self.identity,
                 invite_code=self._invite_code,
+                certifications=self._certifications,
                 retry=self._retry,
                 http=self._plain,
             )
@@ -225,10 +266,30 @@ class WavvonClient:
     # ---- app registration (apps.md §2), gated on `apps.register` ----
 
     async def set_app_profile(self, profile: AppProfile | Mapping[str, Any]) -> None:
-        """Register or replace this identity's app profile. Do it before `connect()`."""
+        """Register or replace this identity's app profile. Do it before `connect()`.
+
+        `needs` declares the permissions the program needs, so an admin sees what
+        is missing; it grants nothing. Omitted keeps the stored list, `[]` clears
+        it. On a hub without `apps.needs` the field is left out and the rest of
+        the profile is still registered."""
         await self.require_capability("apps.register")
         body = profile if isinstance(profile, AppProfile) else AppProfile.from_dict(profile)
-        ok(await set_me_app_profile.asyncio_detailed(client=self.rest, body=body))
+        if body.needs is not UNSET and not await self.has_capability("apps.needs"):
+            body = attrs.evolve(body, needs=UNSET)
+        # Not the generated call: it parses the answer as an AppRegistration that
+        # requires `needs`, which an older hub does not send.
+        await self.json_call("PUT", "/me/app/profile", json=body.to_dict())
+
+    async def get_app_registration(self) -> AppRegistration | None:
+        """This identity's app profile and commands (GET /me/app), or None when
+        none is registered."""
+        await self.require_capability("apps.register")
+        try:
+            return cast(AppRegistration, await self.json_call("GET", "/me/app"))
+        except HubError as e:
+            if e.status == 404:
+                return None
+            raise
 
     async def set_app_commands(self, commands: Sequence[AppCommand | Mapping[str, Any]]) -> None:
         await self.require_capability("apps.register")
@@ -241,6 +302,63 @@ class WavvonClient:
         items = [s if isinstance(s, AppSubscription) else AppSubscription.from_dict(s) for s in subscriptions]
         body = SetMeAppSubscriptionsBody(subscriptions=items)
         ok(await set_me_app_subscriptions.asyncio_detailed(client=self.rest, body=body))
+
+    # ---- E2E: DH key, DMs ----
+
+    def _dh_secret(self) -> bytes:
+        fn = getattr(self.identity, "dh_secret", None)
+        if fn is None:
+            raise WavvonError("DMs and voice need an identity that can derive the DH key; build it with a seed")
+        return cast(bytes, fn())
+
+    def dh_public_key_hex(self) -> str:
+        """The X25519 public key peers wrap voice keys and DMs to (vector master_dh_pubkey)."""
+        return x25519_pub(self._dh_secret()).hex()
+
+    async def json_call(
+        self, method: str, path: str, *, params: Mapping[str, Any] | None = None, json: Any = None
+    ) -> Any:
+        """One authenticated request (bearer, retry and re-login as for every call).
+        A 2xx answer is returned decoded (None when empty); a 4xx other than 429
+        is HubError; an exhausted retry budget is HubUnavailableError."""
+        res = await self.rest.get_async_httpx_client().request(method, path, params=params, json=json)
+        if res.status_code >= 300:
+            raise HubError(res.status_code, res.text)
+        return res.json() if res.content else None
+
+    async def publish_dh_key(self) -> bool:
+        """Publishes this program's DH key on this hub, once per hub. Without it
+        nobody can wrap a voice key or encrypt a DM to the program, and the
+        program cannot unwrap theirs. False when the hub already held this key."""
+        return await dhkey.publish_dh_key(self)
+
+    async def peer_dh_key(self, pubkey: str) -> bytes:
+        """A peer's verified, pinned DH key. The first key seen is pinned; a
+        different validly signed one is DhKeyChangedError and is not used. A 404
+        is RecipientHasNoKeyError; 429, 5xx and timeouts are retried and surface
+        as HubUnavailableError, never as either."""
+        return await dhkey.peer_dh_key(self, pubkey)
+
+    async def accept_dh_key(self, pubkey: str) -> None:
+        """Re-pins what the hub now holds for `pubkey`, after the program checked a
+        changed key. When to call it is the program's policy."""
+        await dhkey.accept_dh_key(self, pubkey)
+
+    async def join_voice(
+        self, channel_id: str, *, pcm: bool = False, music: bool = False, bitrate: int | None = None
+    ) -> Voice:
+        """Joins a voice channel: publishes the DH key, joins the room and opens the
+        audio session (see `wavvon.voice`)."""
+        from .voice import Voice
+
+        return await Voice.join(self, channel_id, pcm=pcm, music=music, bitrate=bitrate)
+
+    def dms(self) -> Dms:
+        """This client's E2E DMs; the same object every time, its sessions and
+        caches are shared. Publish the DH key first."""
+        if self._dms is None:
+            self._dms = Dms(self)
+        return self._dms
 
     # ---- events ----
 

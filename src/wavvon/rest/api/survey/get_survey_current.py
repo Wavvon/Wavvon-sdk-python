@@ -47,6 +47,10 @@ def sync_detailed(
 ) -> Response[Any]:
     """Get the active onboarding survey
 
+     The active onboarding survey, or `null` when none is enabled. On hubs
+    advertising `survey.answered` it carries `answered`: whether the caller
+    has already answered it, so a client prompts only those who have not.
+
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
         httpx.TimeoutException: If the request takes longer than Client.timeout.
@@ -69,6 +73,10 @@ async def asyncio_detailed(
     client: AuthenticatedClient | Client,
 ) -> Response[Any]:
     """Get the active onboarding survey
+
+     The active onboarding survey, or `null` when none is enabled. On hubs
+    advertising `survey.answered` it carries `answered`: whether the caller
+    has already answered it, so a client prompts only those who have not.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.

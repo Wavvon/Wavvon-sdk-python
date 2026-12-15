@@ -84,7 +84,7 @@ def sync_detailed(
 ) -> Response[Any | PostDetail]:
     """A peer hub creates a post in a shared forum channel
 
-     Requires `forum_remote_write = posts_and_replies`.
+     Requires `forum.posts.create` for the visitor on the channel.
 
     Args:
         channel_id (str):
@@ -118,7 +118,7 @@ def sync(
 ) -> Any | PostDetail | None:
     """A peer hub creates a post in a shared forum channel
 
-     Requires `forum_remote_write = posts_and_replies`.
+     Requires `forum.posts.create` for the visitor on the channel.
 
     Args:
         channel_id (str):
@@ -147,7 +147,7 @@ async def asyncio_detailed(
 ) -> Response[Any | PostDetail]:
     """A peer hub creates a post in a shared forum channel
 
-     Requires `forum_remote_write = posts_and_replies`.
+     Requires `forum.posts.create` for the visitor on the channel.
 
     Args:
         channel_id (str):
@@ -179,7 +179,7 @@ async def asyncio(
 ) -> Any | PostDetail | None:
     """A peer hub creates a post in a shared forum channel
 
-     Requires `forum_remote_write = posts_and_replies`.
+     Requires `forum.posts.create` for the visitor on the channel.
 
     Args:
         channel_id (str):

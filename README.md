@@ -1,5 +1,10 @@
 # wavvon-sdk
 
+[![PyPI](https://img.shields.io/pypi/v/wavvon-sdk)](https://pypi.org/project/wavvon-sdk/)
+[![Python](https://img.shields.io/badge/python-3.11%2B-3776AB?logo=python&logoColor=white)](pyproject.toml)
+[![CI](https://github.com/Wavvon/Wavvon-sdk-python/actions/workflows/ci.yml/badge.svg)](https://github.com/Wavvon/Wavvon-sdk-python/actions/workflows/ci.yml)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
+
 Write programs that talk to a [Wavvon](https://github.com/Wavvon) hub: bots,
 apps with slash commands and buttons, event consumers, mini-app hosts, and
 receivers for outgoing webhooks.
@@ -45,7 +50,14 @@ async def main() -> None:
             )
         )
 
-        await client.set_app_profile({"name": "Echo", "webhook_url": "https://bot.example/hook"})
+        await client.set_app_profile(
+            {
+                "name": "Echo",
+                "webhook_url": "https://bot.example/hook",
+                # What the program needs to run, so an admin sees what is missing. Grants nothing.
+                "needs": [{"permission": "messages.send"}],
+            }
+        )
         await client.set_app_commands([{"name": "echo", "description": "Repeat after me"}])
 
         events = client.connect()  # after set_app_profile, see below
@@ -81,7 +93,8 @@ channels = ok(await list_channels.asyncio_detailed(client=client.rest))
 | Keyset paging to the end of a list | `paginate` (async iterator) |
 | WebSocket events with resume after reconnect | `client.connect()` -> `EventStream` |
 | HTTP polling instead of a socket | `client.poll_events(cursor)` |
-| App registration | `set_app_profile`, `set_app_commands`, `set_app_subscriptions` |
+| App registration | `set_app_profile`, `set_app_commands`, `set_app_subscriptions`, `get_app_registration` |
+| Declared permission needs, read back with `held` per entry | `set_app_profile({"needs": ...})`, `get_app_registration()` |
 | Slash command and button webhooks | `create_dispatch_handler`, `verify_dispatch`, `to_asgi` |
 | Outgoing webhook receiver | `verify_outgoing_webhook` |
 | Mini-app host | `EventStream.announce_app`, `dismiss_app`, `send_mini_app_message` |
@@ -89,6 +102,48 @@ channels = ok(await list_channels.asyncio_detailed(client=client.rest))
 `create_dispatch_handler` returns a plain `async (method, headers, body) ->
 WebhookResponse` function, so it fits any framework; `to_asgi` wraps it for
 uvicorn, hypercorn, Starlette or FastAPI.
+
+## End-to-end encrypted DMs
+
+```python
+await client.publish_dh_key()  # once per hub; without it nobody can encrypt to you
+dms = client.dms()
+conv = await dms.create_conversation(peer_pubkey)
+await dms.send_text(conv.id, "hello")  # double ratchet
+for m in await dms.poll(conv.id):  # call it when a `dm` event arrives
+    print(m.sender, m.content.content if m.error is None else m.error)
+```
+
+Direct messages are 1:1 only. `send` uses the double-ratchet envelope; reads
+accept both it and the older static one. Nothing is ever sent in the clear because
+encryption failed: a peer without a key raises `RecipientHasNoKeyError`, a
+changed key raises `DhKeyChangedError` until you call `accept_dh_key`, and
+plaintext is the separate `send_plaintext`. DH pins and ratchet sessions
+live in a `StateStore` (in memory by default): pass `store=` to
+`WavvonClient` to keep them across restarts, since losing ratchet state makes
+those conversations unreadable. Design: [sdk-dm.md](https://github.com/Wavvon/Wavvon-docs/blob/main/docs/sdk-dm.md).
+
+## Voice
+
+```python
+voice = await client.join_voice(channel_id)  # publishes the DH key, joins, opens the audio session
+await voice.send_opus(packet)  # one 20 ms Opus packet, paced to real time
+async for ev in voice:  # Audio, Roster, Speaking, Zones, Position, ...
+    if isinstance(ev, Audio):
+        print(ev.from_pubkey, ev.ts, len(ev.opus))
+await voice.leave()
+```
+
+Same wire as the desktop and web clients: signalling on the chat socket, audio
+on a WebRTC data channel (`aiortc`; the hub must advertise `voice.webrtc`), every packet sealed with a per-sender key
+wrapped to each listener's DH key. `send_opus` refuses anything but exactly
+20 ms and holds each packet to its slot, so a file read faster than real time
+is not flooded into the relay. `set_position` is coalesced to one update per
+50 ms, `set_muted` and `set_deafened` are local, `Rejoining` and
+`PositionRefused` are events, never fatal. For PCM in and out, install the
+extra (`pip install wavvon-sdk[opus]`, which needs the libopus shared library)
+and join with `pcm=True`; then `send_pcm(960 floats)` and `Audio.pcm` work.
+Design: [sdk-voice.md](https://github.com/Wavvon/Wavvon-docs/blob/main/docs/sdk-voice.md).
 
 ## Capabilities each feature needs
 
@@ -98,11 +153,14 @@ advertise raises `UnsupportedByHubError`.
 
 | Feature | Capability |
 |---|---|
-| `set_app_profile`, `set_app_commands`, `set_app_subscriptions`, embeds, game cards | `apps.register` |
+| `set_app_profile`, `set_app_commands`, `set_app_subscriptions`, `get_app_registration`, embeds, game cards | `apps.register` |
+| `needs` in `set_app_profile` (left out, not refused, on a hub without it) | `apps.needs` |
 | `verify_dispatch` / `verify_outgoing_webhook` (they require `X-Wavvon-Signature-V1`) | `webhooks.signedtimestamp` |
 | Paging `GET /users`, `/conversations/{id}/messages`, `/admin/reports` | `list.cursor` |
 | Paging bans, mutes, invites, pending, conversations, pins, polls | `list.cursor.lists` |
 | `ping` / `pong` over the socket | `ws.ping` |
+| `join_voice` | `channels.voice` |
+| Signed plaintext DMs (`send_plaintext`) | `dms.plaintext.v2` |
 
 Login, REST, the socket and polling need no capability.
 

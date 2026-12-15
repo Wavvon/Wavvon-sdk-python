@@ -37,6 +37,10 @@ def _parse_response(
 
         return response_200
 
+    if response.status_code == 400:
+        response_400 = cast(Any, None)
+        return response_400
+
     if response.status_code == 403:
         response_403 = cast(Any, None)
         return response_403
@@ -63,7 +67,12 @@ def sync_detailed(
     client: AuthenticatedClient | Client,
     body: SetMeAppProfileBody,
 ) -> Response[Any | AppRegistration]:
-    """Register or replace the caller's app profile (apps.register)
+    """Register or replace the caller's app profile (apps.register, or seated through a bound invite)
+
+     Open to a holder of `apps.register` and to a member seated through an invite bound to its key
+    (capability `apps.boundinvite`): declaring a profile and its needs grants nothing. Commands,
+    subscriptions, embeds and launch cards still need `apps.register`, which a program declares as a
+    need like any other.
 
     Args:
         body (SetMeAppProfileBody):
@@ -92,7 +101,12 @@ def sync(
     client: AuthenticatedClient | Client,
     body: SetMeAppProfileBody,
 ) -> Any | AppRegistration | None:
-    """Register or replace the caller's app profile (apps.register)
+    """Register or replace the caller's app profile (apps.register, or seated through a bound invite)
+
+     Open to a holder of `apps.register` and to a member seated through an invite bound to its key
+    (capability `apps.boundinvite`): declaring a profile and its needs grants nothing. Commands,
+    subscriptions, embeds and launch cards still need `apps.register`, which a program declares as a
+    need like any other.
 
     Args:
         body (SetMeAppProfileBody):
@@ -116,7 +130,12 @@ async def asyncio_detailed(
     client: AuthenticatedClient | Client,
     body: SetMeAppProfileBody,
 ) -> Response[Any | AppRegistration]:
-    """Register or replace the caller's app profile (apps.register)
+    """Register or replace the caller's app profile (apps.register, or seated through a bound invite)
+
+     Open to a holder of `apps.register` and to a member seated through an invite bound to its key
+    (capability `apps.boundinvite`): declaring a profile and its needs grants nothing. Commands,
+    subscriptions, embeds and launch cards still need `apps.register`, which a program declares as a
+    need like any other.
 
     Args:
         body (SetMeAppProfileBody):
@@ -143,7 +162,12 @@ async def asyncio(
     client: AuthenticatedClient | Client,
     body: SetMeAppProfileBody,
 ) -> Any | AppRegistration | None:
-    """Register or replace the caller's app profile (apps.register)
+    """Register or replace the caller's app profile (apps.register, or seated through a bound invite)
+
+     Open to a holder of `apps.register` and to a member seated through an invite bound to its key
+    (capability `apps.boundinvite`): declaring a profile and its needs grants nothing. Commands,
+    subscriptions, embeds and launch cards still need `apps.register`, which a program declares as a
+    need like any other.
 
     Args:
         body (SetMeAppProfileBody):

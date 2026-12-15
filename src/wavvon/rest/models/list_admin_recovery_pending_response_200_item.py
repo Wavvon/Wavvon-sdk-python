@@ -22,6 +22,8 @@ class ListAdminRecoveryPendingResponse200Item:
         status (str | Unset):
         created_at (int | Unset):
         attestation_count (int | Unset):
+        threshold (int | Unset): Attestations the old key's recovery contacts must give, the number `attestation_count`
+            is measured against; 0 when the old key has no recovery settings. Capability `settings.readback`.
     """
 
     id: str | Unset = UNSET
@@ -31,6 +33,7 @@ class ListAdminRecoveryPendingResponse200Item:
     status: str | Unset = UNSET
     created_at: int | Unset = UNSET
     attestation_count: int | Unset = UNSET
+    threshold: int | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -52,6 +55,8 @@ class ListAdminRecoveryPendingResponse200Item:
 
         attestation_count = self.attestation_count
 
+        threshold = self.threshold
+
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update({})
@@ -69,6 +74,8 @@ class ListAdminRecoveryPendingResponse200Item:
             field_dict["created_at"] = created_at
         if attestation_count is not UNSET:
             field_dict["attestation_count"] = attestation_count
+        if threshold is not UNSET:
+            field_dict["threshold"] = threshold
 
         return field_dict
 
@@ -96,6 +103,8 @@ class ListAdminRecoveryPendingResponse200Item:
 
         attestation_count = d.pop("attestation_count", UNSET)
 
+        threshold = d.pop("threshold", UNSET)
+
         list_admin_recovery_pending_response_200_item = cls(
             id=id,
             old_pubkey=old_pubkey,
@@ -104,6 +113,7 @@ class ListAdminRecoveryPendingResponse200Item:
             status=status,
             created_at=created_at,
             attestation_count=attestation_count,
+            threshold=threshold,
         )
 
         list_admin_recovery_pending_response_200_item.additional_properties = d

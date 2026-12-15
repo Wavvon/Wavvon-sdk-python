@@ -11,7 +11,6 @@ from ..types import UNSET, Unset
 if TYPE_CHECKING:
     from ..models.attachment import Attachment
     from ..models.encrypted_dm_envelope import EncryptedDmEnvelope
-    from ..models.group_encrypted_envelope import GroupEncryptedEnvelope
     from ..models.subkey_cert import SubkeyCert
 
 
@@ -32,7 +31,6 @@ class CreateFederationDmBody:
         attachments (list[Attachment] | Unset):
         signature (str | Unset):
         encrypted_envelope (EncryptedDmEnvelope | Unset):
-        group_encrypted_envelope (GroupEncryptedEnvelope | Unset):
         sender_hub_url (str | Unset):
         signer_cert (SubkeyCert | Unset):
         mirror (bool | Unset):
@@ -48,7 +46,6 @@ class CreateFederationDmBody:
     attachments: list[Attachment] | Unset = UNSET
     signature: str | Unset = UNSET
     encrypted_envelope: EncryptedDmEnvelope | Unset = UNSET
-    group_encrypted_envelope: GroupEncryptedEnvelope | Unset = UNSET
     sender_hub_url: str | Unset = UNSET
     signer_cert: SubkeyCert | Unset = UNSET
     mirror: bool | Unset = UNSET
@@ -82,10 +79,6 @@ class CreateFederationDmBody:
         if not isinstance(self.encrypted_envelope, Unset):
             encrypted_envelope = self.encrypted_envelope.to_dict()
 
-        group_encrypted_envelope: dict[str, Any] | Unset = UNSET
-        if not isinstance(self.group_encrypted_envelope, Unset):
-            group_encrypted_envelope = self.group_encrypted_envelope.to_dict()
-
         sender_hub_url = self.sender_hub_url
 
         signer_cert: dict[str, Any] | Unset = UNSET
@@ -114,8 +107,6 @@ class CreateFederationDmBody:
             field_dict["signature"] = signature
         if encrypted_envelope is not UNSET:
             field_dict["encrypted_envelope"] = encrypted_envelope
-        if group_encrypted_envelope is not UNSET:
-            field_dict["group_encrypted_envelope"] = group_encrypted_envelope
         if sender_hub_url is not UNSET:
             field_dict["sender_hub_url"] = sender_hub_url
         if signer_cert is not UNSET:
@@ -129,7 +120,6 @@ class CreateFederationDmBody:
     def from_dict(cls, src_dict: Mapping[str, Any]) -> Self:
         from ..models.attachment import Attachment
         from ..models.encrypted_dm_envelope import EncryptedDmEnvelope
-        from ..models.group_encrypted_envelope import GroupEncryptedEnvelope
         from ..models.subkey_cert import SubkeyCert
 
         d = dict(src_dict)
@@ -165,15 +155,6 @@ class CreateFederationDmBody:
         else:
             encrypted_envelope = EncryptedDmEnvelope.from_dict(_encrypted_envelope)
 
-        _group_encrypted_envelope = d.pop("group_encrypted_envelope", UNSET)
-        group_encrypted_envelope: GroupEncryptedEnvelope | Unset
-        if isinstance(_group_encrypted_envelope, Unset):
-            group_encrypted_envelope = UNSET
-        else:
-            group_encrypted_envelope = GroupEncryptedEnvelope.from_dict(
-                _group_encrypted_envelope
-            )
-
         sender_hub_url = d.pop("sender_hub_url", UNSET)
 
         _signer_cert = d.pop("signer_cert", UNSET)
@@ -196,7 +177,6 @@ class CreateFederationDmBody:
             attachments=attachments,
             signature=signature,
             encrypted_envelope=encrypted_envelope,
-            group_encrypted_envelope=group_encrypted_envelope,
             sender_hub_url=sender_hub_url,
             signer_cert=signer_cert,
             mirror=mirror,

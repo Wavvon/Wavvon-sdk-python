@@ -6,6 +6,9 @@ import httpx
 from ... import errors
 from ...client import AuthenticatedClient, Client
 from ...models.update_admin_settings_tags_body import UpdateAdminSettingsTagsBody
+from ...models.update_admin_settings_tags_response_200 import (
+    UpdateAdminSettingsTagsResponse200,
+)
 from ...types import Response
 
 
@@ -30,9 +33,11 @@ def _get_kwargs(
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Any | None:
+) -> UpdateAdminSettingsTagsResponse200 | None:
     if response.status_code == 200:
-        return None
+        response_200 = UpdateAdminSettingsTagsResponse200.from_dict(response.json())
+
+        return response_200
 
     if client.raise_on_unexpected_status:
         raise errors.UnexpectedStatus(response.status_code, response.content)
@@ -42,7 +47,7 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Response[Any]:
+) -> Response[UpdateAdminSettingsTagsResponse200]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -55,11 +60,14 @@ def sync_detailed(
     *,
     client: AuthenticatedClient | Client,
     body: UpdateAdminSettingsTagsBody,
-) -> Response[Any]:
+) -> Response[UpdateAdminSettingsTagsResponse200]:
     """Replace hub self-tags (admin)
 
      Max 12 tags, each 1–32 chars of `a-z0-9-` after normalisation. Reserved words (verified, certified,
-    official, partner, admin) are rejected. Returns the normalised tag list.
+    official, partner, admin) are rejected. Returns the normalised tag list. `emoji` (`hub.tagemoji`),
+    when present, replaces the per-tag emoji map: each key must be one of `tags`, each value a single
+    emoji, and an empty value clears it; when absent, the emoji of every tag that stays is kept. The
+    emoji is presentation only and never part of the tag.
 
     Args:
         body (UpdateAdminSettingsTagsBody):
@@ -69,7 +77,7 @@ def sync_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[Any]
+        Response[UpdateAdminSettingsTagsResponse200]
     """
 
     kwargs = _get_kwargs(
@@ -83,15 +91,18 @@ def sync_detailed(
     return _build_response(client=client, response=response)
 
 
-async def asyncio_detailed(
+def sync(
     *,
     client: AuthenticatedClient | Client,
     body: UpdateAdminSettingsTagsBody,
-) -> Response[Any]:
+) -> UpdateAdminSettingsTagsResponse200 | None:
     """Replace hub self-tags (admin)
 
      Max 12 tags, each 1–32 chars of `a-z0-9-` after normalisation. Reserved words (verified, certified,
-    official, partner, admin) are rejected. Returns the normalised tag list.
+    official, partner, admin) are rejected. Returns the normalised tag list. `emoji` (`hub.tagemoji`),
+    when present, replaces the per-tag emoji map: each key must be one of `tags`, each value a single
+    emoji, and an empty value clears it; when absent, the emoji of every tag that stays is kept. The
+    emoji is presentation only and never part of the tag.
 
     Args:
         body (UpdateAdminSettingsTagsBody):
@@ -101,7 +112,37 @@ async def asyncio_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[Any]
+        UpdateAdminSettingsTagsResponse200
+    """
+
+    return sync_detailed(
+        client=client,
+        body=body,
+    ).parsed
+
+
+async def asyncio_detailed(
+    *,
+    client: AuthenticatedClient | Client,
+    body: UpdateAdminSettingsTagsBody,
+) -> Response[UpdateAdminSettingsTagsResponse200]:
+    """Replace hub self-tags (admin)
+
+     Max 12 tags, each 1–32 chars of `a-z0-9-` after normalisation. Reserved words (verified, certified,
+    official, partner, admin) are rejected. Returns the normalised tag list. `emoji` (`hub.tagemoji`),
+    when present, replaces the per-tag emoji map: each key must be one of `tags`, each value a single
+    emoji, and an empty value clears it; when absent, the emoji of every tag that stays is kept. The
+    emoji is presentation only and never part of the tag.
+
+    Args:
+        body (UpdateAdminSettingsTagsBody):
+
+    Raises:
+        errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
+        httpx.TimeoutException: If the request takes longer than Client.timeout.
+
+    Returns:
+        Response[UpdateAdminSettingsTagsResponse200]
     """
 
     kwargs = _get_kwargs(
@@ -111,3 +152,35 @@ async def asyncio_detailed(
     response = await client.get_async_httpx_client().request(**kwargs)
 
     return _build_response(client=client, response=response)
+
+
+async def asyncio(
+    *,
+    client: AuthenticatedClient | Client,
+    body: UpdateAdminSettingsTagsBody,
+) -> UpdateAdminSettingsTagsResponse200 | None:
+    """Replace hub self-tags (admin)
+
+     Max 12 tags, each 1–32 chars of `a-z0-9-` after normalisation. Reserved words (verified, certified,
+    official, partner, admin) are rejected. Returns the normalised tag list. `emoji` (`hub.tagemoji`),
+    when present, replaces the per-tag emoji map: each key must be one of `tags`, each value a single
+    emoji, and an empty value clears it; when absent, the emoji of every tag that stays is kept. The
+    emoji is presentation only and never part of the tag.
+
+    Args:
+        body (UpdateAdminSettingsTagsBody):
+
+    Raises:
+        errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
+        httpx.TimeoutException: If the request takes longer than Client.timeout.
+
+    Returns:
+        UpdateAdminSettingsTagsResponse200
+    """
+
+    return (
+        await asyncio_detailed(
+            client=client,
+            body=body,
+        )
+    ).parsed

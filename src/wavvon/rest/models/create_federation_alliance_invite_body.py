@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import Any, Self, TypeVar
+from typing import Any, Self, TypeVar, cast
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
@@ -23,6 +23,9 @@ class CreateFederationAllianceInviteBody:
         from_hub_public_key (str):
         invite_token (str):
         message (str | Unset):
+        member_hub_names (list[str] | Unset): The alliance's member hubs, oldest first, the sender included. At most 256
+            names of 200 characters.
+        shared_channel_count (int | Unset): Channels the members share into the alliance, categories not counted.
     """
 
     id: str
@@ -33,6 +36,8 @@ class CreateFederationAllianceInviteBody:
     from_hub_public_key: str
     invite_token: str
     message: str | Unset = UNSET
+    member_hub_names: list[str] | Unset = UNSET
+    shared_channel_count: int | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -52,6 +57,12 @@ class CreateFederationAllianceInviteBody:
 
         message = self.message
 
+        member_hub_names: list[str] | Unset = UNSET
+        if not isinstance(self.member_hub_names, Unset):
+            member_hub_names = self.member_hub_names
+
+        shared_channel_count = self.shared_channel_count
+
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
@@ -67,6 +78,10 @@ class CreateFederationAllianceInviteBody:
         )
         if message is not UNSET:
             field_dict["message"] = message
+        if member_hub_names is not UNSET:
+            field_dict["member_hub_names"] = member_hub_names
+        if shared_channel_count is not UNSET:
+            field_dict["shared_channel_count"] = shared_channel_count
 
         return field_dict
 
@@ -89,6 +104,10 @@ class CreateFederationAllianceInviteBody:
 
         message = d.pop("message", UNSET)
 
+        member_hub_names = cast(list[str], d.pop("member_hub_names", UNSET))
+
+        shared_channel_count = d.pop("shared_channel_count", UNSET)
+
         create_federation_alliance_invite_body = cls(
             id=id,
             alliance_id=alliance_id,
@@ -98,6 +117,8 @@ class CreateFederationAllianceInviteBody:
             from_hub_public_key=from_hub_public_key,
             invite_token=invite_token,
             message=message,
+            member_hub_names=member_hub_names,
+            shared_channel_count=shared_channel_count,
         )
 
         create_federation_alliance_invite_body.additional_properties = d

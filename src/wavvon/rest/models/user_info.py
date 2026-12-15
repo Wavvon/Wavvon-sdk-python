@@ -1,12 +1,16 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import Any, Self, TypeVar, cast
+from typing import TYPE_CHECKING, Any, Self, TypeVar, cast
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
 from ..types import UNSET, Unset
+
+if TYPE_CHECKING:
+    from ..models.worn_crest import WornCrest
+
 
 T = TypeVar("T", bound="UserInfo")
 
@@ -26,6 +30,8 @@ class UserInfo:
         status (str | Unset): Presence status. Omitted unless set.
         status_custom (str | Unset): Custom status text. Omitted unless set.
         group_role_priority (int | Unset): Priority of group_role; omitted when there is none.
+        crest (WornCrest | Unset): A crest worn on this hub, from another hub, with the look this hub cached. Absent
+            when none, or when the hub's crest policy hides it.
     """
 
     public_key: str
@@ -38,6 +44,7 @@ class UserInfo:
     status: str | Unset = UNSET
     status_custom: str | Unset = UNSET
     group_role_priority: int | Unset = UNSET
+    crest: WornCrest | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -66,6 +73,10 @@ class UserInfo:
 
         group_role_priority = self.group_role_priority
 
+        crest: dict[str, Any] | Unset = UNSET
+        if not isinstance(self.crest, Unset):
+            crest = self.crest.to_dict()
+
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
@@ -85,11 +96,15 @@ class UserInfo:
             field_dict["status_custom"] = status_custom
         if group_role_priority is not UNSET:
             field_dict["group_role_priority"] = group_role_priority
+        if crest is not UNSET:
+            field_dict["crest"] = crest
 
         return field_dict
 
     @classmethod
     def from_dict(cls, src_dict: Mapping[str, Any]) -> Self:
+        from ..models.worn_crest import WornCrest
+
         d = dict(src_dict)
         public_key = d.pop("public_key")
 
@@ -136,6 +151,13 @@ class UserInfo:
 
         group_role_priority = d.pop("group_role_priority", UNSET)
 
+        _crest = d.pop("crest", UNSET)
+        crest: WornCrest | Unset
+        if isinstance(_crest, Unset):
+            crest = UNSET
+        else:
+            crest = WornCrest.from_dict(_crest)
+
         user_info = cls(
             public_key=public_key,
             display_name=display_name,
@@ -147,6 +169,7 @@ class UserInfo:
             status=status,
             status_custom=status_custom,
             group_role_priority=group_role_priority,
+            crest=crest,
         )
 
         user_info.additional_properties = d

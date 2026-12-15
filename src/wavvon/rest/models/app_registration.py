@@ -9,6 +9,7 @@ from attrs import field as _attrs_field
 from ..types import UNSET, Unset
 
 if TYPE_CHECKING:
+    from ..models.app_need_status import AppNeedStatus
     from ..models.app_registration_commands_item import AppRegistrationCommandsItem
 
 
@@ -23,6 +24,8 @@ class AppRegistration:
         Attributes:
             pubkey (str):
             name (str):
+            needs (list[AppNeedStatus]): The permissions the program declared, in declaration order, each with whether its
+                roles already give it that.
             commands (list[AppRegistrationCommandsItem]):
             avatar_url (str | Unset):
             description (str | Unset):
@@ -32,6 +35,7 @@ class AppRegistration:
 
     pubkey: str
     name: str
+    needs: list[AppNeedStatus]
     commands: list[AppRegistrationCommandsItem]
     avatar_url: str | Unset = UNSET
     description: str | Unset = UNSET
@@ -43,6 +47,11 @@ class AppRegistration:
         pubkey = self.pubkey
 
         name = self.name
+
+        needs = []
+        for needs_item_data in self.needs:
+            needs_item = needs_item_data.to_dict()
+            needs.append(needs_item)
 
         commands = []
         for commands_item_data in self.commands:
@@ -63,6 +72,7 @@ class AppRegistration:
             {
                 "pubkey": pubkey,
                 "name": name,
+                "needs": needs,
                 "commands": commands,
             }
         )
@@ -79,12 +89,20 @@ class AppRegistration:
 
     @classmethod
     def from_dict(cls, src_dict: Mapping[str, Any]) -> Self:
+        from ..models.app_need_status import AppNeedStatus
         from ..models.app_registration_commands_item import AppRegistrationCommandsItem
 
         d = dict(src_dict)
         pubkey = d.pop("pubkey")
 
         name = d.pop("name")
+
+        needs = []
+        _needs = d.pop("needs")
+        for needs_item_data in _needs:
+            needs_item = AppNeedStatus.from_dict(needs_item_data)
+
+            needs.append(needs_item)
 
         commands = []
         _commands = d.pop("commands")
@@ -104,6 +122,7 @@ class AppRegistration:
         app_registration = cls(
             pubkey=pubkey,
             name=name,
+            needs=needs,
             commands=commands,
             avatar_url=avatar_url,
             description=description,
