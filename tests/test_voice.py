@@ -4,6 +4,7 @@ import asyncio
 import os
 from typing import Any
 
+import httpx
 import pytest
 
 from wavvon import WavvonClient
@@ -116,3 +117,58 @@ async def test_position_checks_and_coalescing() -> None:
     for i in range(5):
         v.set_position("z", [float(i), 0.0])
     assert v._position == ("z", [4.0, 0.0])
+
+
+def _cert_hub() -> httpx.MockTransport:
+    def handle(req: httpx.Request) -> httpx.Response:
+        if req.url.path == "/info":
+            return httpx.Response(200, json={"public_key": "aa", "capabilities": []})
+        if req.url.path == "/auth/challenge":
+            return httpx.Response(200, json={"challenge": "00" * 32, "scheme": "tagged-v2"})
+        if req.url.path == "/auth/verify":
+            return httpx.Response(200, json={"token": "t", "scope": "member"})
+        return httpx.Response(200, json={})
+
+    return httpx.MockTransport(handle)
+
+
+async def test_a_key_is_unwrapped_only_with_the_record_its_sender_joined_with() -> None:
+    hub = _cert_hub()
+    alice = WavvonClient("http://hub.test", seed=bytes([1]) * 32, transport=hub)
+    bob = WavvonClient("http://hub.test", seed=bytes([2]) * 32, transport=hub)
+    alice_rec, bob_rec = await alice.devices().own_record(), await bob.devices().own_record()
+    v = Voice(bob, _FakeStream(), None, "c")  # type: ignore[arg-type]
+    v._record = bob_rec
+    key, salt = os.urandom(32), os.urandom(4)
+    ct, nonce = alice.devices().voice_key_wrap(bytes.fromhex(bob_rec["dh_pubkey_hex"]), "c", key, salt, 7)
+    frm = alice.identity.public_key
+
+    def received(recipient_device: str) -> dict[str, Any]:
+        return {
+            "channel_id": "c",
+            "from_pubkey": frm,
+            "from_sender_id": 5,
+            "sender_device_id": alice_rec["device_id"],
+            "recipient_device_id": recipient_device,
+            "ciphertext_hex": ct.hex(),
+            "nonce_hex": nonce.hex(),
+        }
+
+    # Wrapped to another of bob's devices: not this one's.
+    v._handle_voice("voice_key_received", received("f" * 32))
+    assert not v._waiting
+    # Before alice's join is seen: held, not dropped.
+    v._handle_voice("voice_key_received", received(bob_rec["device_id"]))
+    assert len(v._waiting[frm]) == 1 and not v._remote
+    joined = {"public_key": frm, "sender_id": 5, "device_record": alice_rec}
+    v._handle_voice("voice_participant_joined", {"channel_id": "c", "participant": joined})
+    assert v._remote[(frm, 7)] == (key, salt)
+    assert v._roster[5].device_id == alice_rec["device_id"]
+
+    # The same device id with another key is skipped and reported.
+    v._records[frm] = {**alice_rec, "dh_pubkey_hex": bob_rec["dh_pubkey_hex"]}
+    v._checked.clear()
+    got = v._device_key(frm)
+    assert got is not None and got[1] is not None
+    await alice.aclose()
+    await bob.aclose()

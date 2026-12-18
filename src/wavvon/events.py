@@ -125,6 +125,14 @@ class DmMemberChangedEvent(TypedDict):
     removed: list[str]
 
 
+class DmDevicesChangedEvent(TypedDict):
+    """A master's device list changed: drop its cached list
+    (`Devices.handle_event` does)."""
+
+    type: Literal["dm_devices_changed"]
+    master: str
+
+
 class ReplayCompleteEvent(TypedDict):
     type: Literal["replay_complete"]
     replayed: int
@@ -190,6 +198,7 @@ KnownEvent = (
     | TypingEvent
     | DmEvent
     | DmMemberChangedEvent
+    | DmDevicesChangedEvent
     | HubEvent
     | ReplayCompleteEvent
     | ReplayUnavailableEvent
@@ -214,6 +223,7 @@ KNOWN_TYPES = frozenset(
         "typing",
         "dm",
         "dm_member_changed",
+        "dm_devices_changed",
         "hub_event",
         "replay_complete",
         "replay_unavailable",

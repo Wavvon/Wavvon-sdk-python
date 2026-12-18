@@ -1,13 +1,12 @@
 """Key derivations and AEADs behind E2E DMs and voice, byte for byte as in
-Wavvon-server crates/identity/src/{dm,voice}.rs, pinned by the dm_key_v1,
-dr_session, voice_key_wrap and voice_packet_*
-vectors. Secrets and public keys are raw 32-byte X25519 values; every
+Wavvon-server crates/identity/src/{device,dm,voice}.rs, pinned by the
+master_from_entropy, dr_session_v3, dm_envelope_v3, voice_key_wrap_v2 and
+voice_packet_* vectors. Secrets and public keys are raw 32-byte X25519 values; every
 ciphertext is AES-256-GCM with the tag appended. The functions are pure:
 nonces and ephemeral scalars are arguments."""
 
 from __future__ import annotations
 
-import hashlib
 import struct
 from dataclasses import dataclass
 
@@ -31,15 +30,6 @@ def x25519_pub(secret: bytes) -> bytes:
     return X25519PrivateKey.from_private_bytes(secret).public_key().public_bytes(Encoding.Raw, PublicFormat.Raw)
 
 
-def dh_secret_from_seed(seed: bytes) -> bytes:
-    """SHA-512(seed)[0..32], clamped (vector master_dh_pubkey)."""
-    s = bytearray(hashlib.sha512(seed).digest()[:32])
-    s[0] &= 248
-    s[31] &= 127
-    s[31] |= 64
-    return bytes(s)
-
-
 def hkdf(ikm: bytes, salt: bytes | None, info: str, length: int = 32) -> bytes:
     return HKDF(algorithm=hashes.SHA256(), length=length, salt=salt, info=info.encode()).derive(ikm)
 
@@ -61,18 +51,17 @@ def be32(v: int) -> bytes:
     return struct.pack(">I", v)
 
 
-# ---- 1:1 v1 (static key; receive only) ----
+def master_seed_from_entropy(entropy: bytes) -> bytes:
+    """The master's Ed25519 seed: HKDF-SHA256(entropy, no salt,
+    wavvon/master/v1) (vector master_from_entropy)."""
+    return hkdf(entropy, None, "wavvon/master/v1")
 
 
-def dm_key_v1(my_secret: bytes, peer_pub: bytes, conv_id: str) -> bytes:
-    return hkdf(x25519(my_secret, peer_pub), conv_id.encode(), "wavvon/dm-key/v1")
-
-
-# ---- 1:1 v2 double ratchet ----
+# ---- the double ratchet between two device keys ----
 
 
 def dr_root_key(my_static: bytes, their_static: bytes, conv_id: str) -> bytes:
-    return hkdf(x25519(my_static, their_static), conv_id.encode(), "wavvon/dr-init/v2")
+    return hkdf(x25519(my_static, their_static), conv_id.encode(), "wavvon/dr-init/v3")
 
 
 def dr_kdf_rk(rk: bytes, dh_out: bytes) -> tuple[bytes, bytes]:
@@ -118,13 +107,29 @@ def dr_responder_init(my_static: bytes, their_static: bytes, conv_id: str, incom
     return DrInit(rk, cks, ckr, x25519_pub(eph))
 
 
+# ---- envelope v3 body ----
+
+
+def dm_body_aad(conv_id: str, message_id: str) -> bytes:
+    return conv_id.encode() + message_id.encode()
+
+
+def dm_v3_body_seal(k: bytes, nonce: bytes, conv_id: str, message_id: str, plaintext: bytes) -> bytes:
+    """The body of an envelope v3: AES-256-GCM under K, AAD conv_id || message_id."""
+    return aead_seal(k, nonce, plaintext, dm_body_aad(conv_id, message_id))
+
+
+def dm_v3_body_open(k: bytes, nonce: bytes, conv_id: str, message_id: str, ciphertext: bytes) -> bytes:
+    return aead_open(k, nonce, ciphertext, dm_body_aad(conv_id, message_id))
+
+
 # ---- voice ----
 
 VOICE_HEADER_LEN = 16
 
 
 def _voice_wrap_key(my_secret: bytes, peer_pub: bytes, channel_id: str) -> bytes:
-    return hkdf(x25519(my_secret, peer_pub), channel_id.encode(), "wavvon/voice-key/v1")
+    return hkdf(x25519(my_secret, peer_pub), channel_id.encode(), "wavvon/voice-key/v2")
 
 
 def voice_key_wrap(
@@ -136,7 +141,8 @@ def voice_key_wrap(
     key_id: int,
     nonce: bytes,
 ) -> bytes:
-    """Wraps a voice sender key (key, salt, key_id) for one recipient."""
+    """Wraps a voice sender key (key, salt, key_id) from this device's DM
+    secret to one recipient device's DM public key."""
     plain = sender_key + salt + be32(key_id)
     return aead_seal(_voice_wrap_key(my_secret, recipient_pub, channel_id), nonce, plain)
 

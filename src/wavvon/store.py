@@ -1,5 +1,5 @@
-"""Where the SDK keeps state it must not lose: DH pins, DM ratchet sessions and
-group sender chains."""
+"""Where the SDK keeps state it must not lose: this install's device key, the
+master and device pins, the DM ratchet sessions and the plaintext already read."""
 
 from __future__ import annotations
 
@@ -8,10 +8,11 @@ from typing import Protocol
 
 class StateStore(Protocol):
     """A byte-valued key/value store. Keys are opaque strings the SDK chooses
-    (`dh-pin/<pubkey>`, `dr/<conv>`, `group-own/<conv>`,
-    `group-peer/<conv>/<sender>/<version>`); values are JSON.
+    (`device/self`, `master/<pubkey>`, `devs/<master>`,
+    `dr3/<conv>/<device>/<device>`, `own/<message>`, `rx/<message>`, ...);
+    values are JSON.
 
-    Losing DM ratchet state leaves the conversations it belongs to unreadable,
+    Losing it makes a new device and leaves older messages unreadable,
     so a persistent implementation should make `put` durable before it
     returns. The methods are synchronous and called from the event loop."""
 

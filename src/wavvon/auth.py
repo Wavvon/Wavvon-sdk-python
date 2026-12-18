@@ -7,7 +7,7 @@ import httpx
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
 
-from ._crypto import dh_secret_from_seed
+from ._crypto import master_seed_from_entropy
 from .errors import AuthSchemeError, HubError
 from .retry import RetryOptions, fetch_with_retry, is_transient_status
 
@@ -30,10 +30,15 @@ class Identity(Protocol):
 
 
 class _SeedIdentity:
+    """The seed is the account entropy: the signing key is subkey 0 (the
+    canonical key hubs know) and the master, which certifies it and signs the
+    home hub list, is derived from it (wavvon/master/v1)."""
+
     def __init__(self, key: Ed25519PrivateKey, seed: bytes) -> None:
         self._key = key
-        self._seed = seed
+        self._master = Ed25519PrivateKey.from_private_bytes(master_seed_from_entropy(seed))
         self._public_key = key.public_key().public_bytes(Encoding.Raw, PublicFormat.Raw).hex()
+        self._master_public_key = self._master.public_key().public_bytes(Encoding.Raw, PublicFormat.Raw).hex()
 
     @property
     def public_key(self) -> str:
@@ -42,9 +47,14 @@ class _SeedIdentity:
     def sign(self, message: bytes) -> bytes:
         return self._key.sign(message)
 
-    def dh_secret(self) -> bytes:
-        """The X25519 secret DMs and voice use, derived from the seed. Local use only."""
-        return dh_secret_from_seed(self._seed)
+    @property
+    def master_public_key(self) -> str:
+        """The master this identity belongs to, lowercase hex."""
+        return self._master_public_key
+
+    def signing_keys(self) -> tuple[Ed25519PrivateKey, Ed25519PrivateKey]:
+        """(signing key, master key), for the device records. Local use only."""
+        return self._key, self._master
 
     def __repr__(self) -> str:
         return f"Identity({self._public_key})"
