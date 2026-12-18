@@ -26,19 +26,19 @@ T = TypeVar("T", bound="Message")
 class Message:
     """
     Attributes:
-        id (str | Unset):
-        channel_id (str | Unset):
-        sender (str | Unset):
-        sender_name (None | str | Unset):
-        content (str | Unset):
-        created_at (int | Unset):
-        edited_at (int | None | Unset):
-        attachments (list[AttachmentRef] | Unset):
-        reactions (list[Reaction] | Unset):
-        reply_to (None | ReplyContext | Unset):
+        id (str):
+        channel_id (str):
+        sender (str):
+        sender_name (None | str):
+        content (str):
+        created_at (int):
+        edited_at (int | None):
+        attachments (list[AttachmentRef]):
+        reactions (list[Reaction]):
+        reply_to (None | ReplyContext):
+        reply_count (int): Number of direct replies; non-zero only on thread roots.
         visible_to_pubkey (str | Unset): Omitted unless set. When present, only the named user should see this message
             (ephemeral bot replies).
-        reply_count (int | Unset): Number of direct replies; non-zero only on thread roots.
         embeds (list[Embed] | Unset): Omitted unless set. Rich embeds authored by an app (docs/apps.md).
         game (GameLaunchCard | Unset):
         components (list[ComponentRow] | Unset): Omitted unless set. Buttons and selects authored by an app; a click is
@@ -48,18 +48,18 @@ class Message:
             which is the only hub a reader fetches from.
     """
 
-    id: str | Unset = UNSET
-    channel_id: str | Unset = UNSET
-    sender: str | Unset = UNSET
-    sender_name: None | str | Unset = UNSET
-    content: str | Unset = UNSET
-    created_at: int | Unset = UNSET
-    edited_at: int | None | Unset = UNSET
-    attachments: list[AttachmentRef] | Unset = UNSET
-    reactions: list[Reaction] | Unset = UNSET
-    reply_to: None | ReplyContext | Unset = UNSET
+    id: str
+    channel_id: str
+    sender: str
+    sender_name: None | str
+    content: str
+    created_at: int
+    edited_at: int | None
+    attachments: list[AttachmentRef]
+    reactions: list[Reaction]
+    reply_to: None | ReplyContext
+    reply_count: int
     visible_to_pubkey: str | Unset = UNSET
-    reply_count: int | Unset = UNSET
     embeds: list[Embed] | Unset = UNSET
     game: GameLaunchCard | Unset = UNSET
     components: list[ComponentRow] | Unset = UNSET
@@ -76,47 +76,35 @@ class Message:
 
         sender = self.sender
 
-        sender_name: None | str | Unset
-        if isinstance(self.sender_name, Unset):
-            sender_name = UNSET
-        else:
-            sender_name = self.sender_name
+        sender_name: None | str
+        sender_name = self.sender_name
 
         content = self.content
 
         created_at = self.created_at
 
-        edited_at: int | None | Unset
-        if isinstance(self.edited_at, Unset):
-            edited_at = UNSET
-        else:
-            edited_at = self.edited_at
+        edited_at: int | None
+        edited_at = self.edited_at
 
-        attachments: list[dict[str, Any]] | Unset = UNSET
-        if not isinstance(self.attachments, Unset):
-            attachments = []
-            for attachments_item_data in self.attachments:
-                attachments_item = attachments_item_data.to_dict()
-                attachments.append(attachments_item)
+        attachments = []
+        for attachments_item_data in self.attachments:
+            attachments_item = attachments_item_data.to_dict()
+            attachments.append(attachments_item)
 
-        reactions: list[dict[str, Any]] | Unset = UNSET
-        if not isinstance(self.reactions, Unset):
-            reactions = []
-            for reactions_item_data in self.reactions:
-                reactions_item = reactions_item_data.to_dict()
-                reactions.append(reactions_item)
+        reactions = []
+        for reactions_item_data in self.reactions:
+            reactions_item = reactions_item_data.to_dict()
+            reactions.append(reactions_item)
 
-        reply_to: dict[str, Any] | None | Unset
-        if isinstance(self.reply_to, Unset):
-            reply_to = UNSET
-        elif isinstance(self.reply_to, ReplyContext):
+        reply_to: dict[str, Any] | None
+        if isinstance(self.reply_to, ReplyContext):
             reply_to = self.reply_to.to_dict()
         else:
             reply_to = self.reply_to
 
-        visible_to_pubkey = self.visible_to_pubkey
-
         reply_count = self.reply_count
+
+        visible_to_pubkey = self.visible_to_pubkey
 
         embeds: list[dict[str, Any]] | Unset = UNSET
         if not isinstance(self.embeds, Unset):
@@ -146,31 +134,23 @@ class Message:
 
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
-        field_dict.update({})
-        if id is not UNSET:
-            field_dict["id"] = id
-        if channel_id is not UNSET:
-            field_dict["channel_id"] = channel_id
-        if sender is not UNSET:
-            field_dict["sender"] = sender
-        if sender_name is not UNSET:
-            field_dict["sender_name"] = sender_name
-        if content is not UNSET:
-            field_dict["content"] = content
-        if created_at is not UNSET:
-            field_dict["created_at"] = created_at
-        if edited_at is not UNSET:
-            field_dict["edited_at"] = edited_at
-        if attachments is not UNSET:
-            field_dict["attachments"] = attachments
-        if reactions is not UNSET:
-            field_dict["reactions"] = reactions
-        if reply_to is not UNSET:
-            field_dict["reply_to"] = reply_to
+        field_dict.update(
+            {
+                "id": id,
+                "channel_id": channel_id,
+                "sender": sender,
+                "sender_name": sender_name,
+                "content": content,
+                "created_at": created_at,
+                "edited_at": edited_at,
+                "attachments": attachments,
+                "reactions": reactions,
+                "reply_to": reply_to,
+                "reply_count": reply_count,
+            }
+        )
         if visible_to_pubkey is not UNSET:
             field_dict["visible_to_pubkey"] = visible_to_pubkey
-        if reply_count is not UNSET:
-            field_dict["reply_count"] = reply_count
         if embeds is not UNSET:
             field_dict["embeds"] = embeds
         if game is not UNSET:
@@ -196,56 +176,46 @@ class Message:
         from ..models.sticker import Sticker
 
         d = dict(src_dict)
-        id = d.pop("id", UNSET)
+        id = d.pop("id")
 
-        channel_id = d.pop("channel_id", UNSET)
+        channel_id = d.pop("channel_id")
 
-        sender = d.pop("sender", UNSET)
+        sender = d.pop("sender")
 
-        def _parse_sender_name(data: object) -> None | str | Unset:
+        def _parse_sender_name(data: object) -> None | str:
             if data is None:
                 return data
-            if isinstance(data, Unset):
-                return data
-            return cast(None | str | Unset, data)
+            return cast(None | str, data)
 
-        sender_name = _parse_sender_name(d.pop("sender_name", UNSET))
+        sender_name = _parse_sender_name(d.pop("sender_name"))
 
-        content = d.pop("content", UNSET)
+        content = d.pop("content")
 
-        created_at = d.pop("created_at", UNSET)
+        created_at = d.pop("created_at")
 
-        def _parse_edited_at(data: object) -> int | None | Unset:
+        def _parse_edited_at(data: object) -> int | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
-                return data
-            return cast(int | None | Unset, data)
+            return cast(int | None, data)
 
-        edited_at = _parse_edited_at(d.pop("edited_at", UNSET))
+        edited_at = _parse_edited_at(d.pop("edited_at"))
 
-        _attachments = d.pop("attachments", UNSET)
-        attachments: list[AttachmentRef] | Unset = UNSET
-        if _attachments is not UNSET:
-            attachments = []
-            for attachments_item_data in _attachments:
-                attachments_item = AttachmentRef.from_dict(attachments_item_data)
+        attachments = []
+        _attachments = d.pop("attachments")
+        for attachments_item_data in _attachments:
+            attachments_item = AttachmentRef.from_dict(attachments_item_data)
 
-                attachments.append(attachments_item)
+            attachments.append(attachments_item)
 
-        _reactions = d.pop("reactions", UNSET)
-        reactions: list[Reaction] | Unset = UNSET
-        if _reactions is not UNSET:
-            reactions = []
-            for reactions_item_data in _reactions:
-                reactions_item = Reaction.from_dict(reactions_item_data)
+        reactions = []
+        _reactions = d.pop("reactions")
+        for reactions_item_data in _reactions:
+            reactions_item = Reaction.from_dict(reactions_item_data)
 
-                reactions.append(reactions_item)
+            reactions.append(reactions_item)
 
-        def _parse_reply_to(data: object) -> None | ReplyContext | Unset:
+        def _parse_reply_to(data: object) -> None | ReplyContext:
             if data is None:
-                return data
-            if isinstance(data, Unset):
                 return data
             try:
                 if not isinstance(data, dict):
@@ -255,13 +225,13 @@ class Message:
                 return reply_to_type_0
             except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(None | ReplyContext | Unset, data)
+            return cast(None | ReplyContext, data)
 
-        reply_to = _parse_reply_to(d.pop("reply_to", UNSET))
+        reply_to = _parse_reply_to(d.pop("reply_to"))
+
+        reply_count = d.pop("reply_count")
 
         visible_to_pubkey = d.pop("visible_to_pubkey", UNSET)
-
-        reply_count = d.pop("reply_count", UNSET)
 
         _embeds = d.pop("embeds", UNSET)
         embeds: list[Embed] | Unset = UNSET
@@ -313,8 +283,8 @@ class Message:
             attachments=attachments,
             reactions=reactions,
             reply_to=reply_to,
-            visible_to_pubkey=visible_to_pubkey,
             reply_count=reply_count,
+            visible_to_pubkey=visible_to_pubkey,
             embeds=embeds,
             game=game,
             components=components,

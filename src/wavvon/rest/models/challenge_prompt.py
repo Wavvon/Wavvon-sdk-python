@@ -7,7 +7,6 @@ from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
 from ..models.challenge_prompt_mode import ChallengePromptMode
-from ..types import UNSET, Unset
 
 T = TypeVar("T", bound="ChallengePrompt")
 
@@ -16,69 +15,56 @@ T = TypeVar("T", bound="ChallengePrompt")
 class ChallengePrompt:
     """
     Attributes:
-        id (str | Unset):
-        mode (ChallengePromptMode | Unset):
-        prompt_svg (None | str | Unset): SVG puzzle image, present when mode includes puzzle
-        expires_at (int | Unset):
+        id (str):
+        mode (ChallengePromptMode):
+        prompt_svg (None | str): SVG puzzle image, present when mode includes puzzle
+        expires_at (int):
     """
 
-    id: str | Unset = UNSET
-    mode: ChallengePromptMode | Unset = UNSET
-    prompt_svg: None | str | Unset = UNSET
-    expires_at: int | Unset = UNSET
+    id: str
+    mode: ChallengePromptMode
+    prompt_svg: None | str
+    expires_at: int
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
         id = self.id
 
-        mode: str | Unset = UNSET
-        if not isinstance(self.mode, Unset):
-            mode = self.mode.value
+        mode = self.mode.value
 
-        prompt_svg: None | str | Unset
-        if isinstance(self.prompt_svg, Unset):
-            prompt_svg = UNSET
-        else:
-            prompt_svg = self.prompt_svg
+        prompt_svg: None | str
+        prompt_svg = self.prompt_svg
 
         expires_at = self.expires_at
 
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
-        field_dict.update({})
-        if id is not UNSET:
-            field_dict["id"] = id
-        if mode is not UNSET:
-            field_dict["mode"] = mode
-        if prompt_svg is not UNSET:
-            field_dict["prompt_svg"] = prompt_svg
-        if expires_at is not UNSET:
-            field_dict["expires_at"] = expires_at
+        field_dict.update(
+            {
+                "id": id,
+                "mode": mode,
+                "prompt_svg": prompt_svg,
+                "expires_at": expires_at,
+            }
+        )
 
         return field_dict
 
     @classmethod
     def from_dict(cls, src_dict: Mapping[str, Any]) -> Self:
         d = dict(src_dict)
-        id = d.pop("id", UNSET)
+        id = d.pop("id")
 
-        _mode = d.pop("mode", UNSET)
-        mode: ChallengePromptMode | Unset
-        if isinstance(_mode, Unset):
-            mode = UNSET
-        else:
-            mode = ChallengePromptMode(_mode)
+        mode = ChallengePromptMode(d.pop("mode"))
 
-        def _parse_prompt_svg(data: object) -> None | str | Unset:
+        def _parse_prompt_svg(data: object) -> None | str:
             if data is None:
                 return data
-            if isinstance(data, Unset):
-                return data
-            return cast(None | str | Unset, data)
+            return cast(None | str, data)
 
-        prompt_svg = _parse_prompt_svg(d.pop("prompt_svg", UNSET))
+        prompt_svg = _parse_prompt_svg(d.pop("prompt_svg"))
 
-        expires_at = d.pop("expires_at", UNSET)
+        expires_at = d.pop("expires_at")
 
         challenge_prompt = cls(
             id=id,

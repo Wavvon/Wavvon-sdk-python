@@ -6,7 +6,7 @@ import httpx
 
 from ... import errors
 from ...client import AuthenticatedClient, Client
-from ...models.raise_channel_hand_response_201 import RaiseChannelHandResponse201
+from ...models.raised_hand import RaisedHand
 from ...types import Response
 
 
@@ -26,9 +26,9 @@ def _get_kwargs(
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> RaiseChannelHandResponse201 | None:
+) -> RaisedHand | None:
     if response.status_code == 201:
-        response_201 = RaiseChannelHandResponse201.from_dict(response.json())
+        response_201 = RaisedHand.from_dict(response.json())
 
         return response_201
 
@@ -40,7 +40,7 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Response[RaiseChannelHandResponse201]:
+) -> Response[RaisedHand]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -53,7 +53,7 @@ def sync_detailed(
     channel_id: str,
     *,
     client: AuthenticatedClient | Client,
-) -> Response[RaiseChannelHandResponse201]:
+) -> Response[RaisedHand]:
     """Raise hand to request talk permission
 
     Args:
@@ -64,7 +64,7 @@ def sync_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[RaiseChannelHandResponse201]
+        Response[RaisedHand]
     """
 
     kwargs = _get_kwargs(
@@ -82,7 +82,7 @@ def sync(
     channel_id: str,
     *,
     client: AuthenticatedClient | Client,
-) -> RaiseChannelHandResponse201 | None:
+) -> RaisedHand | None:
     """Raise hand to request talk permission
 
     Args:
@@ -93,7 +93,7 @@ def sync(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        RaiseChannelHandResponse201
+        RaisedHand
     """
 
     return sync_detailed(
@@ -106,7 +106,7 @@ async def asyncio_detailed(
     channel_id: str,
     *,
     client: AuthenticatedClient | Client,
-) -> Response[RaiseChannelHandResponse201]:
+) -> Response[RaisedHand]:
     """Raise hand to request talk permission
 
     Args:
@@ -117,7 +117,7 @@ async def asyncio_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[RaiseChannelHandResponse201]
+        Response[RaisedHand]
     """
 
     kwargs = _get_kwargs(
@@ -133,7 +133,7 @@ async def asyncio(
     channel_id: str,
     *,
     client: AuthenticatedClient | Client,
-) -> RaiseChannelHandResponse201 | None:
+) -> RaisedHand | None:
     """Raise hand to request talk permission
 
     Args:
@@ -144,7 +144,7 @@ async def asyncio(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        RaiseChannelHandResponse201
+        RaisedHand
     """
 
     return (

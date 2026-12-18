@@ -6,9 +6,7 @@ import httpx
 
 from ... import errors
 from ...client import AuthenticatedClient, Client
-from ...models.list_alliance_role_holders_response_200_item import (
-    ListAllianceRoleHoldersResponse200Item,
-)
+from ...models.alliance_role_holder import AllianceRoleHolder
 from ...types import Response
 
 
@@ -30,14 +28,12 @@ def _get_kwargs(
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Any | list[ListAllianceRoleHoldersResponse200Item] | None:
+) -> Any | list[AllianceRoleHolder] | None:
     if response.status_code == 200:
         response_200 = []
         _response_200 = response.json()
         for response_200_item_data in _response_200:
-            response_200_item = ListAllianceRoleHoldersResponse200Item.from_dict(
-                response_200_item_data
-            )
+            response_200_item = AllianceRoleHolder.from_dict(response_200_item_data)
 
             response_200.append(response_200_item)
 
@@ -59,7 +55,7 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Response[Any | list[ListAllianceRoleHoldersResponse200Item]]:
+) -> Response[Any | list[AllianceRoleHolder]]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -73,7 +69,7 @@ def sync_detailed(
     role_id: str,
     *,
     client: AuthenticatedClient | Client,
-) -> Response[Any | list[ListAllianceRoleHoldersResponse200Item]]:
+) -> Response[Any | list[AllianceRoleHolder]]:
     """This hub's members who hold an alliance role
 
      Needs `members.read` or the alliance's grant list. Never answered to a partner hub.
@@ -87,7 +83,7 @@ def sync_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[Any | list[ListAllianceRoleHoldersResponse200Item]]
+        Response[Any | list[AllianceRoleHolder]]
     """
 
     kwargs = _get_kwargs(
@@ -107,7 +103,7 @@ def sync(
     role_id: str,
     *,
     client: AuthenticatedClient | Client,
-) -> Any | list[ListAllianceRoleHoldersResponse200Item] | None:
+) -> Any | list[AllianceRoleHolder] | None:
     """This hub's members who hold an alliance role
 
      Needs `members.read` or the alliance's grant list. Never answered to a partner hub.
@@ -121,7 +117,7 @@ def sync(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Any | list[ListAllianceRoleHoldersResponse200Item]
+        Any | list[AllianceRoleHolder]
     """
 
     return sync_detailed(
@@ -136,7 +132,7 @@ async def asyncio_detailed(
     role_id: str,
     *,
     client: AuthenticatedClient | Client,
-) -> Response[Any | list[ListAllianceRoleHoldersResponse200Item]]:
+) -> Response[Any | list[AllianceRoleHolder]]:
     """This hub's members who hold an alliance role
 
      Needs `members.read` or the alliance's grant list. Never answered to a partner hub.
@@ -150,7 +146,7 @@ async def asyncio_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[Any | list[ListAllianceRoleHoldersResponse200Item]]
+        Response[Any | list[AllianceRoleHolder]]
     """
 
     kwargs = _get_kwargs(
@@ -168,7 +164,7 @@ async def asyncio(
     role_id: str,
     *,
     client: AuthenticatedClient | Client,
-) -> Any | list[ListAllianceRoleHoldersResponse200Item] | None:
+) -> Any | list[AllianceRoleHolder] | None:
     """This hub's members who hold an alliance role
 
      Needs `members.read` or the alliance's grant list. Never answered to a partner hub.
@@ -182,7 +178,7 @@ async def asyncio(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Any | list[ListAllianceRoleHoldersResponse200Item]
+        Any | list[AllianceRoleHolder]
     """
 
     return (

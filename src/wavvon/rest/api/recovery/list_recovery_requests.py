@@ -5,9 +5,7 @@ import httpx
 
 from ... import errors
 from ...client import AuthenticatedClient, Client
-from ...models.list_recovery_requests_response_200_item import (
-    ListRecoveryRequestsResponse200Item,
-)
+from ...models.my_rotation_request import MyRotationRequest
 from ...types import Response
 
 
@@ -23,14 +21,12 @@ def _get_kwargs() -> dict[str, Any]:
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> list[ListRecoveryRequestsResponse200Item] | None:
+) -> list[MyRotationRequest] | None:
     if response.status_code == 200:
         response_200 = []
         _response_200 = response.json()
         for response_200_item_data in _response_200:
-            response_200_item = ListRecoveryRequestsResponse200Item.from_dict(
-                response_200_item_data
-            )
+            response_200_item = MyRotationRequest.from_dict(response_200_item_data)
 
             response_200.append(response_200_item)
 
@@ -44,7 +40,7 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Response[list[ListRecoveryRequestsResponse200Item]]:
+) -> Response[list[MyRotationRequest]]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -56,7 +52,7 @@ def _build_response(
 def sync_detailed(
     *,
     client: AuthenticatedClient | Client,
-) -> Response[list[ListRecoveryRequestsResponse200Item]]:
+) -> Response[list[MyRotationRequest]]:
     """List the caller's own rotation requests
 
     Raises:
@@ -64,7 +60,7 @@ def sync_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[list[ListRecoveryRequestsResponse200Item]]
+        Response[list[MyRotationRequest]]
     """
 
     kwargs = _get_kwargs()
@@ -79,7 +75,7 @@ def sync_detailed(
 def sync(
     *,
     client: AuthenticatedClient | Client,
-) -> list[ListRecoveryRequestsResponse200Item] | None:
+) -> list[MyRotationRequest] | None:
     """List the caller's own rotation requests
 
     Raises:
@@ -87,7 +83,7 @@ def sync(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        list[ListRecoveryRequestsResponse200Item]
+        list[MyRotationRequest]
     """
 
     return sync_detailed(
@@ -98,7 +94,7 @@ def sync(
 async def asyncio_detailed(
     *,
     client: AuthenticatedClient | Client,
-) -> Response[list[ListRecoveryRequestsResponse200Item]]:
+) -> Response[list[MyRotationRequest]]:
     """List the caller's own rotation requests
 
     Raises:
@@ -106,7 +102,7 @@ async def asyncio_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[list[ListRecoveryRequestsResponse200Item]]
+        Response[list[MyRotationRequest]]
     """
 
     kwargs = _get_kwargs()
@@ -119,7 +115,7 @@ async def asyncio_detailed(
 async def asyncio(
     *,
     client: AuthenticatedClient | Client,
-) -> list[ListRecoveryRequestsResponse200Item] | None:
+) -> list[MyRotationRequest] | None:
     """List the caller's own rotation requests
 
     Raises:
@@ -127,7 +123,7 @@ async def asyncio(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        list[ListRecoveryRequestsResponse200Item]
+        list[MyRotationRequest]
     """
 
     return (

@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import TYPE_CHECKING, Any, Self, TypeVar
+from typing import TYPE_CHECKING, Any, Self, TypeVar, cast
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
@@ -22,10 +22,10 @@ class CreateEventBody:
         channel_id (str):
         title (str):
         starts_at (int): Unix timestamp
-        description (str | Unset):
-        ends_at (int | Unset):
-        location (str | Unset):
-        reminder_minutes (int | Unset):
+        description (None | str | Unset):
+        ends_at (int | None | Unset):
+        location (None | str | Unset):
+        reminder_minutes (int | None | Unset):
         slots (list[CreateSlotRequest] | Unset):
         hub_wide (bool | Unset):
         propagate_to_children (bool | Unset):
@@ -34,10 +34,10 @@ class CreateEventBody:
     channel_id: str
     title: str
     starts_at: int
-    description: str | Unset = UNSET
-    ends_at: int | Unset = UNSET
-    location: str | Unset = UNSET
-    reminder_minutes: int | Unset = UNSET
+    description: None | str | Unset = UNSET
+    ends_at: int | None | Unset = UNSET
+    location: None | str | Unset = UNSET
+    reminder_minutes: int | None | Unset = UNSET
     slots: list[CreateSlotRequest] | Unset = UNSET
     hub_wide: bool | Unset = UNSET
     propagate_to_children: bool | Unset = UNSET
@@ -50,13 +50,29 @@ class CreateEventBody:
 
         starts_at = self.starts_at
 
-        description = self.description
+        description: None | str | Unset
+        if isinstance(self.description, Unset):
+            description = UNSET
+        else:
+            description = self.description
 
-        ends_at = self.ends_at
+        ends_at: int | None | Unset
+        if isinstance(self.ends_at, Unset):
+            ends_at = UNSET
+        else:
+            ends_at = self.ends_at
 
-        location = self.location
+        location: None | str | Unset
+        if isinstance(self.location, Unset):
+            location = UNSET
+        else:
+            location = self.location
 
-        reminder_minutes = self.reminder_minutes
+        reminder_minutes: int | None | Unset
+        if isinstance(self.reminder_minutes, Unset):
+            reminder_minutes = UNSET
+        else:
+            reminder_minutes = self.reminder_minutes
 
         slots: list[dict[str, Any]] | Unset = UNSET
         if not isinstance(self.slots, Unset):
@@ -106,13 +122,41 @@ class CreateEventBody:
 
         starts_at = d.pop("starts_at")
 
-        description = d.pop("description", UNSET)
+        def _parse_description(data: object) -> None | str | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(None | str | Unset, data)
 
-        ends_at = d.pop("ends_at", UNSET)
+        description = _parse_description(d.pop("description", UNSET))
 
-        location = d.pop("location", UNSET)
+        def _parse_ends_at(data: object) -> int | None | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(int | None | Unset, data)
 
-        reminder_minutes = d.pop("reminder_minutes", UNSET)
+        ends_at = _parse_ends_at(d.pop("ends_at", UNSET))
+
+        def _parse_location(data: object) -> None | str | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(None | str | Unset, data)
+
+        location = _parse_location(d.pop("location", UNSET))
+
+        def _parse_reminder_minutes(data: object) -> int | None | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(int | None | Unset, data)
+
+        reminder_minutes = _parse_reminder_minutes(d.pop("reminder_minutes", UNSET))
 
         _slots = d.pop("slots", UNSET)
         slots: list[CreateSlotRequest] | Unset = UNSET

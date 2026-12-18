@@ -6,9 +6,7 @@ import httpx
 
 from ... import errors
 from ...client import AuthenticatedClient, Client
-from ...models.list_alliance_managers_response_200_item import (
-    ListAllianceManagersResponse200Item,
-)
+from ...models.alliance_manager import AllianceManager
 from ...types import Response
 
 
@@ -28,14 +26,12 @@ def _get_kwargs(
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> list[ListAllianceManagersResponse200Item] | None:
+) -> list[AllianceManager] | None:
     if response.status_code == 200:
         response_200 = []
         _response_200 = response.json()
         for response_200_item_data in _response_200:
-            response_200_item = ListAllianceManagersResponse200Item.from_dict(
-                response_200_item_data
-            )
+            response_200_item = AllianceManager.from_dict(response_200_item_data)
 
             response_200.append(response_200_item)
 
@@ -49,7 +45,7 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Response[list[ListAllianceManagersResponse200Item]]:
+) -> Response[list[AllianceManager]]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -62,7 +58,7 @@ def sync_detailed(
     alliance_id: str,
     *,
     client: AuthenticatedClient | Client,
-) -> Response[list[ListAllianceManagersResponse200Item]]:
+) -> Response[list[AllianceManager]]:
     """Roles that may act on this alliance
 
      The per-alliance grant list (decisions.md, "Alliance permissions"): the local roles that may invite
@@ -79,7 +75,7 @@ def sync_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[list[ListAllianceManagersResponse200Item]]
+        Response[list[AllianceManager]]
     """
 
     kwargs = _get_kwargs(
@@ -97,7 +93,7 @@ def sync(
     alliance_id: str,
     *,
     client: AuthenticatedClient | Client,
-) -> list[ListAllianceManagersResponse200Item] | None:
+) -> list[AllianceManager] | None:
     """Roles that may act on this alliance
 
      The per-alliance grant list (decisions.md, "Alliance permissions"): the local roles that may invite
@@ -114,7 +110,7 @@ def sync(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        list[ListAllianceManagersResponse200Item]
+        list[AllianceManager]
     """
 
     return sync_detailed(
@@ -127,7 +123,7 @@ async def asyncio_detailed(
     alliance_id: str,
     *,
     client: AuthenticatedClient | Client,
-) -> Response[list[ListAllianceManagersResponse200Item]]:
+) -> Response[list[AllianceManager]]:
     """Roles that may act on this alliance
 
      The per-alliance grant list (decisions.md, "Alliance permissions"): the local roles that may invite
@@ -144,7 +140,7 @@ async def asyncio_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[list[ListAllianceManagersResponse200Item]]
+        Response[list[AllianceManager]]
     """
 
     kwargs = _get_kwargs(
@@ -160,7 +156,7 @@ async def asyncio(
     alliance_id: str,
     *,
     client: AuthenticatedClient | Client,
-) -> list[ListAllianceManagersResponse200Item] | None:
+) -> list[AllianceManager] | None:
     """Roles that may act on this alliance
 
      The per-alliance grant list (decisions.md, "Alliance permissions"): the local roles that may invite
@@ -177,7 +173,7 @@ async def asyncio(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        list[ListAllianceManagersResponse200Item]
+        list[AllianceManager]
     """
 
     return (

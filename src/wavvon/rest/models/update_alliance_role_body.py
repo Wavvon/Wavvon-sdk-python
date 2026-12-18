@@ -15,7 +15,7 @@ T = TypeVar("T", bound="UpdateAllianceRoleBody")
 class UpdateAllianceRoleBody:
     """
     Attributes:
-        name (str | Unset):
+        name (str | Unset): 1 to 40 characters after trimming
         colour (str | Unset):
     """
 

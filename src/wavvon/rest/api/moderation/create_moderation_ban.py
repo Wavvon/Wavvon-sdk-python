@@ -5,8 +5,8 @@ import httpx
 
 from ... import errors
 from ...client import AuthenticatedClient, Client
+from ...models.ban import Ban
 from ...models.create_moderation_ban_body import CreateModerationBanBody
-from ...models.create_moderation_ban_response_201 import CreateModerationBanResponse201
 from ...types import Response
 
 
@@ -31,9 +31,9 @@ def _get_kwargs(
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Any | CreateModerationBanResponse201 | None:
+) -> Any | Ban | None:
     if response.status_code == 201:
-        response_201 = CreateModerationBanResponse201.from_dict(response.json())
+        response_201 = Ban.from_dict(response.json())
 
         return response_201
 
@@ -45,6 +45,10 @@ def _parse_response(
         response_403 = cast(Any, None)
         return response_403
 
+    if response.status_code == 404:
+        response_404 = cast(Any, None)
+        return response_404
+
     if client.raise_on_unexpected_status:
         raise errors.UnexpectedStatus(response.status_code, response.content)
     else:
@@ -53,7 +57,7 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Response[Any | CreateModerationBanResponse201]:
+) -> Response[Any | Ban]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -66,7 +70,7 @@ def sync_detailed(
     *,
     client: AuthenticatedClient | Client,
     body: CreateModerationBanBody,
-) -> Response[Any | CreateModerationBanResponse201]:
+) -> Response[Any | Ban]:
     """Ban a user (moderation.ban.temporary or .permanent)
 
      Which permission this needs is decided by the request, not the route. `duration_seconds` present
@@ -84,7 +88,7 @@ def sync_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[Any | CreateModerationBanResponse201]
+        Response[Any | Ban]
     """
 
     kwargs = _get_kwargs(
@@ -102,7 +106,7 @@ def sync(
     *,
     client: AuthenticatedClient | Client,
     body: CreateModerationBanBody,
-) -> Any | CreateModerationBanResponse201 | None:
+) -> Any | Ban | None:
     """Ban a user (moderation.ban.temporary or .permanent)
 
      Which permission this needs is decided by the request, not the route. `duration_seconds` present
@@ -120,7 +124,7 @@ def sync(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Any | CreateModerationBanResponse201
+        Any | Ban
     """
 
     return sync_detailed(
@@ -133,7 +137,7 @@ async def asyncio_detailed(
     *,
     client: AuthenticatedClient | Client,
     body: CreateModerationBanBody,
-) -> Response[Any | CreateModerationBanResponse201]:
+) -> Response[Any | Ban]:
     """Ban a user (moderation.ban.temporary or .permanent)
 
      Which permission this needs is decided by the request, not the route. `duration_seconds` present
@@ -151,7 +155,7 @@ async def asyncio_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[Any | CreateModerationBanResponse201]
+        Response[Any | Ban]
     """
 
     kwargs = _get_kwargs(
@@ -167,7 +171,7 @@ async def asyncio(
     *,
     client: AuthenticatedClient | Client,
     body: CreateModerationBanBody,
-) -> Any | CreateModerationBanResponse201 | None:
+) -> Any | Ban | None:
     """Ban a user (moderation.ban.temporary or .permanent)
 
      Which permission this needs is decided by the request, not the route. `duration_seconds` present
@@ -185,7 +189,7 @@ async def asyncio(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Any | CreateModerationBanResponse201
+        Any | Ban
     """
 
     return (

@@ -11,7 +11,7 @@ from ..types import UNSET, Unset
 
 if TYPE_CHECKING:
     from ..models.attachment import Attachment
-    from ..models.encrypted_dm_envelope import EncryptedDmEnvelope
+    from ..models.dm_envelope_v3 import DmEnvelopeV3
     from ..models.subkey_cert import SubkeyCert
 
 
@@ -24,7 +24,9 @@ class CreateConversationMessageBody:
     Attributes:
         content (str | Unset):
         attachments (list[Attachment] | Unset):
-        encrypted_envelope (EncryptedDmEnvelope | Unset):
+        encrypted_envelope (DmEnvelopeV3 | Unset): One body sealed once, its key wrapped per device. `message_id` is a
+            fresh UUID chosen by the sender and becomes the message id. The hub stores it verbatim and checks only its
+            shape, the signature and the device set.
         plaintext_signature (str | Unset): Hex Ed25519 signature over the federated plaintext DM bytes (wire-format.md,
             v2 on a hub advertising dms.plaintext.v2). A recipient on another hub refuses an unsigned plaintext DM.
         message_id (UUID | Unset): With a v2 plaintext_signature: the id the client chose and signed. The hub adopts it.
@@ -36,7 +38,7 @@ class CreateConversationMessageBody:
 
     content: str | Unset = UNSET
     attachments: list[Attachment] | Unset = UNSET
-    encrypted_envelope: EncryptedDmEnvelope | Unset = UNSET
+    encrypted_envelope: DmEnvelopeV3 | Unset = UNSET
     plaintext_signature: str | Unset = UNSET
     message_id: UUID | Unset = UNSET
     created_at: int | Unset = UNSET
@@ -92,7 +94,7 @@ class CreateConversationMessageBody:
     @classmethod
     def from_dict(cls, src_dict: Mapping[str, Any]) -> Self:
         from ..models.attachment import Attachment
-        from ..models.encrypted_dm_envelope import EncryptedDmEnvelope
+        from ..models.dm_envelope_v3 import DmEnvelopeV3
         from ..models.subkey_cert import SubkeyCert
 
         d = dict(src_dict)
@@ -108,11 +110,11 @@ class CreateConversationMessageBody:
                 attachments.append(attachments_item)
 
         _encrypted_envelope = d.pop("encrypted_envelope", UNSET)
-        encrypted_envelope: EncryptedDmEnvelope | Unset
+        encrypted_envelope: DmEnvelopeV3 | Unset
         if isinstance(_encrypted_envelope, Unset):
             encrypted_envelope = UNSET
         else:
-            encrypted_envelope = EncryptedDmEnvelope.from_dict(_encrypted_envelope)
+            encrypted_envelope = DmEnvelopeV3.from_dict(_encrypted_envelope)
 
         plaintext_signature = d.pop("plaintext_signature", UNSET)
 

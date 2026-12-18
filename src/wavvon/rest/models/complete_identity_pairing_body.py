@@ -22,13 +22,15 @@ class CompleteIdentityPairingBody:
         pairing_token (str):
         cert (SubkeyCert):
         wrapped_blob_key_hex (str):
-        wrapped_dh_seed_hex (str | Unset):
+        wrapped_history_key_hex (str | Unset):
+        history_sha256 (str | Unset):
     """
 
     pairing_token: str
     cert: SubkeyCert
     wrapped_blob_key_hex: str
-    wrapped_dh_seed_hex: str | Unset = UNSET
+    wrapped_history_key_hex: str | Unset = UNSET
+    history_sha256: str | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -38,7 +40,9 @@ class CompleteIdentityPairingBody:
 
         wrapped_blob_key_hex = self.wrapped_blob_key_hex
 
-        wrapped_dh_seed_hex = self.wrapped_dh_seed_hex
+        wrapped_history_key_hex = self.wrapped_history_key_hex
+
+        history_sha256 = self.history_sha256
 
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
@@ -49,8 +53,10 @@ class CompleteIdentityPairingBody:
                 "wrapped_blob_key_hex": wrapped_blob_key_hex,
             }
         )
-        if wrapped_dh_seed_hex is not UNSET:
-            field_dict["wrapped_dh_seed_hex"] = wrapped_dh_seed_hex
+        if wrapped_history_key_hex is not UNSET:
+            field_dict["wrapped_history_key_hex"] = wrapped_history_key_hex
+        if history_sha256 is not UNSET:
+            field_dict["history_sha256"] = history_sha256
 
         return field_dict
 
@@ -65,13 +71,16 @@ class CompleteIdentityPairingBody:
 
         wrapped_blob_key_hex = d.pop("wrapped_blob_key_hex")
 
-        wrapped_dh_seed_hex = d.pop("wrapped_dh_seed_hex", UNSET)
+        wrapped_history_key_hex = d.pop("wrapped_history_key_hex", UNSET)
+
+        history_sha256 = d.pop("history_sha256", UNSET)
 
         complete_identity_pairing_body = cls(
             pairing_token=pairing_token,
             cert=cert,
             wrapped_blob_key_hex=wrapped_blob_key_hex,
-            wrapped_dh_seed_hex=wrapped_dh_seed_hex,
+            wrapped_history_key_hex=wrapped_history_key_hex,
+            history_sha256=history_sha256,
         )
 
         complete_identity_pairing_body.additional_properties = d

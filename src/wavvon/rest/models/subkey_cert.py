@@ -20,7 +20,7 @@ class SubkeyCert:
         device_label (str):
         issued_at (int):
         signature (str):
-        not_after (int | Unset):
+        not_after (int | None | Unset):
         fallback_hubs (list[str] | Unset):
     """
 
@@ -29,7 +29,7 @@ class SubkeyCert:
     device_label: str
     issued_at: int
     signature: str
-    not_after: int | Unset = UNSET
+    not_after: int | None | Unset = UNSET
     fallback_hubs: list[str] | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
@@ -44,7 +44,11 @@ class SubkeyCert:
 
         signature = self.signature
 
-        not_after = self.not_after
+        not_after: int | None | Unset
+        if isinstance(self.not_after, Unset):
+            not_after = UNSET
+        else:
+            not_after = self.not_after
 
         fallback_hubs: list[str] | Unset = UNSET
         if not isinstance(self.fallback_hubs, Unset):
@@ -81,7 +85,14 @@ class SubkeyCert:
 
         signature = d.pop("signature")
 
-        not_after = d.pop("not_after", UNSET)
+        def _parse_not_after(data: object) -> int | None | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(int | None | Unset, data)
+
+        not_after = _parse_not_after(d.pop("not_after", UNSET))
 
         fallback_hubs = cast(list[str], d.pop("fallback_hubs", UNSET))
 

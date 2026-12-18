@@ -6,7 +6,7 @@ import httpx
 
 from ... import errors
 from ...client import AuthenticatedClient, Client
-from ...models.list_event_rsvps_response_200_item import ListEventRsvpsResponse200Item
+from ...models.event_rsvp import EventRsvp
 from ...types import Response
 
 
@@ -26,14 +26,12 @@ def _get_kwargs(
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> list[ListEventRsvpsResponse200Item] | None:
+) -> list[EventRsvp] | None:
     if response.status_code == 200:
         response_200 = []
         _response_200 = response.json()
         for response_200_item_data in _response_200:
-            response_200_item = ListEventRsvpsResponse200Item.from_dict(
-                response_200_item_data
-            )
+            response_200_item = EventRsvp.from_dict(response_200_item_data)
 
             response_200.append(response_200_item)
 
@@ -47,7 +45,7 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Response[list[ListEventRsvpsResponse200Item]]:
+) -> Response[list[EventRsvp]]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -60,7 +58,7 @@ def sync_detailed(
     event_id: str,
     *,
     client: AuthenticatedClient | Client,
-) -> Response[list[ListEventRsvpsResponse200Item]]:
+) -> Response[list[EventRsvp]]:
     """List individual RSVPs for an event
 
     Args:
@@ -71,7 +69,7 @@ def sync_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[list[ListEventRsvpsResponse200Item]]
+        Response[list[EventRsvp]]
     """
 
     kwargs = _get_kwargs(
@@ -89,7 +87,7 @@ def sync(
     event_id: str,
     *,
     client: AuthenticatedClient | Client,
-) -> list[ListEventRsvpsResponse200Item] | None:
+) -> list[EventRsvp] | None:
     """List individual RSVPs for an event
 
     Args:
@@ -100,7 +98,7 @@ def sync(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        list[ListEventRsvpsResponse200Item]
+        list[EventRsvp]
     """
 
     return sync_detailed(
@@ -113,7 +111,7 @@ async def asyncio_detailed(
     event_id: str,
     *,
     client: AuthenticatedClient | Client,
-) -> Response[list[ListEventRsvpsResponse200Item]]:
+) -> Response[list[EventRsvp]]:
     """List individual RSVPs for an event
 
     Args:
@@ -124,7 +122,7 @@ async def asyncio_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[list[ListEventRsvpsResponse200Item]]
+        Response[list[EventRsvp]]
     """
 
     kwargs = _get_kwargs(
@@ -140,7 +138,7 @@ async def asyncio(
     event_id: str,
     *,
     client: AuthenticatedClient | Client,
-) -> list[ListEventRsvpsResponse200Item] | None:
+) -> list[EventRsvp] | None:
     """List individual RSVPs for an event
 
     Args:
@@ -151,7 +149,7 @@ async def asyncio(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        list[ListEventRsvpsResponse200Item]
+        list[EventRsvp]
     """
 
     return (

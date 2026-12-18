@@ -16,20 +16,23 @@ class UpdateRoleBody:
     """
     Attributes:
         name (str | Unset):
-        permissions (list[str] | Unset):
+        permissions (list[str] | None | Unset): An empty list clears every permission; absent or null keeps them.
         priority (int | Unset):
         display_separately (bool | Unset):
         mentionable (bool | Unset): Refused on the built-in everyone role.
+        talk_power (int | Unset): Refused with 400 outside 0 to 1,000,000, and on the built-in everyone role. Capability
+            `roles.talkpower`.
         color (None | str | Unset):
         icon (None | str | Unset):
         category_id (None | str | Unset):
     """
 
     name: str | Unset = UNSET
-    permissions: list[str] | Unset = UNSET
+    permissions: list[str] | None | Unset = UNSET
     priority: int | Unset = UNSET
     display_separately: bool | Unset = UNSET
     mentionable: bool | Unset = UNSET
+    talk_power: int | Unset = UNSET
     color: None | str | Unset = UNSET
     icon: None | str | Unset = UNSET
     category_id: None | str | Unset = UNSET
@@ -38,8 +41,13 @@ class UpdateRoleBody:
     def to_dict(self) -> dict[str, Any]:
         name = self.name
 
-        permissions: list[str] | Unset = UNSET
-        if not isinstance(self.permissions, Unset):
+        permissions: list[str] | None | Unset
+        if isinstance(self.permissions, Unset):
+            permissions = UNSET
+        elif isinstance(self.permissions, list):
+            permissions = self.permissions
+
+        else:
             permissions = self.permissions
 
         priority = self.priority
@@ -47,6 +55,8 @@ class UpdateRoleBody:
         display_separately = self.display_separately
 
         mentionable = self.mentionable
+
+        talk_power = self.talk_power
 
         color: None | str | Unset
         if isinstance(self.color, Unset):
@@ -79,6 +89,8 @@ class UpdateRoleBody:
             field_dict["display_separately"] = display_separately
         if mentionable is not UNSET:
             field_dict["mentionable"] = mentionable
+        if talk_power is not UNSET:
+            field_dict["talk_power"] = talk_power
         if color is not UNSET:
             field_dict["color"] = color
         if icon is not UNSET:
@@ -93,13 +105,30 @@ class UpdateRoleBody:
         d = dict(src_dict)
         name = d.pop("name", UNSET)
 
-        permissions = cast(list[str], d.pop("permissions", UNSET))
+        def _parse_permissions(data: object) -> list[str] | None | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            try:
+                if not isinstance(data, list):
+                    raise TypeError()
+                permissions_type_0 = cast(list[str], data)
+
+                return permissions_type_0
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            return cast(list[str] | None | Unset, data)
+
+        permissions = _parse_permissions(d.pop("permissions", UNSET))
 
         priority = d.pop("priority", UNSET)
 
         display_separately = d.pop("display_separately", UNSET)
 
         mentionable = d.pop("mentionable", UNSET)
+
+        talk_power = d.pop("talk_power", UNSET)
 
         def _parse_color(data: object) -> None | str | Unset:
             if data is None:
@@ -134,6 +163,7 @@ class UpdateRoleBody:
             priority=priority,
             display_separately=display_separately,
             mentionable=mentionable,
+            talk_power=talk_power,
             color=color,
             icon=icon,
             category_id=category_id,

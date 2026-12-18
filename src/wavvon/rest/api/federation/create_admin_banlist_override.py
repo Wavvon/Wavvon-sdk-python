@@ -5,10 +5,8 @@ import httpx
 
 from ... import errors
 from ...client import AuthenticatedClient, Client
+from ...models.banlist_override import BanlistOverride
 from ...models.create_admin_banlist_override_body import CreateAdminBanlistOverrideBody
-from ...models.create_admin_banlist_override_response_201 import (
-    CreateAdminBanlistOverrideResponse201,
-)
 from ...types import Response
 
 
@@ -33,9 +31,9 @@ def _get_kwargs(
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> CreateAdminBanlistOverrideResponse201 | None:
+) -> BanlistOverride | None:
     if response.status_code == 201:
-        response_201 = CreateAdminBanlistOverrideResponse201.from_dict(response.json())
+        response_201 = BanlistOverride.from_dict(response.json())
 
         return response_201
 
@@ -47,7 +45,7 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Response[CreateAdminBanlistOverrideResponse201]:
+) -> Response[BanlistOverride]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -60,7 +58,7 @@ def sync_detailed(
     *,
     client: AuthenticatedClient | Client,
     body: CreateAdminBanlistOverrideBody,
-) -> Response[CreateAdminBanlistOverrideResponse201]:
+) -> Response[BanlistOverride]:
     """Add a local whitelist/blacklist override (admin)
 
     Args:
@@ -71,7 +69,7 @@ def sync_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[CreateAdminBanlistOverrideResponse201]
+        Response[BanlistOverride]
     """
 
     kwargs = _get_kwargs(
@@ -89,7 +87,7 @@ def sync(
     *,
     client: AuthenticatedClient | Client,
     body: CreateAdminBanlistOverrideBody,
-) -> CreateAdminBanlistOverrideResponse201 | None:
+) -> BanlistOverride | None:
     """Add a local whitelist/blacklist override (admin)
 
     Args:
@@ -100,7 +98,7 @@ def sync(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        CreateAdminBanlistOverrideResponse201
+        BanlistOverride
     """
 
     return sync_detailed(
@@ -113,7 +111,7 @@ async def asyncio_detailed(
     *,
     client: AuthenticatedClient | Client,
     body: CreateAdminBanlistOverrideBody,
-) -> Response[CreateAdminBanlistOverrideResponse201]:
+) -> Response[BanlistOverride]:
     """Add a local whitelist/blacklist override (admin)
 
     Args:
@@ -124,7 +122,7 @@ async def asyncio_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[CreateAdminBanlistOverrideResponse201]
+        Response[BanlistOverride]
     """
 
     kwargs = _get_kwargs(
@@ -140,7 +138,7 @@ async def asyncio(
     *,
     client: AuthenticatedClient | Client,
     body: CreateAdminBanlistOverrideBody,
-) -> CreateAdminBanlistOverrideResponse201 | None:
+) -> BanlistOverride | None:
     """Add a local whitelist/blacklist override (admin)
 
     Args:
@@ -151,7 +149,7 @@ async def asyncio(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        CreateAdminBanlistOverrideResponse201
+        BanlistOverride
     """
 
     return (

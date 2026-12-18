@@ -5,9 +5,7 @@ import httpx
 
 from ... import errors
 from ...client import AuthenticatedClient, Client
-from ...models.list_soundboard_sounds_response_200_item import (
-    ListSoundboardSoundsResponse200Item,
-)
+from ...models.soundboard_clip import SoundboardClip
 from ...types import UNSET, Response, Unset
 
 
@@ -36,14 +34,12 @@ def _get_kwargs(
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> list[ListSoundboardSoundsResponse200Item] | None:
+) -> list[SoundboardClip] | None:
     if response.status_code == 200:
         response_200 = []
         _response_200 = response.json()
         for response_200_item_data in _response_200:
-            response_200_item = ListSoundboardSoundsResponse200Item.from_dict(
-                response_200_item_data
-            )
+            response_200_item = SoundboardClip.from_dict(response_200_item_data)
 
             response_200.append(response_200_item)
 
@@ -57,7 +53,7 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Response[list[ListSoundboardSoundsResponse200Item]]:
+) -> Response[list[SoundboardClip]]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -71,7 +67,7 @@ def sync_detailed(
     client: AuthenticatedClient | Client,
     limit: int | Unset = 100,
     cursor: str | Unset = UNSET,
-) -> Response[list[ListSoundboardSoundsResponse200Item]]:
+) -> Response[list[SoundboardClip]]:
     """List the hub's soundboard library by name, one page at a time
 
      Any authenticated member may list; playing one is gated separately by use_soundboard. There is no
@@ -86,7 +82,7 @@ def sync_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[list[ListSoundboardSoundsResponse200Item]]
+        Response[list[SoundboardClip]]
     """
 
     kwargs = _get_kwargs(
@@ -106,7 +102,7 @@ def sync(
     client: AuthenticatedClient | Client,
     limit: int | Unset = 100,
     cursor: str | Unset = UNSET,
-) -> list[ListSoundboardSoundsResponse200Item] | None:
+) -> list[SoundboardClip] | None:
     """List the hub's soundboard library by name, one page at a time
 
      Any authenticated member may list; playing one is gated separately by use_soundboard. There is no
@@ -121,7 +117,7 @@ def sync(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        list[ListSoundboardSoundsResponse200Item]
+        list[SoundboardClip]
     """
 
     return sync_detailed(
@@ -136,7 +132,7 @@ async def asyncio_detailed(
     client: AuthenticatedClient | Client,
     limit: int | Unset = 100,
     cursor: str | Unset = UNSET,
-) -> Response[list[ListSoundboardSoundsResponse200Item]]:
+) -> Response[list[SoundboardClip]]:
     """List the hub's soundboard library by name, one page at a time
 
      Any authenticated member may list; playing one is gated separately by use_soundboard. There is no
@@ -151,7 +147,7 @@ async def asyncio_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[list[ListSoundboardSoundsResponse200Item]]
+        Response[list[SoundboardClip]]
     """
 
     kwargs = _get_kwargs(
@@ -169,7 +165,7 @@ async def asyncio(
     client: AuthenticatedClient | Client,
     limit: int | Unset = 100,
     cursor: str | Unset = UNSET,
-) -> list[ListSoundboardSoundsResponse200Item] | None:
+) -> list[SoundboardClip] | None:
     """List the hub's soundboard library by name, one page at a time
 
      Any authenticated member may list; playing one is gated separately by use_soundboard. There is no
@@ -184,7 +180,7 @@ async def asyncio(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        list[ListSoundboardSoundsResponse200Item]
+        list[SoundboardClip]
     """
 
     return (

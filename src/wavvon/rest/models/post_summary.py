@@ -21,42 +21,42 @@ T = TypeVar("T", bound="PostSummary")
 class PostSummary:
     """
     Attributes:
-        id (str | Unset):
-        channel_id (str | Unset):
-        author_pubkey (None | str | Unset): Null on tombstoned posts for non-moderators
-        title (None | str | Unset):
+        id (str):
+        channel_id (str):
+        author_pubkey (None | str): Null on tombstoned posts for non-moderators
+        title (None | str):
+        created_at (int):
+        is_pinned (bool):
+        is_locked (bool):
+        reply_count (int):
+        last_activity_at (int):
+        is_deleted (bool):
+        reactions (list[Reaction]):
+        attachments (list[AttachmentRef]):
         excerpt (str | Unset): The body on one line, at most 240 characters and an ellipsis when cut. Omitted on a
             deleted post.
-        created_at (int | Unset):
         edited_at (int | Unset): Omitted when never edited
-        is_pinned (bool | Unset):
-        is_locked (bool | Unset):
-        reply_count (int | Unset):
-        last_activity_at (int | Unset):
-        is_deleted (bool | Unset):
         unread_reply_count (int | Unset): Replies after the viewer's read cursor. Omitted when unauthenticated.
-        reactions (list[Reaction] | Unset):
-        attachments (list[AttachmentRef] | Unset):
         author_hub (str | Unset): Origin hub public key (hex) when the post came in through the alliance forum write-
             proxy. Hub-asserted, not proven: render it as mediated ("via HubName"). Omitted for local posts.
         tags (list[PostSummaryTagsItem] | Unset):
     """
 
-    id: str | Unset = UNSET
-    channel_id: str | Unset = UNSET
-    author_pubkey: None | str | Unset = UNSET
-    title: None | str | Unset = UNSET
+    id: str
+    channel_id: str
+    author_pubkey: None | str
+    title: None | str
+    created_at: int
+    is_pinned: bool
+    is_locked: bool
+    reply_count: int
+    last_activity_at: int
+    is_deleted: bool
+    reactions: list[Reaction]
+    attachments: list[AttachmentRef]
     excerpt: str | Unset = UNSET
-    created_at: int | Unset = UNSET
     edited_at: int | Unset = UNSET
-    is_pinned: bool | Unset = UNSET
-    is_locked: bool | Unset = UNSET
-    reply_count: int | Unset = UNSET
-    last_activity_at: int | Unset = UNSET
-    is_deleted: bool | Unset = UNSET
     unread_reply_count: int | Unset = UNSET
-    reactions: list[Reaction] | Unset = UNSET
-    attachments: list[AttachmentRef] | Unset = UNSET
     author_hub: str | Unset = UNSET
     tags: list[PostSummaryTagsItem] | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
@@ -66,23 +66,13 @@ class PostSummary:
 
         channel_id = self.channel_id
 
-        author_pubkey: None | str | Unset
-        if isinstance(self.author_pubkey, Unset):
-            author_pubkey = UNSET
-        else:
-            author_pubkey = self.author_pubkey
+        author_pubkey: None | str
+        author_pubkey = self.author_pubkey
 
-        title: None | str | Unset
-        if isinstance(self.title, Unset):
-            title = UNSET
-        else:
-            title = self.title
-
-        excerpt = self.excerpt
+        title: None | str
+        title = self.title
 
         created_at = self.created_at
-
-        edited_at = self.edited_at
 
         is_pinned = self.is_pinned
 
@@ -94,21 +84,21 @@ class PostSummary:
 
         is_deleted = self.is_deleted
 
+        reactions = []
+        for reactions_item_data in self.reactions:
+            reactions_item = reactions_item_data.to_dict()
+            reactions.append(reactions_item)
+
+        attachments = []
+        for attachments_item_data in self.attachments:
+            attachments_item = attachments_item_data.to_dict()
+            attachments.append(attachments_item)
+
+        excerpt = self.excerpt
+
+        edited_at = self.edited_at
+
         unread_reply_count = self.unread_reply_count
-
-        reactions: list[dict[str, Any]] | Unset = UNSET
-        if not isinstance(self.reactions, Unset):
-            reactions = []
-            for reactions_item_data in self.reactions:
-                reactions_item = reactions_item_data.to_dict()
-                reactions.append(reactions_item)
-
-        attachments: list[dict[str, Any]] | Unset = UNSET
-        if not isinstance(self.attachments, Unset):
-            attachments = []
-            for attachments_item_data in self.attachments:
-                attachments_item = attachments_item_data.to_dict()
-                attachments.append(attachments_item)
 
         author_hub = self.author_hub
 
@@ -121,37 +111,28 @@ class PostSummary:
 
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
-        field_dict.update({})
-        if id is not UNSET:
-            field_dict["id"] = id
-        if channel_id is not UNSET:
-            field_dict["channel_id"] = channel_id
-        if author_pubkey is not UNSET:
-            field_dict["author_pubkey"] = author_pubkey
-        if title is not UNSET:
-            field_dict["title"] = title
+        field_dict.update(
+            {
+                "id": id,
+                "channel_id": channel_id,
+                "author_pubkey": author_pubkey,
+                "title": title,
+                "created_at": created_at,
+                "is_pinned": is_pinned,
+                "is_locked": is_locked,
+                "reply_count": reply_count,
+                "last_activity_at": last_activity_at,
+                "is_deleted": is_deleted,
+                "reactions": reactions,
+                "attachments": attachments,
+            }
+        )
         if excerpt is not UNSET:
             field_dict["excerpt"] = excerpt
-        if created_at is not UNSET:
-            field_dict["created_at"] = created_at
         if edited_at is not UNSET:
             field_dict["edited_at"] = edited_at
-        if is_pinned is not UNSET:
-            field_dict["is_pinned"] = is_pinned
-        if is_locked is not UNSET:
-            field_dict["is_locked"] = is_locked
-        if reply_count is not UNSET:
-            field_dict["reply_count"] = reply_count
-        if last_activity_at is not UNSET:
-            field_dict["last_activity_at"] = last_activity_at
-        if is_deleted is not UNSET:
-            field_dict["is_deleted"] = is_deleted
         if unread_reply_count is not UNSET:
             field_dict["unread_reply_count"] = unread_reply_count
-        if reactions is not UNSET:
-            field_dict["reactions"] = reactions
-        if attachments is not UNSET:
-            field_dict["attachments"] = attachments
         if author_hub is not UNSET:
             field_dict["author_hub"] = author_hub
         if tags is not UNSET:
@@ -166,63 +147,55 @@ class PostSummary:
         from ..models.reaction import Reaction
 
         d = dict(src_dict)
-        id = d.pop("id", UNSET)
+        id = d.pop("id")
 
-        channel_id = d.pop("channel_id", UNSET)
+        channel_id = d.pop("channel_id")
 
-        def _parse_author_pubkey(data: object) -> None | str | Unset:
+        def _parse_author_pubkey(data: object) -> None | str:
             if data is None:
                 return data
-            if isinstance(data, Unset):
-                return data
-            return cast(None | str | Unset, data)
+            return cast(None | str, data)
 
-        author_pubkey = _parse_author_pubkey(d.pop("author_pubkey", UNSET))
+        author_pubkey = _parse_author_pubkey(d.pop("author_pubkey"))
 
-        def _parse_title(data: object) -> None | str | Unset:
+        def _parse_title(data: object) -> None | str:
             if data is None:
                 return data
-            if isinstance(data, Unset):
-                return data
-            return cast(None | str | Unset, data)
+            return cast(None | str, data)
 
-        title = _parse_title(d.pop("title", UNSET))
+        title = _parse_title(d.pop("title"))
+
+        created_at = d.pop("created_at")
+
+        is_pinned = d.pop("is_pinned")
+
+        is_locked = d.pop("is_locked")
+
+        reply_count = d.pop("reply_count")
+
+        last_activity_at = d.pop("last_activity_at")
+
+        is_deleted = d.pop("is_deleted")
+
+        reactions = []
+        _reactions = d.pop("reactions")
+        for reactions_item_data in _reactions:
+            reactions_item = Reaction.from_dict(reactions_item_data)
+
+            reactions.append(reactions_item)
+
+        attachments = []
+        _attachments = d.pop("attachments")
+        for attachments_item_data in _attachments:
+            attachments_item = AttachmentRef.from_dict(attachments_item_data)
+
+            attachments.append(attachments_item)
 
         excerpt = d.pop("excerpt", UNSET)
 
-        created_at = d.pop("created_at", UNSET)
-
         edited_at = d.pop("edited_at", UNSET)
 
-        is_pinned = d.pop("is_pinned", UNSET)
-
-        is_locked = d.pop("is_locked", UNSET)
-
-        reply_count = d.pop("reply_count", UNSET)
-
-        last_activity_at = d.pop("last_activity_at", UNSET)
-
-        is_deleted = d.pop("is_deleted", UNSET)
-
         unread_reply_count = d.pop("unread_reply_count", UNSET)
-
-        _reactions = d.pop("reactions", UNSET)
-        reactions: list[Reaction] | Unset = UNSET
-        if _reactions is not UNSET:
-            reactions = []
-            for reactions_item_data in _reactions:
-                reactions_item = Reaction.from_dict(reactions_item_data)
-
-                reactions.append(reactions_item)
-
-        _attachments = d.pop("attachments", UNSET)
-        attachments: list[AttachmentRef] | Unset = UNSET
-        if _attachments is not UNSET:
-            attachments = []
-            for attachments_item_data in _attachments:
-                attachments_item = AttachmentRef.from_dict(attachments_item_data)
-
-                attachments.append(attachments_item)
 
         author_hub = d.pop("author_hub", UNSET)
 
@@ -240,17 +213,17 @@ class PostSummary:
             channel_id=channel_id,
             author_pubkey=author_pubkey,
             title=title,
-            excerpt=excerpt,
             created_at=created_at,
-            edited_at=edited_at,
             is_pinned=is_pinned,
             is_locked=is_locked,
             reply_count=reply_count,
             last_activity_at=last_activity_at,
             is_deleted=is_deleted,
-            unread_reply_count=unread_reply_count,
             reactions=reactions,
             attachments=attachments,
+            excerpt=excerpt,
+            edited_at=edited_at,
+            unread_reply_count=unread_reply_count,
             author_hub=author_hub,
             tags=tags,
         )

@@ -7,14 +7,25 @@ import httpx
 from ... import errors
 from ...client import AuthenticatedClient, Client
 from ...models.post_detail import PostDetail
-from ...types import Response
+from ...types import UNSET, Response, Unset
 
 
 def _get_kwargs(
     alliance_id: str,
     channel_id: str,
     post_id: str,
+    *,
+    after: str | Unset = UNSET,
+    limit: int | Unset = 50,
 ) -> dict[str, Any]:
+
+    params: dict[str, Any] = {}
+
+    params["after"] = after
+
+    params["limit"] = limit
+
+    params = {k: v for k, v in params.items() if v is not UNSET and v is not None}
 
     _kwargs: dict[str, Any] = {
         "method": "get",
@@ -23,6 +34,7 @@ def _get_kwargs(
             channel_id=quote(str(channel_id), safe=""),
             post_id=quote(str(post_id), safe=""),
         ),
+        "params": params,
     }
 
     return _kwargs
@@ -63,6 +75,8 @@ def sync_detailed(
     post_id: str,
     *,
     client: AuthenticatedClient | Client,
+    after: str | Unset = UNSET,
+    limit: int | Unset = 50,
 ) -> Response[Any | PostDetail]:
     """One post with its replies, from an alliance-shared forum channel
 
@@ -70,6 +84,8 @@ def sync_detailed(
         alliance_id (str):
         channel_id (str):
         post_id (str):
+        after (str | Unset):
+        limit (int | Unset):  Default: 50.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -83,6 +99,8 @@ def sync_detailed(
         alliance_id=alliance_id,
         channel_id=channel_id,
         post_id=post_id,
+        after=after,
+        limit=limit,
     )
 
     response = client.get_httpx_client().request(
@@ -98,6 +116,8 @@ def sync(
     post_id: str,
     *,
     client: AuthenticatedClient | Client,
+    after: str | Unset = UNSET,
+    limit: int | Unset = 50,
 ) -> Any | PostDetail | None:
     """One post with its replies, from an alliance-shared forum channel
 
@@ -105,6 +125,8 @@ def sync(
         alliance_id (str):
         channel_id (str):
         post_id (str):
+        after (str | Unset):
+        limit (int | Unset):  Default: 50.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -119,6 +141,8 @@ def sync(
         channel_id=channel_id,
         post_id=post_id,
         client=client,
+        after=after,
+        limit=limit,
     ).parsed
 
 
@@ -128,6 +152,8 @@ async def asyncio_detailed(
     post_id: str,
     *,
     client: AuthenticatedClient | Client,
+    after: str | Unset = UNSET,
+    limit: int | Unset = 50,
 ) -> Response[Any | PostDetail]:
     """One post with its replies, from an alliance-shared forum channel
 
@@ -135,6 +161,8 @@ async def asyncio_detailed(
         alliance_id (str):
         channel_id (str):
         post_id (str):
+        after (str | Unset):
+        limit (int | Unset):  Default: 50.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -148,6 +176,8 @@ async def asyncio_detailed(
         alliance_id=alliance_id,
         channel_id=channel_id,
         post_id=post_id,
+        after=after,
+        limit=limit,
     )
 
     response = await client.get_async_httpx_client().request(**kwargs)
@@ -161,6 +191,8 @@ async def asyncio(
     post_id: str,
     *,
     client: AuthenticatedClient | Client,
+    after: str | Unset = UNSET,
+    limit: int | Unset = 50,
 ) -> Any | PostDetail | None:
     """One post with its replies, from an alliance-shared forum channel
 
@@ -168,6 +200,8 @@ async def asyncio(
         alliance_id (str):
         channel_id (str):
         post_id (str):
+        after (str | Unset):
+        limit (int | Unset):  Default: 50.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -183,5 +217,7 @@ async def asyncio(
             channel_id=channel_id,
             post_id=post_id,
             client=client,
+            after=after,
+            limit=limit,
         )
     ).parsed

@@ -29,11 +29,11 @@ class UpdateMeBody:
         activities (str | Unset):
         accent_color (str | Unset):
         cover (str | Unset):
-        favorite_hubs (list[FavoriteHub] | Unset):
+        favorite_hubs (list[FavoriteHub] | None | Unset): Full replacement; `[]` lists none. `null` or absent leaves it.
         show_hubs (bool | Unset):
-        hidden_badges (list[str] | Unset): Ids of badges (the `id` in `GET /users/{pubkey}/profile` badges) to hide from
-            other members on this hub's card. Full replacement; `[]` unhides all. At most 200 non-empty ids, else 400.
-            Behind the `badges.hide` capability.
+        hidden_badges (list[str] | None | Unset): Ids of badges (the `id` in `GET /users/{pubkey}/profile` badges) to
+            hide from other members on this hub's card. Full replacement; `[]` unhides all. At most 200 non-empty ids, else
+            400. Behind the `badges.hide` capability.
         findable_by_allies (bool | Unset): List me to members of allied hubs (see `GET
             /alliances/{alliance_id}/people`). Per hub, off by default; only takes effect while the alliance's own
             `people_visible` switch is on. Hubs advertising `alliance.people`.
@@ -51,9 +51,9 @@ class UpdateMeBody:
     activities: str | Unset = UNSET
     accent_color: str | Unset = UNSET
     cover: str | Unset = UNSET
-    favorite_hubs: list[FavoriteHub] | Unset = UNSET
+    favorite_hubs: list[FavoriteHub] | None | Unset = UNSET
     show_hubs: bool | Unset = UNSET
-    hidden_badges: list[str] | Unset = UNSET
+    hidden_badges: list[str] | None | Unset = UNSET
     findable_by_allies: bool | Unset = UNSET
     widget_hidden: bool | Unset = UNSET
     birthday: str | Unset = UNSET
@@ -83,17 +83,27 @@ class UpdateMeBody:
 
         cover = self.cover
 
-        favorite_hubs: list[dict[str, Any]] | Unset = UNSET
-        if not isinstance(self.favorite_hubs, Unset):
+        favorite_hubs: list[dict[str, Any]] | None | Unset
+        if isinstance(self.favorite_hubs, Unset):
+            favorite_hubs = UNSET
+        elif isinstance(self.favorite_hubs, list):
             favorite_hubs = []
-            for favorite_hubs_item_data in self.favorite_hubs:
-                favorite_hubs_item = favorite_hubs_item_data.to_dict()
-                favorite_hubs.append(favorite_hubs_item)
+            for favorite_hubs_type_0_item_data in self.favorite_hubs:
+                favorite_hubs_type_0_item = favorite_hubs_type_0_item_data.to_dict()
+                favorite_hubs.append(favorite_hubs_type_0_item)
+
+        else:
+            favorite_hubs = self.favorite_hubs
 
         show_hubs = self.show_hubs
 
-        hidden_badges: list[str] | Unset = UNSET
-        if not isinstance(self.hidden_badges, Unset):
+        hidden_badges: list[str] | None | Unset
+        if isinstance(self.hidden_badges, Unset):
+            hidden_badges = UNSET
+        elif isinstance(self.hidden_badges, list):
+            hidden_badges = self.hidden_badges
+
+        else:
             hidden_badges = self.hidden_badges
 
         findable_by_allies = self.findable_by_allies
@@ -172,18 +182,48 @@ class UpdateMeBody:
 
         cover = d.pop("cover", UNSET)
 
-        _favorite_hubs = d.pop("favorite_hubs", UNSET)
-        favorite_hubs: list[FavoriteHub] | Unset = UNSET
-        if _favorite_hubs is not UNSET:
-            favorite_hubs = []
-            for favorite_hubs_item_data in _favorite_hubs:
-                favorite_hubs_item = FavoriteHub.from_dict(favorite_hubs_item_data)
+        def _parse_favorite_hubs(data: object) -> list[FavoriteHub] | None | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            try:
+                if not isinstance(data, list):
+                    raise TypeError()
+                favorite_hubs_type_0 = []
+                _favorite_hubs_type_0 = data
+                for favorite_hubs_type_0_item_data in _favorite_hubs_type_0:
+                    favorite_hubs_type_0_item = FavoriteHub.from_dict(
+                        favorite_hubs_type_0_item_data
+                    )
 
-                favorite_hubs.append(favorite_hubs_item)
+                    favorite_hubs_type_0.append(favorite_hubs_type_0_item)
+
+                return favorite_hubs_type_0
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            return cast(list[FavoriteHub] | None | Unset, data)
+
+        favorite_hubs = _parse_favorite_hubs(d.pop("favorite_hubs", UNSET))
 
         show_hubs = d.pop("show_hubs", UNSET)
 
-        hidden_badges = cast(list[str], d.pop("hidden_badges", UNSET))
+        def _parse_hidden_badges(data: object) -> list[str] | None | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            try:
+                if not isinstance(data, list):
+                    raise TypeError()
+                hidden_badges_type_0 = cast(list[str], data)
+
+                return hidden_badges_type_0
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            return cast(list[str] | None | Unset, data)
+
+        hidden_badges = _parse_hidden_badges(d.pop("hidden_badges", UNSET))
 
         findable_by_allies = d.pop("findable_by_allies", UNSET)
 

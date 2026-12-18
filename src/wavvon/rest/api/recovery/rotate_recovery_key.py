@@ -6,7 +6,7 @@ import httpx
 from ... import errors
 from ...client import AuthenticatedClient, Client
 from ...models.rotate_recovery_key_body import RotateRecoveryKeyBody
-from ...models.rotate_recovery_key_response_201 import RotateRecoveryKeyResponse201
+from ...models.rotation_request import RotationRequest
 from ...types import Response
 
 
@@ -31,9 +31,9 @@ def _get_kwargs(
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> RotateRecoveryKeyResponse201 | None:
+) -> RotationRequest | None:
     if response.status_code == 201:
-        response_201 = RotateRecoveryKeyResponse201.from_dict(response.json())
+        response_201 = RotationRequest.from_dict(response.json())
 
         return response_201
 
@@ -45,7 +45,7 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Response[RotateRecoveryKeyResponse201]:
+) -> Response[RotationRequest]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -58,7 +58,7 @@ def sync_detailed(
     *,
     client: AuthenticatedClient | Client,
     body: RotateRecoveryKeyBody,
-) -> Response[RotateRecoveryKeyResponse201]:
+) -> Response[RotationRequest]:
     """Open a key-rotation request with inline attestations
 
      Called by the NEW key — no Bearer token required. Attestations from configured recovery contacts are
@@ -73,7 +73,7 @@ def sync_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[RotateRecoveryKeyResponse201]
+        Response[RotationRequest]
     """
 
     kwargs = _get_kwargs(
@@ -91,7 +91,7 @@ def sync(
     *,
     client: AuthenticatedClient | Client,
     body: RotateRecoveryKeyBody,
-) -> RotateRecoveryKeyResponse201 | None:
+) -> RotationRequest | None:
     """Open a key-rotation request with inline attestations
 
      Called by the NEW key — no Bearer token required. Attestations from configured recovery contacts are
@@ -106,7 +106,7 @@ def sync(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        RotateRecoveryKeyResponse201
+        RotationRequest
     """
 
     return sync_detailed(
@@ -119,7 +119,7 @@ async def asyncio_detailed(
     *,
     client: AuthenticatedClient | Client,
     body: RotateRecoveryKeyBody,
-) -> Response[RotateRecoveryKeyResponse201]:
+) -> Response[RotationRequest]:
     """Open a key-rotation request with inline attestations
 
      Called by the NEW key — no Bearer token required. Attestations from configured recovery contacts are
@@ -134,7 +134,7 @@ async def asyncio_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[RotateRecoveryKeyResponse201]
+        Response[RotationRequest]
     """
 
     kwargs = _get_kwargs(
@@ -150,7 +150,7 @@ async def asyncio(
     *,
     client: AuthenticatedClient | Client,
     body: RotateRecoveryKeyBody,
-) -> RotateRecoveryKeyResponse201 | None:
+) -> RotationRequest | None:
     """Open a key-rotation request with inline attestations
 
      Called by the NEW key — no Bearer token required. Attestations from configured recovery contacts are
@@ -165,7 +165,7 @@ async def asyncio(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        RotateRecoveryKeyResponse201
+        RotationRequest
     """
 
     return (

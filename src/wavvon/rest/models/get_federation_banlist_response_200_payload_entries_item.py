@@ -6,8 +6,6 @@ from typing import Any, Self, TypeVar, cast
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
-from ..types import UNSET, Unset
-
 T = TypeVar("T", bound="GetFederationBanlistResponse200PayloadEntriesItem")
 
 
@@ -15,54 +13,49 @@ T = TypeVar("T", bound="GetFederationBanlistResponse200PayloadEntriesItem")
 class GetFederationBanlistResponse200PayloadEntriesItem:
     """
     Attributes:
-        master_pubkey (str | Unset):
-        reason (None | str | Unset):
-        added_at (int | Unset):
+        master_pubkey (str):
+        reason (None | str):
+        added_at (int):
     """
 
-    master_pubkey: str | Unset = UNSET
-    reason: None | str | Unset = UNSET
-    added_at: int | Unset = UNSET
+    master_pubkey: str
+    reason: None | str
+    added_at: int
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
         master_pubkey = self.master_pubkey
 
-        reason: None | str | Unset
-        if isinstance(self.reason, Unset):
-            reason = UNSET
-        else:
-            reason = self.reason
+        reason: None | str
+        reason = self.reason
 
         added_at = self.added_at
 
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
-        field_dict.update({})
-        if master_pubkey is not UNSET:
-            field_dict["master_pubkey"] = master_pubkey
-        if reason is not UNSET:
-            field_dict["reason"] = reason
-        if added_at is not UNSET:
-            field_dict["added_at"] = added_at
+        field_dict.update(
+            {
+                "master_pubkey": master_pubkey,
+                "reason": reason,
+                "added_at": added_at,
+            }
+        )
 
         return field_dict
 
     @classmethod
     def from_dict(cls, src_dict: Mapping[str, Any]) -> Self:
         d = dict(src_dict)
-        master_pubkey = d.pop("master_pubkey", UNSET)
+        master_pubkey = d.pop("master_pubkey")
 
-        def _parse_reason(data: object) -> None | str | Unset:
+        def _parse_reason(data: object) -> None | str:
             if data is None:
                 return data
-            if isinstance(data, Unset):
-                return data
-            return cast(None | str | Unset, data)
+            return cast(None | str, data)
 
-        reason = _parse_reason(d.pop("reason", UNSET))
+        reason = _parse_reason(d.pop("reason"))
 
-        added_at = d.pop("added_at", UNSET)
+        added_at = d.pop("added_at")
 
         get_federation_banlist_response_200_payload_entries_item = cls(
             master_pubkey=master_pubkey,

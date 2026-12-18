@@ -6,7 +6,7 @@ import httpx
 
 from ... import errors
 from ...client import AuthenticatedClient, Client
-from ...models.list_channel_pins_response_200_item import ListChannelPinsResponse200Item
+from ...models.pinned_message import PinnedMessage
 from ...types import UNSET, Response, Unset
 
 
@@ -38,14 +38,12 @@ def _get_kwargs(
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> list[ListChannelPinsResponse200Item] | None:
+) -> list[PinnedMessage] | None:
     if response.status_code == 200:
         response_200 = []
         _response_200 = response.json()
         for response_200_item_data in _response_200:
-            response_200_item = ListChannelPinsResponse200Item.from_dict(
-                response_200_item_data
-            )
+            response_200_item = PinnedMessage.from_dict(response_200_item_data)
 
             response_200.append(response_200_item)
 
@@ -59,7 +57,7 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Response[list[ListChannelPinsResponse200Item]]:
+) -> Response[list[PinnedMessage]]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -74,7 +72,7 @@ def sync_detailed(
     client: AuthenticatedClient | Client,
     limit: int | Unset = 100,
     cursor: str | Unset = UNSET,
-) -> Response[list[ListChannelPinsResponse200Item]]:
+) -> Response[list[PinnedMessage]]:
     """List pinned messages in a channel
 
      Newest pin first. Paged only on hubs advertising `list.cursor.lists`.
@@ -89,7 +87,7 @@ def sync_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[list[ListChannelPinsResponse200Item]]
+        Response[list[PinnedMessage]]
     """
 
     kwargs = _get_kwargs(
@@ -111,7 +109,7 @@ def sync(
     client: AuthenticatedClient | Client,
     limit: int | Unset = 100,
     cursor: str | Unset = UNSET,
-) -> list[ListChannelPinsResponse200Item] | None:
+) -> list[PinnedMessage] | None:
     """List pinned messages in a channel
 
      Newest pin first. Paged only on hubs advertising `list.cursor.lists`.
@@ -126,7 +124,7 @@ def sync(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        list[ListChannelPinsResponse200Item]
+        list[PinnedMessage]
     """
 
     return sync_detailed(
@@ -143,7 +141,7 @@ async def asyncio_detailed(
     client: AuthenticatedClient | Client,
     limit: int | Unset = 100,
     cursor: str | Unset = UNSET,
-) -> Response[list[ListChannelPinsResponse200Item]]:
+) -> Response[list[PinnedMessage]]:
     """List pinned messages in a channel
 
      Newest pin first. Paged only on hubs advertising `list.cursor.lists`.
@@ -158,7 +156,7 @@ async def asyncio_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[list[ListChannelPinsResponse200Item]]
+        Response[list[PinnedMessage]]
     """
 
     kwargs = _get_kwargs(
@@ -178,7 +176,7 @@ async def asyncio(
     client: AuthenticatedClient | Client,
     limit: int | Unset = 100,
     cursor: str | Unset = UNSET,
-) -> list[ListChannelPinsResponse200Item] | None:
+) -> list[PinnedMessage] | None:
     """List pinned messages in a channel
 
      Newest pin first. Paged only on hubs advertising `list.cursor.lists`.
@@ -193,7 +191,7 @@ async def asyncio(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        list[ListChannelPinsResponse200Item]
+        list[PinnedMessage]
     """
 
     return (

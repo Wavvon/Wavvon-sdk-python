@@ -24,7 +24,8 @@ class HubEvent:
         type_ (HubEventType):
         seq (int):
         event (str):  Example: member.joined.
-        hub_url (str):
+        hub_url (str): The hub's own public URL (its public address, else the `hub_url` setting), without a trailing
+            slash. Empty when the hub knows neither; never a made-up host.
         at (int): Unix seconds
         payload (HubEventPayload):
         actor_pubkey (str | Unset): Absent when empty. Live, replay and webhooks.

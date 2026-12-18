@@ -5,7 +5,7 @@ import httpx
 
 from ... import errors
 from ...client import AuthenticatedClient, Client
-from ...models.search_response_200_item import SearchResponse200Item
+from ...models.search_result import SearchResult
 from ...types import UNSET, Response, Unset
 
 
@@ -34,12 +34,12 @@ def _get_kwargs(
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> list[SearchResponse200Item] | None:
+) -> list[SearchResult] | None:
     if response.status_code == 200:
         response_200 = []
         _response_200 = response.json()
         for response_200_item_data in _response_200:
-            response_200_item = SearchResponse200Item.from_dict(response_200_item_data)
+            response_200_item = SearchResult.from_dict(response_200_item_data)
 
             response_200.append(response_200_item)
 
@@ -53,7 +53,7 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Response[list[SearchResponse200Item]]:
+) -> Response[list[SearchResult]]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -67,7 +67,7 @@ def sync_detailed(
     client: AuthenticatedClient | Client,
     q: str,
     limit: int | Unset = 20,
-) -> Response[list[SearchResponse200Item]]:
+) -> Response[list[SearchResult]]:
     """Full-text search across messages
 
      Searches the hub message index across all text channels the caller is not banned from. Queries
@@ -82,7 +82,7 @@ def sync_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[list[SearchResponse200Item]]
+        Response[list[SearchResult]]
     """
 
     kwargs = _get_kwargs(
@@ -102,7 +102,7 @@ def sync(
     client: AuthenticatedClient | Client,
     q: str,
     limit: int | Unset = 20,
-) -> list[SearchResponse200Item] | None:
+) -> list[SearchResult] | None:
     """Full-text search across messages
 
      Searches the hub message index across all text channels the caller is not banned from. Queries
@@ -117,7 +117,7 @@ def sync(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        list[SearchResponse200Item]
+        list[SearchResult]
     """
 
     return sync_detailed(
@@ -132,7 +132,7 @@ async def asyncio_detailed(
     client: AuthenticatedClient | Client,
     q: str,
     limit: int | Unset = 20,
-) -> Response[list[SearchResponse200Item]]:
+) -> Response[list[SearchResult]]:
     """Full-text search across messages
 
      Searches the hub message index across all text channels the caller is not banned from. Queries
@@ -147,7 +147,7 @@ async def asyncio_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[list[SearchResponse200Item]]
+        Response[list[SearchResult]]
     """
 
     kwargs = _get_kwargs(
@@ -165,7 +165,7 @@ async def asyncio(
     client: AuthenticatedClient | Client,
     q: str,
     limit: int | Unset = 20,
-) -> list[SearchResponse200Item] | None:
+) -> list[SearchResult] | None:
     """Full-text search across messages
 
      Searches the hub message index across all text channels the caller is not banned from. Queries
@@ -180,7 +180,7 @@ async def asyncio(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        list[SearchResponse200Item]
+        list[SearchResult]
     """
 
     return (

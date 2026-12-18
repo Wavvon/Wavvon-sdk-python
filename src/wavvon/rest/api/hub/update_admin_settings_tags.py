@@ -5,10 +5,8 @@ import httpx
 
 from ... import errors
 from ...client import AuthenticatedClient, Client
+from ...models.hub_self_tags import HubSelfTags
 from ...models.update_admin_settings_tags_body import UpdateAdminSettingsTagsBody
-from ...models.update_admin_settings_tags_response_200 import (
-    UpdateAdminSettingsTagsResponse200,
-)
 from ...types import Response
 
 
@@ -33,9 +31,9 @@ def _get_kwargs(
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> UpdateAdminSettingsTagsResponse200 | None:
+) -> HubSelfTags | None:
     if response.status_code == 200:
-        response_200 = UpdateAdminSettingsTagsResponse200.from_dict(response.json())
+        response_200 = HubSelfTags.from_dict(response.json())
 
         return response_200
 
@@ -47,7 +45,7 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Response[UpdateAdminSettingsTagsResponse200]:
+) -> Response[HubSelfTags]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -60,7 +58,7 @@ def sync_detailed(
     *,
     client: AuthenticatedClient | Client,
     body: UpdateAdminSettingsTagsBody,
-) -> Response[UpdateAdminSettingsTagsResponse200]:
+) -> Response[HubSelfTags]:
     """Replace hub self-tags (admin)
 
      Max 12 tags, each 1–32 chars of `a-z0-9-` after normalisation. Reserved words (verified, certified,
@@ -77,7 +75,7 @@ def sync_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[UpdateAdminSettingsTagsResponse200]
+        Response[HubSelfTags]
     """
 
     kwargs = _get_kwargs(
@@ -95,7 +93,7 @@ def sync(
     *,
     client: AuthenticatedClient | Client,
     body: UpdateAdminSettingsTagsBody,
-) -> UpdateAdminSettingsTagsResponse200 | None:
+) -> HubSelfTags | None:
     """Replace hub self-tags (admin)
 
      Max 12 tags, each 1–32 chars of `a-z0-9-` after normalisation. Reserved words (verified, certified,
@@ -112,7 +110,7 @@ def sync(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        UpdateAdminSettingsTagsResponse200
+        HubSelfTags
     """
 
     return sync_detailed(
@@ -125,7 +123,7 @@ async def asyncio_detailed(
     *,
     client: AuthenticatedClient | Client,
     body: UpdateAdminSettingsTagsBody,
-) -> Response[UpdateAdminSettingsTagsResponse200]:
+) -> Response[HubSelfTags]:
     """Replace hub self-tags (admin)
 
      Max 12 tags, each 1–32 chars of `a-z0-9-` after normalisation. Reserved words (verified, certified,
@@ -142,7 +140,7 @@ async def asyncio_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[UpdateAdminSettingsTagsResponse200]
+        Response[HubSelfTags]
     """
 
     kwargs = _get_kwargs(
@@ -158,7 +156,7 @@ async def asyncio(
     *,
     client: AuthenticatedClient | Client,
     body: UpdateAdminSettingsTagsBody,
-) -> UpdateAdminSettingsTagsResponse200 | None:
+) -> HubSelfTags | None:
     """Replace hub self-tags (admin)
 
      Max 12 tags, each 1–32 chars of `a-z0-9-` after normalisation. Reserved words (verified, certified,
@@ -175,7 +173,7 @@ async def asyncio(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        UpdateAdminSettingsTagsResponse200
+        HubSelfTags
     """
 
     return (

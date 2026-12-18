@@ -10,7 +10,7 @@ from ..types import UNSET, Unset
 
 if TYPE_CHECKING:
     from ..models.attachment import Attachment
-    from ..models.encrypted_dm_envelope import EncryptedDmEnvelope
+    from ..models.dm_envelope_v3 import DmEnvelopeV3
     from ..models.subkey_cert import SubkeyCert
 
 
@@ -30,7 +30,9 @@ class CreateFederationDmBody:
         content (str | Unset):
         attachments (list[Attachment] | Unset):
         signature (str | Unset):
-        encrypted_envelope (EncryptedDmEnvelope | Unset):
+        encrypted_envelope (DmEnvelopeV3 | Unset): One body sealed once, its key wrapped per device. `message_id` is a
+            fresh UUID chosen by the sender and becomes the message id. The hub stores it verbatim and checks only its
+            shape, the signature and the device set.
         sender_hub_url (str | Unset):
         signer_cert (SubkeyCert | Unset):
         mirror (bool | Unset):
@@ -45,7 +47,7 @@ class CreateFederationDmBody:
     content: str | Unset = UNSET
     attachments: list[Attachment] | Unset = UNSET
     signature: str | Unset = UNSET
-    encrypted_envelope: EncryptedDmEnvelope | Unset = UNSET
+    encrypted_envelope: DmEnvelopeV3 | Unset = UNSET
     sender_hub_url: str | Unset = UNSET
     signer_cert: SubkeyCert | Unset = UNSET
     mirror: bool | Unset = UNSET
@@ -119,7 +121,7 @@ class CreateFederationDmBody:
     @classmethod
     def from_dict(cls, src_dict: Mapping[str, Any]) -> Self:
         from ..models.attachment import Attachment
-        from ..models.encrypted_dm_envelope import EncryptedDmEnvelope
+        from ..models.dm_envelope_v3 import DmEnvelopeV3
         from ..models.subkey_cert import SubkeyCert
 
         d = dict(src_dict)
@@ -149,11 +151,11 @@ class CreateFederationDmBody:
         signature = d.pop("signature", UNSET)
 
         _encrypted_envelope = d.pop("encrypted_envelope", UNSET)
-        encrypted_envelope: EncryptedDmEnvelope | Unset
+        encrypted_envelope: DmEnvelopeV3 | Unset
         if isinstance(_encrypted_envelope, Unset):
             encrypted_envelope = UNSET
         else:
-            encrypted_envelope = EncryptedDmEnvelope.from_dict(_encrypted_envelope)
+            encrypted_envelope = DmEnvelopeV3.from_dict(_encrypted_envelope)
 
         sender_hub_url = d.pop("sender_hub_url", UNSET)
 

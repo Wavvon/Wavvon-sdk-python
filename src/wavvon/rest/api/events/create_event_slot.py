@@ -6,8 +6,8 @@ import httpx
 
 from ... import errors
 from ...client import AuthenticatedClient, Client
-from ...models.create_event_slot_response_201 import CreateEventSlotResponse201
 from ...models.create_slot_request import CreateSlotRequest
+from ...models.event_slot import EventSlot
 from ...types import Response
 
 
@@ -35,9 +35,9 @@ def _get_kwargs(
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> CreateEventSlotResponse201 | None:
+) -> EventSlot | None:
     if response.status_code == 201:
-        response_201 = CreateEventSlotResponse201.from_dict(response.json())
+        response_201 = EventSlot.from_dict(response.json())
 
         return response_201
 
@@ -49,7 +49,7 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Response[CreateEventSlotResponse201]:
+) -> Response[EventSlot]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -63,7 +63,7 @@ def sync_detailed(
     *,
     client: AuthenticatedClient | Client,
     body: CreateSlotRequest,
-) -> Response[CreateEventSlotResponse201]:
+) -> Response[EventSlot]:
     """Create a sign-up slot for an event (creator or admin)
 
     Args:
@@ -75,7 +75,7 @@ def sync_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[CreateEventSlotResponse201]
+        Response[EventSlot]
     """
 
     kwargs = _get_kwargs(
@@ -95,7 +95,7 @@ def sync(
     *,
     client: AuthenticatedClient | Client,
     body: CreateSlotRequest,
-) -> CreateEventSlotResponse201 | None:
+) -> EventSlot | None:
     """Create a sign-up slot for an event (creator or admin)
 
     Args:
@@ -107,7 +107,7 @@ def sync(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        CreateEventSlotResponse201
+        EventSlot
     """
 
     return sync_detailed(
@@ -122,7 +122,7 @@ async def asyncio_detailed(
     *,
     client: AuthenticatedClient | Client,
     body: CreateSlotRequest,
-) -> Response[CreateEventSlotResponse201]:
+) -> Response[EventSlot]:
     """Create a sign-up slot for an event (creator or admin)
 
     Args:
@@ -134,7 +134,7 @@ async def asyncio_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[CreateEventSlotResponse201]
+        Response[EventSlot]
     """
 
     kwargs = _get_kwargs(
@@ -152,7 +152,7 @@ async def asyncio(
     *,
     client: AuthenticatedClient | Client,
     body: CreateSlotRequest,
-) -> CreateEventSlotResponse201 | None:
+) -> EventSlot | None:
     """Create a sign-up slot for an event (creator or admin)
 
     Args:
@@ -164,7 +164,7 @@ async def asyncio(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        CreateEventSlotResponse201
+        EventSlot
     """
 
     return (

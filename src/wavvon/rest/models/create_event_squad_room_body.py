@@ -15,7 +15,7 @@ T = TypeVar("T", bound="CreateEventSquadRoomBody")
 class CreateEventSquadRoomBody:
     """
     Attributes:
-        count (int):
+        count (int): 1 to 20; the hub refuses others with 400.
         name_prefix (str | Unset):  Default: 'Squad'.
     """
 

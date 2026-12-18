@@ -6,7 +6,7 @@ import httpx
 
 from ... import errors
 from ...client import AuthenticatedClient, Client
-from ...models.get_poll_response_200 import GetPollResponse200
+from ...models.poll_detail import PollDetail
 from ...types import Response
 
 
@@ -26,9 +26,9 @@ def _get_kwargs(
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> GetPollResponse200 | None:
+) -> PollDetail | None:
     if response.status_code == 200:
-        response_200 = GetPollResponse200.from_dict(response.json())
+        response_200 = PollDetail.from_dict(response.json())
 
         return response_200
 
@@ -40,7 +40,7 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Response[GetPollResponse200]:
+) -> Response[PollDetail]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -53,7 +53,7 @@ def sync_detailed(
     poll_id: str,
     *,
     client: AuthenticatedClient | Client,
-) -> Response[GetPollResponse200]:
+) -> Response[PollDetail]:
     """Get a poll with vote totals and the caller's vote
 
     Args:
@@ -64,7 +64,7 @@ def sync_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[GetPollResponse200]
+        Response[PollDetail]
     """
 
     kwargs = _get_kwargs(
@@ -82,7 +82,7 @@ def sync(
     poll_id: str,
     *,
     client: AuthenticatedClient | Client,
-) -> GetPollResponse200 | None:
+) -> PollDetail | None:
     """Get a poll with vote totals and the caller's vote
 
     Args:
@@ -93,7 +93,7 @@ def sync(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        GetPollResponse200
+        PollDetail
     """
 
     return sync_detailed(
@@ -106,7 +106,7 @@ async def asyncio_detailed(
     poll_id: str,
     *,
     client: AuthenticatedClient | Client,
-) -> Response[GetPollResponse200]:
+) -> Response[PollDetail]:
     """Get a poll with vote totals and the caller's vote
 
     Args:
@@ -117,7 +117,7 @@ async def asyncio_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[GetPollResponse200]
+        Response[PollDetail]
     """
 
     kwargs = _get_kwargs(
@@ -133,7 +133,7 @@ async def asyncio(
     poll_id: str,
     *,
     client: AuthenticatedClient | Client,
-) -> GetPollResponse200 | None:
+) -> PollDetail | None:
     """Get a poll with vote totals and the caller's vote
 
     Args:
@@ -144,7 +144,7 @@ async def asyncio(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        GetPollResponse200
+        PollDetail
     """
 
     return (

@@ -6,9 +6,7 @@ import httpx
 
 from ... import errors
 from ...client import AuthenticatedClient, Client
-from ...models.get_recovery_rotation_request_response_200 import (
-    GetRecoveryRotationRequestResponse200,
-)
+from ...models.rotation_request_bundle import RotationRequestBundle
 from ...types import Response
 
 
@@ -28,9 +26,9 @@ def _get_kwargs(
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> GetRecoveryRotationRequestResponse200 | None:
+) -> RotationRequestBundle | None:
     if response.status_code == 200:
-        response_200 = GetRecoveryRotationRequestResponse200.from_dict(response.json())
+        response_200 = RotationRequestBundle.from_dict(response.json())
 
         return response_200
 
@@ -42,7 +40,7 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Response[GetRecoveryRotationRequestResponse200]:
+) -> Response[RotationRequestBundle]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -55,7 +53,7 @@ def sync_detailed(
     id: str,
     *,
     client: AuthenticatedClient | Client,
-) -> Response[GetRecoveryRotationRequestResponse200]:
+) -> Response[RotationRequestBundle]:
     """The bundle a recovery contact signs, plus progress
 
      No session required: a contact learns the request id out of band and may not hold an account on this
@@ -69,7 +67,7 @@ def sync_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[GetRecoveryRotationRequestResponse200]
+        Response[RotationRequestBundle]
     """
 
     kwargs = _get_kwargs(
@@ -87,7 +85,7 @@ def sync(
     id: str,
     *,
     client: AuthenticatedClient | Client,
-) -> GetRecoveryRotationRequestResponse200 | None:
+) -> RotationRequestBundle | None:
     """The bundle a recovery contact signs, plus progress
 
      No session required: a contact learns the request id out of band and may not hold an account on this
@@ -101,7 +99,7 @@ def sync(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        GetRecoveryRotationRequestResponse200
+        RotationRequestBundle
     """
 
     return sync_detailed(
@@ -114,7 +112,7 @@ async def asyncio_detailed(
     id: str,
     *,
     client: AuthenticatedClient | Client,
-) -> Response[GetRecoveryRotationRequestResponse200]:
+) -> Response[RotationRequestBundle]:
     """The bundle a recovery contact signs, plus progress
 
      No session required: a contact learns the request id out of band and may not hold an account on this
@@ -128,7 +126,7 @@ async def asyncio_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[GetRecoveryRotationRequestResponse200]
+        Response[RotationRequestBundle]
     """
 
     kwargs = _get_kwargs(
@@ -144,7 +142,7 @@ async def asyncio(
     id: str,
     *,
     client: AuthenticatedClient | Client,
-) -> GetRecoveryRotationRequestResponse200 | None:
+) -> RotationRequestBundle | None:
     """The bundle a recovery contact signs, plus progress
 
      No session required: a contact learns the request id out of band and may not hold an account on this
@@ -158,7 +156,7 @@ async def asyncio(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        GetRecoveryRotationRequestResponse200
+        RotationRequestBundle
     """
 
     return (

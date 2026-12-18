@@ -6,8 +6,6 @@ from typing import Any, Self, TypeVar, cast
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
-from ..types import UNSET, Unset
-
 T = TypeVar("T", bound="ForumTag")
 
 
@@ -15,20 +13,20 @@ T = TypeVar("T", bound="ForumTag")
 class ForumTag:
     """
     Attributes:
-        id (str | Unset):
-        channel_id (str | Unset):
-        label (str | Unset):
-        color (None | str | Unset):
-        position (int | Unset):
-        created_at (int | Unset):
+        id (str):
+        channel_id (str):
+        label (str):
+        color (None | str):
+        position (int):
+        created_at (int):
     """
 
-    id: str | Unset = UNSET
-    channel_id: str | Unset = UNSET
-    label: str | Unset = UNSET
-    color: None | str | Unset = UNSET
-    position: int | Unset = UNSET
-    created_at: int | Unset = UNSET
+    id: str
+    channel_id: str
+    label: str
+    color: None | str
+    position: int
+    created_at: int
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -38,11 +36,8 @@ class ForumTag:
 
         label = self.label
 
-        color: None | str | Unset
-        if isinstance(self.color, Unset):
-            color = UNSET
-        else:
-            color = self.color
+        color: None | str
+        color = self.color
 
         position = self.position
 
@@ -50,43 +45,38 @@ class ForumTag:
 
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
-        field_dict.update({})
-        if id is not UNSET:
-            field_dict["id"] = id
-        if channel_id is not UNSET:
-            field_dict["channel_id"] = channel_id
-        if label is not UNSET:
-            field_dict["label"] = label
-        if color is not UNSET:
-            field_dict["color"] = color
-        if position is not UNSET:
-            field_dict["position"] = position
-        if created_at is not UNSET:
-            field_dict["created_at"] = created_at
+        field_dict.update(
+            {
+                "id": id,
+                "channel_id": channel_id,
+                "label": label,
+                "color": color,
+                "position": position,
+                "created_at": created_at,
+            }
+        )
 
         return field_dict
 
     @classmethod
     def from_dict(cls, src_dict: Mapping[str, Any]) -> Self:
         d = dict(src_dict)
-        id = d.pop("id", UNSET)
+        id = d.pop("id")
 
-        channel_id = d.pop("channel_id", UNSET)
+        channel_id = d.pop("channel_id")
 
-        label = d.pop("label", UNSET)
+        label = d.pop("label")
 
-        def _parse_color(data: object) -> None | str | Unset:
+        def _parse_color(data: object) -> None | str:
             if data is None:
                 return data
-            if isinstance(data, Unset):
-                return data
-            return cast(None | str | Unset, data)
+            return cast(None | str, data)
 
-        color = _parse_color(d.pop("color", UNSET))
+        color = _parse_color(d.pop("color"))
 
-        position = d.pop("position", UNSET)
+        position = d.pop("position")
 
-        created_at = d.pop("created_at", UNSET)
+        created_at = d.pop("created_at")
 
         forum_tag = cls(
             id=id,
