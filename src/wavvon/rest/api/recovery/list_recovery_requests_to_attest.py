@@ -5,9 +5,7 @@ import httpx
 
 from ... import errors
 from ...client import AuthenticatedClient, Client
-from ...models.list_recovery_requests_to_attest_response_200_item import (
-    ListRecoveryRequestsToAttestResponse200Item,
-)
+from ...models.rotation_request_to_attest import RotationRequestToAttest
 from ...types import Response
 
 
@@ -23,12 +21,12 @@ def _get_kwargs() -> dict[str, Any]:
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> list[ListRecoveryRequestsToAttestResponse200Item] | None:
+) -> list[RotationRequestToAttest] | None:
     if response.status_code == 200:
         response_200 = []
         _response_200 = response.json()
         for response_200_item_data in _response_200:
-            response_200_item = ListRecoveryRequestsToAttestResponse200Item.from_dict(
+            response_200_item = RotationRequestToAttest.from_dict(
                 response_200_item_data
             )
 
@@ -44,7 +42,7 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Response[list[ListRecoveryRequestsToAttestResponse200Item]]:
+) -> Response[list[RotationRequestToAttest]]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -56,7 +54,7 @@ def _build_response(
 def sync_detailed(
     *,
     client: AuthenticatedClient | Client,
-) -> Response[list[ListRecoveryRequestsToAttestResponse200Item]]:
+) -> Response[list[RotationRequestToAttest]]:
     """Open rotation requests that name the caller as a recovery contact
 
      Pending requests whose old key designated the caller, directly or by master key, as a recovery
@@ -69,7 +67,7 @@ def sync_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[list[ListRecoveryRequestsToAttestResponse200Item]]
+        Response[list[RotationRequestToAttest]]
     """
 
     kwargs = _get_kwargs()
@@ -84,7 +82,7 @@ def sync_detailed(
 def sync(
     *,
     client: AuthenticatedClient | Client,
-) -> list[ListRecoveryRequestsToAttestResponse200Item] | None:
+) -> list[RotationRequestToAttest] | None:
     """Open rotation requests that name the caller as a recovery contact
 
      Pending requests whose old key designated the caller, directly or by master key, as a recovery
@@ -97,7 +95,7 @@ def sync(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        list[ListRecoveryRequestsToAttestResponse200Item]
+        list[RotationRequestToAttest]
     """
 
     return sync_detailed(
@@ -108,7 +106,7 @@ def sync(
 async def asyncio_detailed(
     *,
     client: AuthenticatedClient | Client,
-) -> Response[list[ListRecoveryRequestsToAttestResponse200Item]]:
+) -> Response[list[RotationRequestToAttest]]:
     """Open rotation requests that name the caller as a recovery contact
 
      Pending requests whose old key designated the caller, directly or by master key, as a recovery
@@ -121,7 +119,7 @@ async def asyncio_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[list[ListRecoveryRequestsToAttestResponse200Item]]
+        Response[list[RotationRequestToAttest]]
     """
 
     kwargs = _get_kwargs()
@@ -134,7 +132,7 @@ async def asyncio_detailed(
 async def asyncio(
     *,
     client: AuthenticatedClient | Client,
-) -> list[ListRecoveryRequestsToAttestResponse200Item] | None:
+) -> list[RotationRequestToAttest] | None:
     """Open rotation requests that name the caller as a recovery contact
 
      Pending requests whose old key designated the caller, directly or by master key, as a recovery
@@ -147,7 +145,7 @@ async def asyncio(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        list[ListRecoveryRequestsToAttestResponse200Item]
+        list[RotationRequestToAttest]
     """
 
     return (

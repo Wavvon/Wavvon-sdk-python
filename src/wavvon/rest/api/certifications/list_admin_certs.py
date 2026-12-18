@@ -5,7 +5,7 @@ import httpx
 
 from ... import errors
 from ...client import AuthenticatedClient, Client
-from ...models.list_admin_certs_response_200_item import ListAdminCertsResponse200Item
+from ...models.cert_issuance import CertIssuance
 from ...types import UNSET, Response, Unset
 
 
@@ -34,14 +34,12 @@ def _get_kwargs(
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> list[ListAdminCertsResponse200Item] | None:
+) -> list[CertIssuance] | None:
     if response.status_code == 200:
         response_200 = []
         _response_200 = response.json()
         for response_200_item_data in _response_200:
-            response_200_item = ListAdminCertsResponse200Item.from_dict(
-                response_200_item_data
-            )
+            response_200_item = CertIssuance.from_dict(response_200_item_data)
 
             response_200.append(response_200_item)
 
@@ -55,7 +53,7 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Response[list[ListAdminCertsResponse200Item]]:
+) -> Response[list[CertIssuance]]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -69,7 +67,7 @@ def sync_detailed(
     client: AuthenticatedClient | Client,
     limit: int | Unset = 100,
     cursor: str | Unset = UNSET,
-) -> Response[list[ListAdminCertsResponse200Item]]:
+) -> Response[list[CertIssuance]]:
     """List cert issuances, newest first (admin; paged on hubs advertising list.cursor.admin)
 
     Args:
@@ -81,7 +79,7 @@ def sync_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[list[ListAdminCertsResponse200Item]]
+        Response[list[CertIssuance]]
     """
 
     kwargs = _get_kwargs(
@@ -101,7 +99,7 @@ def sync(
     client: AuthenticatedClient | Client,
     limit: int | Unset = 100,
     cursor: str | Unset = UNSET,
-) -> list[ListAdminCertsResponse200Item] | None:
+) -> list[CertIssuance] | None:
     """List cert issuances, newest first (admin; paged on hubs advertising list.cursor.admin)
 
     Args:
@@ -113,7 +111,7 @@ def sync(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        list[ListAdminCertsResponse200Item]
+        list[CertIssuance]
     """
 
     return sync_detailed(
@@ -128,7 +126,7 @@ async def asyncio_detailed(
     client: AuthenticatedClient | Client,
     limit: int | Unset = 100,
     cursor: str | Unset = UNSET,
-) -> Response[list[ListAdminCertsResponse200Item]]:
+) -> Response[list[CertIssuance]]:
     """List cert issuances, newest first (admin; paged on hubs advertising list.cursor.admin)
 
     Args:
@@ -140,7 +138,7 @@ async def asyncio_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[list[ListAdminCertsResponse200Item]]
+        Response[list[CertIssuance]]
     """
 
     kwargs = _get_kwargs(
@@ -158,7 +156,7 @@ async def asyncio(
     client: AuthenticatedClient | Client,
     limit: int | Unset = 100,
     cursor: str | Unset = UNSET,
-) -> list[ListAdminCertsResponse200Item] | None:
+) -> list[CertIssuance] | None:
     """List cert issuances, newest first (admin; paged on hubs advertising list.cursor.admin)
 
     Args:
@@ -170,7 +168,7 @@ async def asyncio(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        list[ListAdminCertsResponse200Item]
+        list[CertIssuance]
     """
 
     return (

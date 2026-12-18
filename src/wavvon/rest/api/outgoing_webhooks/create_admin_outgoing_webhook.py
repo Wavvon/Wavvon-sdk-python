@@ -6,9 +6,7 @@ import httpx
 from ... import errors
 from ...client import AuthenticatedClient, Client
 from ...models.create_admin_outgoing_webhook_body import CreateAdminOutgoingWebhookBody
-from ...models.create_admin_outgoing_webhook_response_201 import (
-    CreateAdminOutgoingWebhookResponse201,
-)
+from ...models.created_outgoing_webhook import CreatedOutgoingWebhook
 from ...types import Response
 
 
@@ -33,9 +31,9 @@ def _get_kwargs(
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> CreateAdminOutgoingWebhookResponse201 | None:
+) -> CreatedOutgoingWebhook | None:
     if response.status_code == 201:
-        response_201 = CreateAdminOutgoingWebhookResponse201.from_dict(response.json())
+        response_201 = CreatedOutgoingWebhook.from_dict(response.json())
 
         return response_201
 
@@ -47,7 +45,7 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Response[CreateAdminOutgoingWebhookResponse201]:
+) -> Response[CreatedOutgoingWebhook]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -60,7 +58,7 @@ def sync_detailed(
     *,
     client: AuthenticatedClient | Client,
     body: CreateAdminOutgoingWebhookBody,
-) -> Response[CreateAdminOutgoingWebhookResponse201]:
+) -> Response[CreatedOutgoingWebhook]:
     """Create an outgoing webhook (admin)
 
      `url` must be https and must not resolve to a private/loopback address. The returned `secret` is
@@ -74,7 +72,7 @@ def sync_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[CreateAdminOutgoingWebhookResponse201]
+        Response[CreatedOutgoingWebhook]
     """
 
     kwargs = _get_kwargs(
@@ -92,7 +90,7 @@ def sync(
     *,
     client: AuthenticatedClient | Client,
     body: CreateAdminOutgoingWebhookBody,
-) -> CreateAdminOutgoingWebhookResponse201 | None:
+) -> CreatedOutgoingWebhook | None:
     """Create an outgoing webhook (admin)
 
      `url` must be https and must not resolve to a private/loopback address. The returned `secret` is
@@ -106,7 +104,7 @@ def sync(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        CreateAdminOutgoingWebhookResponse201
+        CreatedOutgoingWebhook
     """
 
     return sync_detailed(
@@ -119,7 +117,7 @@ async def asyncio_detailed(
     *,
     client: AuthenticatedClient | Client,
     body: CreateAdminOutgoingWebhookBody,
-) -> Response[CreateAdminOutgoingWebhookResponse201]:
+) -> Response[CreatedOutgoingWebhook]:
     """Create an outgoing webhook (admin)
 
      `url` must be https and must not resolve to a private/loopback address. The returned `secret` is
@@ -133,7 +131,7 @@ async def asyncio_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[CreateAdminOutgoingWebhookResponse201]
+        Response[CreatedOutgoingWebhook]
     """
 
     kwargs = _get_kwargs(
@@ -149,7 +147,7 @@ async def asyncio(
     *,
     client: AuthenticatedClient | Client,
     body: CreateAdminOutgoingWebhookBody,
-) -> CreateAdminOutgoingWebhookResponse201 | None:
+) -> CreatedOutgoingWebhook | None:
     """Create an outgoing webhook (admin)
 
      `url` must be https and must not resolve to a private/loopback address. The returned `secret` is
@@ -163,7 +161,7 @@ async def asyncio(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        CreateAdminOutgoingWebhookResponse201
+        CreatedOutgoingWebhook
     """
 
     return (

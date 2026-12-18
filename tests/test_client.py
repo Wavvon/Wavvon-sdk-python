@@ -20,6 +20,23 @@ SEED = "02" * 32
 FAST = RetryOptions(base_delay=0.001, max_delay=0.001)
 
 
+CHANNEL = {
+    "id": "c1",
+    "name": "general",
+    "created_by": "aa",
+    "parent_id": None,
+    "is_category": False,
+    "display_order": 0,
+    "description": None,
+    "icon": None,
+    "color": None,
+    "custom_icon_svg": None,
+    "created_at": 1,
+    "channel_type": "text",
+    "is_temporary": False,
+}
+
+
 class FakeHub:
     """A hub with a token that can be revoked mid-run and a flaky /channels."""
 
@@ -64,7 +81,7 @@ class FakeHub:
             if req.url.params.get("cursor") == "1":
                 return httpx.Response(410, json={"type": "replay_unavailable", "earliest_seq": 40, "earliest_at": 9})
             return httpx.Response(200, json=self.events)
-        return httpx.Response(200, json=[{"id": "c1", "name": "general"}])
+        return httpx.Response(200, json=[CHANNEL])
 
     def client(self, retry: RetryOptions = FAST) -> WavvonClient:
         return WavvonClient("http://hub", seed=SEED, retry=retry, transport=self.transport)

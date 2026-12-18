@@ -6,8 +6,6 @@ from typing import Any, Self, TypeVar, cast
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
-from ..types import UNSET, Unset
-
 T = TypeVar("T", bound="RoleCategory")
 
 
@@ -15,20 +13,20 @@ T = TypeVar("T", bound="RoleCategory")
 class RoleCategory:
     """
     Attributes:
-        id (str | Unset):
-        name (str | Unset):
-        color (None | str | Unset):
-        icon (None | str | Unset):
-        position (int | Unset):
-        created_at (int | Unset):
+        id (str):
+        name (str):
+        color (None | str):
+        icon (None | str):
+        position (int):
+        created_at (int):
     """
 
-    id: str | Unset = UNSET
-    name: str | Unset = UNSET
-    color: None | str | Unset = UNSET
-    icon: None | str | Unset = UNSET
-    position: int | Unset = UNSET
-    created_at: int | Unset = UNSET
+    id: str
+    name: str
+    color: None | str
+    icon: None | str
+    position: int
+    created_at: int
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -36,17 +34,11 @@ class RoleCategory:
 
         name = self.name
 
-        color: None | str | Unset
-        if isinstance(self.color, Unset):
-            color = UNSET
-        else:
-            color = self.color
+        color: None | str
+        color = self.color
 
-        icon: None | str | Unset
-        if isinstance(self.icon, Unset):
-            icon = UNSET
-        else:
-            icon = self.icon
+        icon: None | str
+        icon = self.icon
 
         position = self.position
 
@@ -54,50 +46,43 @@ class RoleCategory:
 
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
-        field_dict.update({})
-        if id is not UNSET:
-            field_dict["id"] = id
-        if name is not UNSET:
-            field_dict["name"] = name
-        if color is not UNSET:
-            field_dict["color"] = color
-        if icon is not UNSET:
-            field_dict["icon"] = icon
-        if position is not UNSET:
-            field_dict["position"] = position
-        if created_at is not UNSET:
-            field_dict["created_at"] = created_at
+        field_dict.update(
+            {
+                "id": id,
+                "name": name,
+                "color": color,
+                "icon": icon,
+                "position": position,
+                "created_at": created_at,
+            }
+        )
 
         return field_dict
 
     @classmethod
     def from_dict(cls, src_dict: Mapping[str, Any]) -> Self:
         d = dict(src_dict)
-        id = d.pop("id", UNSET)
+        id = d.pop("id")
 
-        name = d.pop("name", UNSET)
+        name = d.pop("name")
 
-        def _parse_color(data: object) -> None | str | Unset:
+        def _parse_color(data: object) -> None | str:
             if data is None:
                 return data
-            if isinstance(data, Unset):
-                return data
-            return cast(None | str | Unset, data)
+            return cast(None | str, data)
 
-        color = _parse_color(d.pop("color", UNSET))
+        color = _parse_color(d.pop("color"))
 
-        def _parse_icon(data: object) -> None | str | Unset:
+        def _parse_icon(data: object) -> None | str:
             if data is None:
                 return data
-            if isinstance(data, Unset):
-                return data
-            return cast(None | str | Unset, data)
+            return cast(None | str, data)
 
-        icon = _parse_icon(d.pop("icon", UNSET))
+        icon = _parse_icon(d.pop("icon"))
 
-        position = d.pop("position", UNSET)
+        position = d.pop("position")
 
-        created_at = d.pop("created_at", UNSET)
+        created_at = d.pop("created_at")
 
         role_category = cls(
             id=id,

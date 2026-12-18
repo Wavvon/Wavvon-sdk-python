@@ -6,8 +6,11 @@ from typing import Any, Self, TypeVar, cast
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
-from ..models.widget_lang import WidgetLang
+from ..models.widget_align import WidgetAlign
+from ..models.widget_button_place import WidgetButtonPlace
+from ..models.widget_density import WidgetDensity
 from ..models.widget_mode import WidgetMode
+from ..models.widget_order_item import WidgetOrderItem
 from ..models.widget_theme import WidgetTheme
 
 T = TypeVar("T", bound="Widget")
@@ -28,10 +31,18 @@ class Widget:
         voice_rooms (list[str] | None): Null shows every room a plain member could see; otherwise only these channel
             ids, still filtered by that rule.
         invite_code (None | str): The invite the Join button opens; null shows no button.
-        button_label (None | str): Null uses the page's own word for Join.
+        button_label (None | str): Null shows "Join".
+        online_label (None | str): The word after the online count; null shows "online".
+        more_label (None | str): The word after "+N" when names are left out; null shows "more".
         accent (None | str): Button colour; null is the default amber `#d99a2b`.
         theme (WidgetTheme): `auto` follows CSS `prefers-color-scheme`.
-        lang (WidgetLang): Language of the page's own words.
+        order (list[WidgetOrderItem]): The three parts top to bottom: header (name and online count), who is there, the
+            Join button. Each once.
+        align (WidgetAlign):
+        button_place (WidgetButtonPlace): Under the parts at full width or at its own width, or on the header row beside
+            the hub's name (then its place in `order` is ignored).
+        density (WidgetDensity): The space around and between the parts.
+        note (None | str): The admin's own note on what the widget is for. Returned only here, never by `/widget/{id}`.
         width (int): Frame size the client's embed code uses.
         height (int):
         created_at (int): Unix seconds.
@@ -47,9 +58,15 @@ class Widget:
     voice_rooms: list[str] | None
     invite_code: None | str
     button_label: None | str
+    online_label: None | str
+    more_label: None | str
     accent: None | str
     theme: WidgetTheme
-    lang: WidgetLang
+    order: list[WidgetOrderItem]
+    align: WidgetAlign
+    button_place: WidgetButtonPlace
+    density: WidgetDensity
+    note: None | str
     width: int
     height: int
     created_at: int
@@ -82,12 +99,30 @@ class Widget:
         button_label: None | str
         button_label = self.button_label
 
+        online_label: None | str
+        online_label = self.online_label
+
+        more_label: None | str
+        more_label = self.more_label
+
         accent: None | str
         accent = self.accent
 
         theme = self.theme.value
 
-        lang = self.lang.value
+        order = []
+        for order_item_data in self.order:
+            order_item = order_item_data.value
+            order.append(order_item)
+
+        align = self.align.value
+
+        button_place = self.button_place.value
+
+        density = self.density.value
+
+        note: None | str
+        note = self.note
 
         width = self.width
 
@@ -110,9 +145,15 @@ class Widget:
                 "voice_rooms": voice_rooms,
                 "invite_code": invite_code,
                 "button_label": button_label,
+                "online_label": online_label,
+                "more_label": more_label,
                 "accent": accent,
                 "theme": theme,
-                "lang": lang,
+                "order": order,
+                "align": align,
+                "button_place": button_place,
+                "density": density,
+                "note": note,
                 "width": width,
                 "height": height,
                 "created_at": created_at,
@@ -166,6 +207,20 @@ class Widget:
 
         button_label = _parse_button_label(d.pop("button_label"))
 
+        def _parse_online_label(data: object) -> None | str:
+            if data is None:
+                return data
+            return cast(None | str, data)
+
+        online_label = _parse_online_label(d.pop("online_label"))
+
+        def _parse_more_label(data: object) -> None | str:
+            if data is None:
+                return data
+            return cast(None | str, data)
+
+        more_label = _parse_more_label(d.pop("more_label"))
+
         def _parse_accent(data: object) -> None | str:
             if data is None:
                 return data
@@ -175,7 +230,25 @@ class Widget:
 
         theme = WidgetTheme(d.pop("theme"))
 
-        lang = WidgetLang(d.pop("lang"))
+        order = []
+        _order = d.pop("order")
+        for order_item_data in _order:
+            order_item = WidgetOrderItem(order_item_data)
+
+            order.append(order_item)
+
+        align = WidgetAlign(d.pop("align"))
+
+        button_place = WidgetButtonPlace(d.pop("button_place"))
+
+        density = WidgetDensity(d.pop("density"))
+
+        def _parse_note(data: object) -> None | str:
+            if data is None:
+                return data
+            return cast(None | str, data)
+
+        note = _parse_note(d.pop("note"))
 
         width = d.pop("width")
 
@@ -195,9 +268,15 @@ class Widget:
             voice_rooms=voice_rooms,
             invite_code=invite_code,
             button_label=button_label,
+            online_label=online_label,
+            more_label=more_label,
             accent=accent,
             theme=theme,
-            lang=lang,
+            order=order,
+            align=align,
+            button_place=button_place,
+            density=density,
+            note=note,
             width=width,
             height=height,
             created_at=created_at,

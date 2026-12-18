@@ -13,7 +13,7 @@ T = TypeVar("T", bound="RenameAdminEmojiBody")
 class RenameAdminEmojiBody:
     """
     Attributes:
-        name (str):
+        name (str): Not empty, checked by the hub.
     """
 
     name: str

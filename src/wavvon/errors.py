@@ -53,42 +53,57 @@ class WebhookVerificationError(WavvonError):
     """A webhook request failed verification; answer it with 401 and do nothing."""
 
 
-class RecipientHasNoKeyError(WavvonError):
-    """A peer has published no DH key on this hub, so nothing can be encrypted
-    or wrapped to it. Never sent in the clear instead."""
+class RecipientHasNoDevicesError(WavvonError):
+    """A peer has no live device the program may seal to, so nothing can be
+    encrypted to it. Never sent in the clear instead."""
 
     def __init__(self, public_key: str) -> None:
-        super().__init__(f"{public_key} has published no DH key on this hub")
+        super().__init__(f"{public_key} has no device to encrypt to")
         self.public_key = public_key
 
 
-class DhKeyChangedError(WavvonError):
-    """A peer's DH key differs from the one pinned on first use. Nothing is
-    encrypted to it until the program calls `accept_dh_key`."""
+class MasterChangedError(WavvonError):
+    """The devices of `public_key` now chain to another master than the one
+    pinned for it. The conversation is blocked until the program calls
+    `Devices.accept_master`."""
 
     def __init__(self, public_key: str, pinned: str, fetched: str) -> None:
-        super().__init__(f"DH key of {public_key} changed (pinned {pinned}, hub now has {fetched})")
+        super().__init__(f"the master of {public_key} changed (pinned {pinned}, now {fetched})")
         self.public_key = public_key
         self.pinned = pinned
         self.fetched = fetched
 
 
-class DhKeyUnsignedError(WavvonError):
-    """The hub holds a DH record for `public_key` that it did not sign. The hub
-    is not trusted with it."""
+class DeviceDetachedError(WavvonError):
+    """This device was unlinked by its home hubs for going unused. Its DM key
+    is deleted; the next `Devices.start` publishes a new device. `must_relink`
+    is False for a program: it holds the phrase."""
 
-    def __init__(self, public_key: str) -> None:
-        super().__init__(f"DH key record for {public_key} is not signed by its owner")
-        self.public_key = public_key
+    def __init__(self, device_id: str, idle_days: int | None = None, must_relink: bool = False) -> None:
+        super().__init__(f"device {device_id} was detached")
+        self.device_id = device_id
+        self.idle_days = idle_days
+        self.must_relink = must_relink
 
 
 class DmErrorReason(StrEnum):
     NOT_SIGNED_BY_SENDER = "not_signed_by_sender"
-    """The envelope is not signed by the member the hub names as its sender, directly or via a cert."""
-    OWN_MESSAGE = "own_message"
-    """A ratchet cannot read what it sent itself; keeping a copy is the program's business."""
+    """The envelope is not signed by the member the hub names as its sender, or by the sending device."""
+    NOT_FOR_THIS_DEVICE = "not_for_this_device"
+    """No slot for this device: sealed before it was linked, or sent by this device itself."""
+    UNKNOWN_DEVICE = "unknown_device"
+    """The sending device is not a known device of its sender."""
+    DEVICE_BLOCKED = "device_blocked"
+    """The sending device's key changed since it was pinned."""
+    MASTER_CHANGED = "master_changed"
+    """The sender's devices chain to another master than the one pinned."""
+    DEVICES_CHANGED = "devices_changed"
+    """The hub kept refusing the device lists the message was sealed to."""
     MALFORMED = "malformed"
     DECRYPTION_FAILED = "decryption_failed"
+    NO_PEER = "no_peer"
+    PEER_CHANGED = "peer_changed"
+    """The conversation's other member is not the one first seen."""
     NO_SESSION = "no_session"
     TOO_MANY_SKIPPED = "too_many_skipped"
 

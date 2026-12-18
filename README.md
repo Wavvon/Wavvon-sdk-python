@@ -106,27 +106,49 @@ uvicorn, hypercorn, Starlette or FastAPI.
 ## End-to-end encrypted DMs
 
 ```python
-await client.publish_dh_key()  # once per hub; without it nobody can encrypt to you
+devices = client.devices()
+await devices.start()  # publish this install's device, report use now and every 24 hours
 dms = client.dms()
 conv = await dms.create_conversation(peer_pubkey)
-await dms.send_text(conv.id, "hello")  # double ratchet
+await dms.send_text(conv.id, "hello")  # to every device of both sides
 for m in await dms.poll(conv.id):  # call it when a `dm` event arrives
     print(m.sender, m.content.content if m.error is None else m.error)
+await devices.handle_event(ev)  # every socket event: dm_devices_changed refreshes a list
 ```
 
-Direct messages are 1:1 only. `send` uses the double-ratchet envelope; reads
-accept both it and the older static one. Nothing is ever sent in the clear because
-encryption failed: a peer without a key raises `RecipientHasNoKeyError`, a
-changed key raises `DhKeyChangedError` until you call `accept_dh_key`, and
-plaintext is the separate `send_plaintext`. DH pins and ratchet sessions
-live in a `StateStore` (in memory by default): pass `store=` to
-`WavvonClient` to keep them across restarts, since losing ratchet state makes
-those conversations unreadable. Design: [sdk-dm.md](https://github.com/Wavvon/Wavvon-docs/blob/main/docs/sdk-dm.md).
+Direct messages are 1:1 only, and every linked device reads and writes every
+conversation ([multi-device-dms.md](https://github.com/Wavvon/Wavvon-docs/blob/main/docs/multi-device-dms.md)).
+Each install has its own random X25519 device key. The seed is the account:
+the SDK derives the master from it, certifies the signing key, names the hub
+it reached as its home hub when none is named yet, and publishes the device
+record there with an idle setting (`idle_days=`, default 90; choices in
+`IDLE_DAY_CHOICES`, 0 = never; `set_idle_days` changes it). A message is
+sealed once (envelope v3) and its key wrapped for every device of the peer
+and every other device of the program; a hub that answers `devices_changed`
+gets it sealed again.
+
+Device lists are verified here, so a hub can hide a device but never add
+one. Trust is anchored on the master, pinned on first use: a new device of a
+known master is a `DeviceAdded` notice (`devices.on_event`), a known device
+whose key changed is left out alone until `accept_device_key`, and another
+master behind a peer's key raises `MasterChangedError` for the whole
+conversation until `accept_master`. A device its home hubs detached for going
+unused retires itself and raises `DeviceDetachedError`; the next `start`
+publishes a new one. Nothing is ever sent in the clear because encryption
+failed: a peer with no device raises `RecipientHasNoDevicesError`, and
+plaintext is the separate `send_plaintext`.
+
+The device key, the pins, the ratchet sessions and the plaintext already
+read live in a `StateStore` (in memory by default). A ratchet spends a
+message key on its first read, so read and sent plaintext is kept there
+(`_kept.py`). Pass `store=` to `WavvonClient` to keep them across restarts:
+losing the store makes a new device and leaves older messages unreadable.
+Design: [sdk-dm.md](https://github.com/Wavvon/Wavvon-docs/blob/main/docs/sdk-dm.md).
 
 ## Voice
 
 ```python
-voice = await client.join_voice(channel_id)  # publishes the DH key, joins, opens the audio session
+voice = await client.join_voice(channel_id)  # publishes the device key, joins, opens the audio session
 await voice.send_opus(packet)  # one 20 ms Opus packet, paced to real time
 async for ev in voice:  # Audio, Roster, Speaking, Zones, Position, ...
     if isinstance(ev, Audio):
@@ -136,7 +158,8 @@ await voice.leave()
 
 Same wire as the desktop and web clients: signalling on the chat socket, audio
 on a WebRTC data channel (`aiortc`; the hub must advertise `voice.webrtc`), every packet sealed with a per-sender key
-wrapped to each listener's DH key. `send_opus` refuses anything but exactly
+wrapped to the device each listener joined with (the hub must advertise
+`voice.devicekeys` too). `send_opus` refuses anything but exactly
 20 ms and holds each packet to its slot, so a file read faster than real time
 is not flooded into the relay. `set_position` is coalesced to one update per
 50 ms, `set_muted` and `set_deafened` are local, `Rejoining` and
@@ -159,7 +182,8 @@ advertise raises `UnsupportedByHubError`.
 | Paging `GET /users`, `/conversations/{id}/messages`, `/admin/reports` | `list.cursor` |
 | Paging bans, mutes, invites, pending, conversations, pins, polls | `list.cursor.lists` |
 | `ping` / `pong` over the socket | `ws.ping` |
-| `join_voice` | `channels.voice` |
+| `join_voice` | `channels.voice`, `voice.webrtc`, `voice.devicekeys` |
+| Devices (`start`, `ensure_published`) and encrypted DMs (`send`) | `dms.devices` |
 | Signed plaintext DMs (`send_plaintext`) | `dms.plaintext.v2` |
 
 Login, REST, the socket and polling need no capability.

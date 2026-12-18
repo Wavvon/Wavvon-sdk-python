@@ -15,7 +15,7 @@ T = TypeVar("T", bound="CreateAllianceRoleBody")
 class CreateAllianceRoleBody:
     """
     Attributes:
-        name (str):
+        name (str): 1 to 40 characters after trimming
         colour (str | Unset): #rrggbb
     """
 

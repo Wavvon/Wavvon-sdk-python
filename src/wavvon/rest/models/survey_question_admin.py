@@ -27,7 +27,7 @@ class SurveyQuestionAdmin:
         required (bool):
         display_order (int):
         help_ (str | Unset):
-        multiline (bool | Unset):  Default: False.
+        multiline (bool | Unset): False when left out of a request.
         max_len (int | Unset):
         min_choices (int | Unset):
         max_choices (int | Unset):
@@ -40,7 +40,7 @@ class SurveyQuestionAdmin:
     required: bool
     display_order: int
     help_: str | Unset = UNSET
-    multiline: bool | Unset = False
+    multiline: bool | Unset = UNSET
     max_len: int | Unset = UNSET
     min_choices: int | Unset = UNSET
     max_choices: int | Unset = UNSET

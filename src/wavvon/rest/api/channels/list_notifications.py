@@ -5,9 +5,7 @@ import httpx
 
 from ... import errors
 from ...client import AuthenticatedClient, Client
-from ...models.list_notifications_response_200_item import (
-    ListNotificationsResponse200Item,
-)
+from ...models.notification import Notification
 from ...types import UNSET, Response, Unset
 
 
@@ -39,14 +37,12 @@ def _get_kwargs(
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Any | list[ListNotificationsResponse200Item] | None:
+) -> Any | list[Notification] | None:
     if response.status_code == 200:
         response_200 = []
         _response_200 = response.json()
         for response_200_item_data in _response_200:
-            response_200_item = ListNotificationsResponse200Item.from_dict(
-                response_200_item_data
-            )
+            response_200_item = Notification.from_dict(response_200_item_data)
 
             response_200.append(response_200_item)
 
@@ -68,7 +64,7 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Response[Any | list[ListNotificationsResponse200Item]]:
+) -> Response[Any | list[Notification]]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -83,7 +79,7 @@ def sync_detailed(
     limit: int | Unset = 100,
     cursor: str | Unset = UNSET,
     unread: bool | Unset = False,
-) -> Response[Any | list[ListNotificationsResponse200Item]]:
+) -> Response[Any | list[Notification]]:
     """The caller's mentions and replies on this hub, newest first
 
      Capability `notifications.inbox`. Only channels the caller can read
@@ -101,7 +97,7 @@ def sync_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[Any | list[ListNotificationsResponse200Item]]
+        Response[Any | list[Notification]]
     """
 
     kwargs = _get_kwargs(
@@ -123,7 +119,7 @@ def sync(
     limit: int | Unset = 100,
     cursor: str | Unset = UNSET,
     unread: bool | Unset = False,
-) -> Any | list[ListNotificationsResponse200Item] | None:
+) -> Any | list[Notification] | None:
     """The caller's mentions and replies on this hub, newest first
 
      Capability `notifications.inbox`. Only channels the caller can read
@@ -141,7 +137,7 @@ def sync(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Any | list[ListNotificationsResponse200Item]
+        Any | list[Notification]
     """
 
     return sync_detailed(
@@ -158,7 +154,7 @@ async def asyncio_detailed(
     limit: int | Unset = 100,
     cursor: str | Unset = UNSET,
     unread: bool | Unset = False,
-) -> Response[Any | list[ListNotificationsResponse200Item]]:
+) -> Response[Any | list[Notification]]:
     """The caller's mentions and replies on this hub, newest first
 
      Capability `notifications.inbox`. Only channels the caller can read
@@ -176,7 +172,7 @@ async def asyncio_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[Any | list[ListNotificationsResponse200Item]]
+        Response[Any | list[Notification]]
     """
 
     kwargs = _get_kwargs(
@@ -196,7 +192,7 @@ async def asyncio(
     limit: int | Unset = 100,
     cursor: str | Unset = UNSET,
     unread: bool | Unset = False,
-) -> Any | list[ListNotificationsResponse200Item] | None:
+) -> Any | list[Notification] | None:
     """The caller's mentions and replies on this hub, newest first
 
      Capability `notifications.inbox`. Only channels the caller can read
@@ -214,7 +210,7 @@ async def asyncio(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Any | list[ListNotificationsResponse200Item]
+        Any | list[Notification]
     """
 
     return (

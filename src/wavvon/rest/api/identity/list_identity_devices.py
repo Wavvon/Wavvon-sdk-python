@@ -6,6 +6,7 @@ import httpx
 
 from ... import errors
 from ...client import AuthenticatedClient, Client
+from ...models.subkey_cert import SubkeyCert
 from ...types import Response
 
 
@@ -25,9 +26,16 @@ def _get_kwargs(
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Any | None:
+) -> list[SubkeyCert] | None:
     if response.status_code == 200:
-        return None
+        response_200 = []
+        _response_200 = response.json()
+        for response_200_item_data in _response_200:
+            response_200_item = SubkeyCert.from_dict(response_200_item_data)
+
+            response_200.append(response_200_item)
+
+        return response_200
 
     if client.raise_on_unexpected_status:
         raise errors.UnexpectedStatus(response.status_code, response.content)
@@ -37,7 +45,7 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Response[Any]:
+) -> Response[list[SubkeyCert]]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -50,7 +58,7 @@ def sync_detailed(
     pubkey: str,
     *,
     client: AuthenticatedClient | Client,
-) -> Response[Any]:
+) -> Response[list[SubkeyCert]]:
     """List devices linked to a master key
 
     Args:
@@ -61,7 +69,7 @@ def sync_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[Any]
+        Response[list[SubkeyCert]]
     """
 
     kwargs = _get_kwargs(
@@ -75,11 +83,11 @@ def sync_detailed(
     return _build_response(client=client, response=response)
 
 
-async def asyncio_detailed(
+def sync(
     pubkey: str,
     *,
     client: AuthenticatedClient | Client,
-) -> Response[Any]:
+) -> list[SubkeyCert] | None:
     """List devices linked to a master key
 
     Args:
@@ -90,7 +98,31 @@ async def asyncio_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[Any]
+        list[SubkeyCert]
+    """
+
+    return sync_detailed(
+        pubkey=pubkey,
+        client=client,
+    ).parsed
+
+
+async def asyncio_detailed(
+    pubkey: str,
+    *,
+    client: AuthenticatedClient | Client,
+) -> Response[list[SubkeyCert]]:
+    """List devices linked to a master key
+
+    Args:
+        pubkey (str):
+
+    Raises:
+        errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
+        httpx.TimeoutException: If the request takes longer than Client.timeout.
+
+    Returns:
+        Response[list[SubkeyCert]]
     """
 
     kwargs = _get_kwargs(
@@ -100,3 +132,29 @@ async def asyncio_detailed(
     response = await client.get_async_httpx_client().request(**kwargs)
 
     return _build_response(client=client, response=response)
+
+
+async def asyncio(
+    pubkey: str,
+    *,
+    client: AuthenticatedClient | Client,
+) -> list[SubkeyCert] | None:
+    """List devices linked to a master key
+
+    Args:
+        pubkey (str):
+
+    Raises:
+        errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
+        httpx.TimeoutException: If the request takes longer than Client.timeout.
+
+    Returns:
+        list[SubkeyCert]
+    """
+
+    return (
+        await asyncio_detailed(
+            pubkey=pubkey,
+            client=client,
+        )
+    ).parsed

@@ -7,7 +7,6 @@ from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
 from ..models.lobby_status_status import LobbyStatusStatus
-from ..types import UNSET, Unset
 
 T = TypeVar("T", bound="LobbyStatus")
 
@@ -16,88 +15,71 @@ T = TypeVar("T", bound="LobbyStatus")
 class LobbyStatus:
     """
     Attributes:
-        status (LobbyStatusStatus | Unset):
-        required_level (int | Unset):
-        current_level (int | Unset):
-        entered_at (int | None | Unset):
-        welcome_md (None | str | Unset):
+        status (LobbyStatusStatus): `lobby` while the session is confined to the lobby and the level is unmet; `member`
+            otherwise. It follows the session's scope: asking with the level met (or the floor lowered) releases a confined
+            session, so a client never sees `member` while member routes still answer 403 `lobby_scope_confined`.
+        required_level (int):
+        current_level (int):
+        entered_at (int | None):
+        welcome_md (None | str):
     """
 
-    status: LobbyStatusStatus | Unset = UNSET
-    required_level: int | Unset = UNSET
-    current_level: int | Unset = UNSET
-    entered_at: int | None | Unset = UNSET
-    welcome_md: None | str | Unset = UNSET
+    status: LobbyStatusStatus
+    required_level: int
+    current_level: int
+    entered_at: int | None
+    welcome_md: None | str
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
-        status: str | Unset = UNSET
-        if not isinstance(self.status, Unset):
-            status = self.status.value
+        status = self.status.value
 
         required_level = self.required_level
 
         current_level = self.current_level
 
-        entered_at: int | None | Unset
-        if isinstance(self.entered_at, Unset):
-            entered_at = UNSET
-        else:
-            entered_at = self.entered_at
+        entered_at: int | None
+        entered_at = self.entered_at
 
-        welcome_md: None | str | Unset
-        if isinstance(self.welcome_md, Unset):
-            welcome_md = UNSET
-        else:
-            welcome_md = self.welcome_md
+        welcome_md: None | str
+        welcome_md = self.welcome_md
 
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
-        field_dict.update({})
-        if status is not UNSET:
-            field_dict["status"] = status
-        if required_level is not UNSET:
-            field_dict["required_level"] = required_level
-        if current_level is not UNSET:
-            field_dict["current_level"] = current_level
-        if entered_at is not UNSET:
-            field_dict["entered_at"] = entered_at
-        if welcome_md is not UNSET:
-            field_dict["welcome_md"] = welcome_md
+        field_dict.update(
+            {
+                "status": status,
+                "required_level": required_level,
+                "current_level": current_level,
+                "entered_at": entered_at,
+                "welcome_md": welcome_md,
+            }
+        )
 
         return field_dict
 
     @classmethod
     def from_dict(cls, src_dict: Mapping[str, Any]) -> Self:
         d = dict(src_dict)
-        _status = d.pop("status", UNSET)
-        status: LobbyStatusStatus | Unset
-        if isinstance(_status, Unset):
-            status = UNSET
-        else:
-            status = LobbyStatusStatus(_status)
+        status = LobbyStatusStatus(d.pop("status"))
 
-        required_level = d.pop("required_level", UNSET)
+        required_level = d.pop("required_level")
 
-        current_level = d.pop("current_level", UNSET)
+        current_level = d.pop("current_level")
 
-        def _parse_entered_at(data: object) -> int | None | Unset:
+        def _parse_entered_at(data: object) -> int | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
-                return data
-            return cast(int | None | Unset, data)
+            return cast(int | None, data)
 
-        entered_at = _parse_entered_at(d.pop("entered_at", UNSET))
+        entered_at = _parse_entered_at(d.pop("entered_at"))
 
-        def _parse_welcome_md(data: object) -> None | str | Unset:
+        def _parse_welcome_md(data: object) -> None | str:
             if data is None:
                 return data
-            if isinstance(data, Unset):
-                return data
-            return cast(None | str | Unset, data)
+            return cast(None | str, data)
 
-        welcome_md = _parse_welcome_md(d.pop("welcome_md", UNSET))
+        welcome_md = _parse_welcome_md(d.pop("welcome_md"))
 
         lobby_status = cls(
             status=status,

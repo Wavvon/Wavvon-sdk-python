@@ -16,6 +16,7 @@ def _get_kwargs(
     *,
     cursor: str | Unset = UNSET,
     limit: int | Unset = 50,
+    tag: str | Unset = UNSET,
 ) -> dict[str, Any]:
 
     params: dict[str, Any] = {}
@@ -23,6 +24,8 @@ def _get_kwargs(
     params["cursor"] = cursor
 
     params["limit"] = limit
+
+    params["tag"] = tag
 
     params = {k: v for k, v in params.items() if v is not UNSET and v is not None}
 
@@ -83,6 +86,7 @@ def sync_detailed(
     client: AuthenticatedClient | Client,
     cursor: str | Unset = UNSET,
     limit: int | Unset = 50,
+    tag: str | Unset = UNSET,
 ) -> Response[Any | list[PostSummary]]:
     """List posts in an alliance-shared forum channel
 
@@ -91,6 +95,7 @@ def sync_detailed(
         channel_id (str):
         cursor (str | Unset):
         limit (int | Unset):  Default: 50.
+        tag (str | Unset):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -105,6 +110,7 @@ def sync_detailed(
         channel_id=channel_id,
         cursor=cursor,
         limit=limit,
+        tag=tag,
     )
 
     response = client.get_httpx_client().request(
@@ -121,6 +127,7 @@ def sync(
     client: AuthenticatedClient | Client,
     cursor: str | Unset = UNSET,
     limit: int | Unset = 50,
+    tag: str | Unset = UNSET,
 ) -> Any | list[PostSummary] | None:
     """List posts in an alliance-shared forum channel
 
@@ -129,6 +136,7 @@ def sync(
         channel_id (str):
         cursor (str | Unset):
         limit (int | Unset):  Default: 50.
+        tag (str | Unset):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -144,6 +152,7 @@ def sync(
         client=client,
         cursor=cursor,
         limit=limit,
+        tag=tag,
     ).parsed
 
 
@@ -154,6 +163,7 @@ async def asyncio_detailed(
     client: AuthenticatedClient | Client,
     cursor: str | Unset = UNSET,
     limit: int | Unset = 50,
+    tag: str | Unset = UNSET,
 ) -> Response[Any | list[PostSummary]]:
     """List posts in an alliance-shared forum channel
 
@@ -162,6 +172,7 @@ async def asyncio_detailed(
         channel_id (str):
         cursor (str | Unset):
         limit (int | Unset):  Default: 50.
+        tag (str | Unset):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -176,6 +187,7 @@ async def asyncio_detailed(
         channel_id=channel_id,
         cursor=cursor,
         limit=limit,
+        tag=tag,
     )
 
     response = await client.get_async_httpx_client().request(**kwargs)
@@ -190,6 +202,7 @@ async def asyncio(
     client: AuthenticatedClient | Client,
     cursor: str | Unset = UNSET,
     limit: int | Unset = 50,
+    tag: str | Unset = UNSET,
 ) -> Any | list[PostSummary] | None:
     """List posts in an alliance-shared forum channel
 
@@ -198,6 +211,7 @@ async def asyncio(
         channel_id (str):
         cursor (str | Unset):
         limit (int | Unset):  Default: 50.
+        tag (str | Unset):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -214,5 +228,6 @@ async def asyncio(
             client=client,
             cursor=cursor,
             limit=limit,
+            tag=tag,
         )
     ).parsed

@@ -17,32 +17,32 @@ class CertPayload:
     """Canonical certification payload signed by the issuing hub.
 
     Attributes:
-        subject_kind (str | Unset): Always 'user'
-        issuer_pubkey (str | Unset):
-        issuer_url (str | Unset):
-        subject_pubkey (str | Unset):
-        member_since (int | Unset):
-        standing (CertPayloadStanding | Unset):
-        pow_level (int | None | Unset):
-        issued_at (int | Unset):
-        expires_at (int | Unset):
-        capabilities (list[str] | Unset):
+        subject_kind (str): Always 'user'
+        issuer_pubkey (str):
+        issuer_url (str):
+        subject_pubkey (str):
+        member_since (int):
+        standing (CertPayloadStanding):
+        pow_level (int | None):
+        issued_at (int):
+        expires_at (int):
+        capabilities (list[str]):
         label (str | Unset): Badge display name; present means this cert is an achievement badge. Omitted unless set.
         description (str | Unset): Omitted unless set.
         icon (str | Unset): Emoji or short icon for the badge. Omitted unless set.
         cert_type (str | Unset): A type from the issuer's catalogue. Absent on a plain standing cert and on every badge.
     """
 
-    subject_kind: str | Unset = UNSET
-    issuer_pubkey: str | Unset = UNSET
-    issuer_url: str | Unset = UNSET
-    subject_pubkey: str | Unset = UNSET
-    member_since: int | Unset = UNSET
-    standing: CertPayloadStanding | Unset = UNSET
-    pow_level: int | None | Unset = UNSET
-    issued_at: int | Unset = UNSET
-    expires_at: int | Unset = UNSET
-    capabilities: list[str] | Unset = UNSET
+    subject_kind: str
+    issuer_pubkey: str
+    issuer_url: str
+    subject_pubkey: str
+    member_since: int
+    standing: CertPayloadStanding
+    pow_level: int | None
+    issued_at: int
+    expires_at: int
+    capabilities: list[str]
     label: str | Unset = UNSET
     description: str | Unset = UNSET
     icon: str | Unset = UNSET
@@ -60,23 +60,16 @@ class CertPayload:
 
         member_since = self.member_since
 
-        standing: str | Unset = UNSET
-        if not isinstance(self.standing, Unset):
-            standing = self.standing.value
+        standing = self.standing.value
 
-        pow_level: int | None | Unset
-        if isinstance(self.pow_level, Unset):
-            pow_level = UNSET
-        else:
-            pow_level = self.pow_level
+        pow_level: int | None
+        pow_level = self.pow_level
 
         issued_at = self.issued_at
 
         expires_at = self.expires_at
 
-        capabilities: list[str] | Unset = UNSET
-        if not isinstance(self.capabilities, Unset):
-            capabilities = self.capabilities
+        capabilities = self.capabilities
 
         label = self.label
 
@@ -88,27 +81,20 @@ class CertPayload:
 
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
-        field_dict.update({})
-        if subject_kind is not UNSET:
-            field_dict["subject_kind"] = subject_kind
-        if issuer_pubkey is not UNSET:
-            field_dict["issuer_pubkey"] = issuer_pubkey
-        if issuer_url is not UNSET:
-            field_dict["issuer_url"] = issuer_url
-        if subject_pubkey is not UNSET:
-            field_dict["subject_pubkey"] = subject_pubkey
-        if member_since is not UNSET:
-            field_dict["member_since"] = member_since
-        if standing is not UNSET:
-            field_dict["standing"] = standing
-        if pow_level is not UNSET:
-            field_dict["pow_level"] = pow_level
-        if issued_at is not UNSET:
-            field_dict["issued_at"] = issued_at
-        if expires_at is not UNSET:
-            field_dict["expires_at"] = expires_at
-        if capabilities is not UNSET:
-            field_dict["capabilities"] = capabilities
+        field_dict.update(
+            {
+                "subject_kind": subject_kind,
+                "issuer_pubkey": issuer_pubkey,
+                "issuer_url": issuer_url,
+                "subject_pubkey": subject_pubkey,
+                "member_since": member_since,
+                "standing": standing,
+                "pow_level": pow_level,
+                "issued_at": issued_at,
+                "expires_at": expires_at,
+                "capabilities": capabilities,
+            }
+        )
         if label is not UNSET:
             field_dict["label"] = label
         if description is not UNSET:
@@ -123,37 +109,30 @@ class CertPayload:
     @classmethod
     def from_dict(cls, src_dict: Mapping[str, Any]) -> Self:
         d = dict(src_dict)
-        subject_kind = d.pop("subject_kind", UNSET)
+        subject_kind = d.pop("subject_kind")
 
-        issuer_pubkey = d.pop("issuer_pubkey", UNSET)
+        issuer_pubkey = d.pop("issuer_pubkey")
 
-        issuer_url = d.pop("issuer_url", UNSET)
+        issuer_url = d.pop("issuer_url")
 
-        subject_pubkey = d.pop("subject_pubkey", UNSET)
+        subject_pubkey = d.pop("subject_pubkey")
 
-        member_since = d.pop("member_since", UNSET)
+        member_since = d.pop("member_since")
 
-        _standing = d.pop("standing", UNSET)
-        standing: CertPayloadStanding | Unset
-        if isinstance(_standing, Unset):
-            standing = UNSET
-        else:
-            standing = CertPayloadStanding(_standing)
+        standing = CertPayloadStanding(d.pop("standing"))
 
-        def _parse_pow_level(data: object) -> int | None | Unset:
+        def _parse_pow_level(data: object) -> int | None:
             if data is None:
                 return data
-            if isinstance(data, Unset):
-                return data
-            return cast(int | None | Unset, data)
+            return cast(int | None, data)
 
-        pow_level = _parse_pow_level(d.pop("pow_level", UNSET))
+        pow_level = _parse_pow_level(d.pop("pow_level"))
 
-        issued_at = d.pop("issued_at", UNSET)
+        issued_at = d.pop("issued_at")
 
-        expires_at = d.pop("expires_at", UNSET)
+        expires_at = d.pop("expires_at")
 
-        capabilities = cast(list[str], d.pop("capabilities", UNSET))
+        capabilities = cast(list[str], d.pop("capabilities"))
 
         label = d.pop("label", UNSET)
 

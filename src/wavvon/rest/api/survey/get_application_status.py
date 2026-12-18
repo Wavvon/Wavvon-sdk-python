@@ -5,9 +5,7 @@ import httpx
 
 from ... import errors
 from ...client import AuthenticatedClient, Client
-from ...models.get_application_status_response_200 import (
-    GetApplicationStatusResponse200,
-)
+from ...models.application_status import ApplicationStatus
 from ...types import Response
 
 
@@ -23,9 +21,9 @@ def _get_kwargs() -> dict[str, Any]:
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> GetApplicationStatusResponse200 | None:
+) -> ApplicationStatus | None:
     if response.status_code == 200:
-        response_200 = GetApplicationStatusResponse200.from_dict(response.json())
+        response_200 = ApplicationStatus.from_dict(response.json())
 
         return response_200
 
@@ -37,7 +35,7 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Response[GetApplicationStatusResponse200]:
+) -> Response[ApplicationStatus]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -49,7 +47,7 @@ def _build_response(
 def sync_detailed(
     *,
     client: AuthenticatedClient | Client,
-) -> Response[GetApplicationStatusResponse200]:
+) -> Response[ApplicationStatus]:
     """Where the caller's application stands
 
     Raises:
@@ -57,7 +55,7 @@ def sync_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[GetApplicationStatusResponse200]
+        Response[ApplicationStatus]
     """
 
     kwargs = _get_kwargs()
@@ -72,7 +70,7 @@ def sync_detailed(
 def sync(
     *,
     client: AuthenticatedClient | Client,
-) -> GetApplicationStatusResponse200 | None:
+) -> ApplicationStatus | None:
     """Where the caller's application stands
 
     Raises:
@@ -80,7 +78,7 @@ def sync(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        GetApplicationStatusResponse200
+        ApplicationStatus
     """
 
     return sync_detailed(
@@ -91,7 +89,7 @@ def sync(
 async def asyncio_detailed(
     *,
     client: AuthenticatedClient | Client,
-) -> Response[GetApplicationStatusResponse200]:
+) -> Response[ApplicationStatus]:
     """Where the caller's application stands
 
     Raises:
@@ -99,7 +97,7 @@ async def asyncio_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[GetApplicationStatusResponse200]
+        Response[ApplicationStatus]
     """
 
     kwargs = _get_kwargs()
@@ -112,7 +110,7 @@ async def asyncio_detailed(
 async def asyncio(
     *,
     client: AuthenticatedClient | Client,
-) -> GetApplicationStatusResponse200 | None:
+) -> ApplicationStatus | None:
     """Where the caller's application stands
 
     Raises:
@@ -120,7 +118,7 @@ async def asyncio(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        GetApplicationStatusResponse200
+        ApplicationStatus
     """
 
     return (

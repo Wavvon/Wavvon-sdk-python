@@ -6,8 +6,6 @@ from typing import Any, Self, TypeVar, cast
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
-from ..types import UNSET, Unset
-
 T = TypeVar("T", bound="Conversation")
 
 
@@ -15,18 +13,18 @@ T = TypeVar("T", bound="Conversation")
 class Conversation:
     """
     Attributes:
-        id (str | Unset):
-        conv_type (str | Unset):
-        members (list[str] | Unset):
-        created_at (int | Unset):
-        last_activity_at (int | Unset):
+        id (str):
+        conv_type (str):
+        members (list[str]):
+        created_at (int):
+        last_activity_at (int):
     """
 
-    id: str | Unset = UNSET
-    conv_type: str | Unset = UNSET
-    members: list[str] | Unset = UNSET
-    created_at: int | Unset = UNSET
-    last_activity_at: int | Unset = UNSET
+    id: str
+    conv_type: str
+    members: list[str]
+    created_at: int
+    last_activity_at: int
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -34,9 +32,7 @@ class Conversation:
 
         conv_type = self.conv_type
 
-        members: list[str] | Unset = UNSET
-        if not isinstance(self.members, Unset):
-            members = self.members
+        members = self.members
 
         created_at = self.created_at
 
@@ -44,32 +40,30 @@ class Conversation:
 
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
-        field_dict.update({})
-        if id is not UNSET:
-            field_dict["id"] = id
-        if conv_type is not UNSET:
-            field_dict["conv_type"] = conv_type
-        if members is not UNSET:
-            field_dict["members"] = members
-        if created_at is not UNSET:
-            field_dict["created_at"] = created_at
-        if last_activity_at is not UNSET:
-            field_dict["last_activity_at"] = last_activity_at
+        field_dict.update(
+            {
+                "id": id,
+                "conv_type": conv_type,
+                "members": members,
+                "created_at": created_at,
+                "last_activity_at": last_activity_at,
+            }
+        )
 
         return field_dict
 
     @classmethod
     def from_dict(cls, src_dict: Mapping[str, Any]) -> Self:
         d = dict(src_dict)
-        id = d.pop("id", UNSET)
+        id = d.pop("id")
 
-        conv_type = d.pop("conv_type", UNSET)
+        conv_type = d.pop("conv_type")
 
-        members = cast(list[str], d.pop("members", UNSET))
+        members = cast(list[str], d.pop("members"))
 
-        created_at = d.pop("created_at", UNSET)
+        created_at = d.pop("created_at")
 
-        last_activity_at = d.pop("last_activity_at", UNSET)
+        last_activity_at = d.pop("last_activity_at")
 
         conversation = cls(
             id=id,

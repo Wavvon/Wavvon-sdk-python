@@ -16,7 +16,7 @@ class AddStickerToPackJsonBody:
     """
     Attributes:
         sha256 (str):
-        name (str | Unset):
+        name (str | Unset): Cut to 32 characters by the hub.
     """
 
     sha256: str

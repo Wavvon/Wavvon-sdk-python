@@ -6,9 +6,7 @@ import httpx
 
 from ... import errors
 from ...client import AuthenticatedClient, Client
-from ...models.list_alliance_people_response_200_item import (
-    ListAlliancePeopleResponse200Item,
-)
+from ...models.alliance_person import AlliancePerson
 from ...types import UNSET, Response, Unset
 
 
@@ -46,14 +44,12 @@ def _get_kwargs(
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Any | list[ListAlliancePeopleResponse200Item] | None:
+) -> Any | list[AlliancePerson] | None:
     if response.status_code == 200:
         response_200 = []
         _response_200 = response.json()
         for response_200_item_data in _response_200:
-            response_200_item = ListAlliancePeopleResponse200Item.from_dict(
-                response_200_item_data
-            )
+            response_200_item = AlliancePerson.from_dict(response_200_item_data)
 
             response_200.append(response_200_item)
 
@@ -83,7 +79,7 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Response[Any | list[ListAlliancePeopleResponse200Item]]:
+) -> Response[Any | list[AlliancePerson]]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -100,7 +96,7 @@ def sync_detailed(
     q: str | Unset = UNSET,
     limit: int | Unset = UNSET,
     cursor: str | Unset = UNSET,
-) -> Response[Any | list[ListAlliancePeopleResponse200Item]]:
+) -> Response[Any | list[AlliancePerson]]:
     """Browse the opted-in members of one allied hub
 
      Alliance member discovery. Read-through: the owning hub answers from its
@@ -139,7 +135,7 @@ def sync_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[Any | list[ListAlliancePeopleResponse200Item]]
+        Response[Any | list[AlliancePerson]]
     """
 
     kwargs = _get_kwargs(
@@ -165,7 +161,7 @@ def sync(
     q: str | Unset = UNSET,
     limit: int | Unset = UNSET,
     cursor: str | Unset = UNSET,
-) -> Any | list[ListAlliancePeopleResponse200Item] | None:
+) -> Any | list[AlliancePerson] | None:
     """Browse the opted-in members of one allied hub
 
      Alliance member discovery. Read-through: the owning hub answers from its
@@ -204,7 +200,7 @@ def sync(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Any | list[ListAlliancePeopleResponse200Item]
+        Any | list[AlliancePerson]
     """
 
     return sync_detailed(
@@ -225,7 +221,7 @@ async def asyncio_detailed(
     q: str | Unset = UNSET,
     limit: int | Unset = UNSET,
     cursor: str | Unset = UNSET,
-) -> Response[Any | list[ListAlliancePeopleResponse200Item]]:
+) -> Response[Any | list[AlliancePerson]]:
     """Browse the opted-in members of one allied hub
 
      Alliance member discovery. Read-through: the owning hub answers from its
@@ -264,7 +260,7 @@ async def asyncio_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[Any | list[ListAlliancePeopleResponse200Item]]
+        Response[Any | list[AlliancePerson]]
     """
 
     kwargs = _get_kwargs(
@@ -288,7 +284,7 @@ async def asyncio(
     q: str | Unset = UNSET,
     limit: int | Unset = UNSET,
     cursor: str | Unset = UNSET,
-) -> Any | list[ListAlliancePeopleResponse200Item] | None:
+) -> Any | list[AlliancePerson] | None:
     """Browse the opted-in members of one allied hub
 
      Alliance member discovery. Read-through: the owning hub answers from its
@@ -327,7 +323,7 @@ async def asyncio(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Any | list[ListAlliancePeopleResponse200Item]
+        Any | list[AlliancePerson]
     """
 
     return (

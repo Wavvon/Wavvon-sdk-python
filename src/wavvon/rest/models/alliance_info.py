@@ -15,18 +15,18 @@ T = TypeVar("T", bound="AllianceInfo")
 class AllianceInfo:
     """
     Attributes:
-        id (str | Unset):
-        name (str | Unset):
-        created_by (str | Unset):
-        created_at (int | Unset):
+        id (str):
+        name (str):
+        created_by (str):
+        created_at (int):
         member_hub_names (list[str] | Unset): Names of the alliance's member hubs other than this one, oldest member
             first. Empty on a just-created alliance. Capability `links.names`.
     """
 
-    id: str | Unset = UNSET
-    name: str | Unset = UNSET
-    created_by: str | Unset = UNSET
-    created_at: int | Unset = UNSET
+    id: str
+    name: str
+    created_by: str
+    created_at: int
     member_hub_names: list[str] | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
@@ -45,15 +45,14 @@ class AllianceInfo:
 
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
-        field_dict.update({})
-        if id is not UNSET:
-            field_dict["id"] = id
-        if name is not UNSET:
-            field_dict["name"] = name
-        if created_by is not UNSET:
-            field_dict["created_by"] = created_by
-        if created_at is not UNSET:
-            field_dict["created_at"] = created_at
+        field_dict.update(
+            {
+                "id": id,
+                "name": name,
+                "created_by": created_by,
+                "created_at": created_at,
+            }
+        )
         if member_hub_names is not UNSET:
             field_dict["member_hub_names"] = member_hub_names
 
@@ -62,13 +61,13 @@ class AllianceInfo:
     @classmethod
     def from_dict(cls, src_dict: Mapping[str, Any]) -> Self:
         d = dict(src_dict)
-        id = d.pop("id", UNSET)
+        id = d.pop("id")
 
-        name = d.pop("name", UNSET)
+        name = d.pop("name")
 
-        created_by = d.pop("created_by", UNSET)
+        created_by = d.pop("created_by")
 
-        created_at = d.pop("created_at", UNSET)
+        created_at = d.pop("created_at")
 
         member_hub_names = cast(list[str], d.pop("member_hub_names", UNSET))
 

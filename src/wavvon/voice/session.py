@@ -1,11 +1,11 @@
 """A program in a voice channel (sdk-voice.md). It does exactly what the
 desktop and web clients do: voice signalling rides one chat WebSocket, the
 audio rides a WebRTC data channel, and every packet is sealed with a
-per-sender key wrapped to each listener's DH key.
+per-sender key wrapped to the device key each listener joined with.
 
 The module owns the mechanisms (key distribution and rotation, 20 ms pacing,
 the replay watermark, the proximity rate limit). It decides nothing for the
-program: mute, deafen, AFK moves and what to do with a changed DH key are
+program: mute, deafen, AFK moves and what to do with a changed device key are
 events and calls. Only a real interop constraint refuses input: an Opus packet
 that is not exactly 20 ms.
 
@@ -22,12 +22,8 @@ from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any
 
 from .. import _crypto as c
-from ..errors import (
-    DhKeyChangedError,
-    DhKeyUnsignedError,
-    RecipientHasNoKeyError,
-    WavvonError,
-)
+from ..devices import InvalidDeviceRecordError
+from ..errors import MasterChangedError, WavvonError
 from ._opus import FRAME_SAMPLES, OpusCodec, check_20ms
 from ._rtc import RtcSession, TransportError
 
@@ -45,7 +41,7 @@ STEP_TIMEOUT = 15.0
 # Datagrams must fit one QUIC packet; the clients keep to about this.
 MAX_PACKET = 1000
 
-_PER_PEER = (RecipientHasNoKeyError, DhKeyChangedError, DhKeyUnsignedError)
+_MAX_WAITING = 8
 
 
 # ---- events ----
@@ -56,6 +52,8 @@ class Participant:
     public_key: str
     sender_id: int
     display_name: str | None = None
+    device_id: str = ""
+    """The device this participant joined with; "" for a keyless join, to which nothing is wrapped."""
 
 
 @dataclass
@@ -151,9 +149,10 @@ class Rejoining:
 
 @dataclass
 class KeySkipped:
-    """A participant could not be given this program's key (no DH key published,
-    or a changed one), so it cannot hear the program. Also reports a peer whose
-    key could not be unwrapped for the same reason."""
+    """A participant could not be given this program's key (its device key
+    changed since it was pinned, or its master did), so it cannot hear the
+    program. Also reports a peer whose key could not be unwrapped for the same
+    reason."""
 
     public_key: str
     reason: str
@@ -263,7 +262,16 @@ def _participant(raw: Any) -> Participant | None:
     if not isinstance(pub, str) or not pub or sid is None:
         return None
     name = raw.get("display_name")
-    return Participant(pub, sid, name if isinstance(name, str) else None)
+    rec = _device_record(raw)
+    return Participant(pub, sid, name if isinstance(name, str) else None, rec["device_id"] if rec else "")
+
+
+def _device_record(raw: dict[str, Any]) -> dict[str, Any] | None:
+    """The record a participant joined with, as the hub relays it."""
+    r = raw.get("device_record")
+    if not isinstance(r, dict) or not isinstance(r.get("device_id"), str) or not r["device_id"]:
+        return None
+    return r
 
 
 def _participants(raw: Any) -> list[Participant]:
@@ -333,7 +341,15 @@ class Voice:
         self._last_send = self._loop.time()
         self._position: tuple[str, list[float]] | None = None
         self._last_position = self._loop.time() - POSITION_EVERY
-        self._dh: dict[str, bytes] = {}
+        self._devices = client.devices()
+        self._record: dict[str, Any] = {}
+        """This device's record, sent with every join."""
+        self._records: dict[str, dict[str, Any]] = {}
+        """The record each participant joined with, by pubkey."""
+        self._checked: dict[str, tuple[bytes, Exception | None]] = {}
+        """Each checked record, by pubkey/device_id: the device's DM key, or why it is skipped."""
+        self._waiting: dict[str, list[dict[str, Any] | None]] = {}
+        """Bundles (and key requests, None) that came before the record they need."""
 
     @classmethod
     async def join(
@@ -345,21 +361,24 @@ class Voice:
         music: bool = False,
         bitrate: int | None = None,
     ) -> Voice:
-        """Publishes the DH key, joins the channel's voice room and opens the audio
-        session. One room per client: the hub allows one per identity. `pcm` turns on
+        """Publishes the device key, joins the channel's voice room with its record
+        and opens the audio session. One room per client: the hub allows one per identity. `pcm` turns on
         PCM encode and decode (the opus extra); `music` and `bitrate` tune its encoder."""
         await client.require_capability("channels.voice")
         # Voice transport v3: a hub without it speaks only WebTransport, which
         # this SDK no longer carries.
         await client.require_capability("voice.webrtc")
-        # Without a published key nobody wraps a voice key to this program and it
+        # Keys are wrapped to the device that joined.
+        await client.require_capability("voice.devicekeys")
+        # Without a record nobody wraps a voice key to this program and it
         # cannot unwrap theirs: it would be deaf and mute.
-        await client.publish_dh_key()
+        record = await client.devices().ensure_published()
         codec = OpusCodec(music=music, bitrate=bitrate) if pcm else None
         # A socket of its own: the hub ties the room to the connection, so this
         # one carries voice and nothing else the program reads.
         stream = client.connect()
         v = cls(client, stream, codec, channel_id)
+        v._record = record
         stream.on("*", v._inbox.put_nowait)
         try:
             async with asyncio.timeout(STEP_TIMEOUT):
@@ -396,7 +415,7 @@ class Voice:
         """voice_join on an open socket: joined, audio connected, key offered. Used
         for the first join and again after every dropped socket."""
         async with asyncio.timeout(STEP_TIMEOUT):
-            await self._stream.send({"type": "voice_join", "channel_id": channel_id})
+            await self._stream.send({"type": "voice_join", "channel_id": channel_id, "device_record": self._record})
             joined: dict[str, Any] | None = None
             while joined is None:
                 ev = await self._inbox.get()
@@ -410,6 +429,11 @@ class Voice:
             await sess.close()
             raise VoiceError("sender_id out of range")
         parts = _participants(joined.get("participants"))
+        self._records, self._checked, self._waiting = {}, {}, {}
+        for x in joined.get("participants") or []:
+            rec = _device_record(x) if isinstance(x, dict) else None
+            if rec is not None:
+                self._records[str(x.get("public_key"))] = rec
         me = self._client.identity.public_key
         others = [p.public_key for p in parts if p.public_key != me]
         # The key id never goes back: a rejoin must not reuse a (sender, key_id)
@@ -457,40 +481,73 @@ class Voice:
             raise
         return sess, deferred
 
-    async def _dh_for(self, pub: str) -> bytes:
-        """A peer's DH key, looked up once per session: it is pinned, so a second
-        answer would be the same or a refusal."""
-        k = self._dh.get(pub)
-        if k is None:
-            k = self._dh[pub] = await self._client.peer_dh_key(pub)
-        return k
+    def _device_key(self, pub: str, device_id: str = "") -> tuple[bytes, Exception | None] | None:
+        """The DM key of the device `pub` joined with, after its record is
+        verified against the master pinned for `pub` and the key pinned for that
+        device; with why the peer is skipped, if it is. None when it joined
+        without one (or its join is not seen yet). `device_id`, when set, must
+        be the device that joined."""
+        rec = self._records.get(pub)
+        if rec is None:
+            return None
+        if device_id and device_id != rec["device_id"]:
+            return b"", VoiceError("the bundle names another device than the one that joined")
+        tag = f"{pub}/{rec['device_id']}"
+        hit = self._checked.get(tag)
+        if hit is not None:
+            return hit
+        out: tuple[bytes, Exception | None]
+        try:
+            use = self._devices.check_presented(pub, rec)
+        except (MasterChangedError, InvalidDeviceRecordError) as e:
+            out = (b"", e)
+        else:
+            if use:
+                out = (bytes.fromhex(rec["dh_pubkey_hex"]), None)
+            else:
+                out = (b"", VoiceError("the device's key changed since it was pinned"))
+        self._checked[tag] = out
+        return out
+
+    def _wait(self, pub: str, item: dict[str, Any] | None) -> None:
+        q = self._waiting.setdefault(pub, [])
+        q.append(item)
+        del q[:-_MAX_WAITING]
 
     def _offer(self, to: list[str]) -> None:
-        """Wraps the current sender key to each of `to` and sends one
-        voice_key_offer. A peer without a usable DH key is skipped and
-        reported, as every client does."""
+        """Wraps the current sender key to the device each of `to` joined with and
+        sends one voice_key_offer. A peer whose device key changed is skipped
+        and reported, as every client does; a keyless one gets nothing."""
         if to:
             self._spawn(self._do_offer(list(to), self._channel_id, self._own))
 
     async def _do_offer(self, to: list[str], channel: str, own: _OwnKey) -> None:
         bundles: list[dict[str, str]] = []
-        my_dh = self._client._dh_secret()
         for pub in to:
             try:
-                dh = await self._dh_for(pub)
-            except _PER_PEER as e:
-                self._emit(KeySkipped(pub, str(e), e))
-                continue
+                got = self._device_key(pub)
             except Exception as e:
                 self._fail(e)
                 return
-            nonce = os.urandom(12)
+            if got is None:
+                continue
+            dh, skip = got
+            if skip is not None:
+                self._emit(KeySkipped(pub, str(skip), skip))
+                continue
             try:
-                ct = c.voice_key_wrap(my_dh, dh, channel, own.key, own.salt, own.key_id, nonce)
+                ct, nonce = self._devices.voice_key_wrap(dh, channel, own.key, own.salt, own.key_id)
             except ValueError as e:
                 self._fail(e)
                 continue
-            bundles.append({"recipient_pubkey": pub, "ciphertext_hex": ct.hex(), "nonce_hex": nonce.hex()})
+            bundles.append(
+                {
+                    "recipient_pubkey": pub,
+                    "recipient_device_id": self._records[pub]["device_id"],
+                    "ciphertext_hex": ct.hex(),
+                    "nonce_hex": nonce.hex(),
+                }
+            )
         if not bundles:
             return
         try:
@@ -500,25 +557,29 @@ class Voice:
 
     def _unwrap(self, m: dict[str, Any]) -> None:
         frm, channel = str(m.get("from_pubkey") or ""), self._channel_id
+        # A bundle wrapped to another of this user's devices is not ours.
+        if m.get("recipient_device_id") != self._record.get("device_id"):
+            return
         try:
             ct, nonce = bytes.fromhex(str(m.get("ciphertext_hex"))), bytes.fromhex(str(m.get("nonce_hex")))
         except ValueError:
             return
         if len(nonce) != 12:
             return
-        self._spawn(self._do_unwrap(frm, channel, ct, nonce))
-
-    async def _do_unwrap(self, frm: str, channel: str, ct: bytes, nonce: bytes) -> None:
         try:
-            dh = await self._dh_for(frm)
-        except _PER_PEER as e:
-            self._emit(KeySkipped(frm, str(e), e))
-            return
+            got = self._device_key(frm, str(m.get("sender_device_id") or ""))
         except Exception as e:
             self._fail(e)
             return
+        if got is None:
+            self._wait(frm, m)
+            return
+        dh, skip = got
+        if skip is not None:
+            self._emit(KeySkipped(frm, str(skip), skip))
+            return
         try:
-            key, salt, key_id = c.voice_key_unwrap(self._client._dh_secret(), dh, channel, ct, nonce)
+            key, salt, key_id = self._devices.voice_key_unwrap(dh, channel, ct, nonce)
         except (c.DecryptionError, ValueError):
             return  # a bundle that does not open is dropped: there is no key to use
         # A new key for this pair restarts its counter.
@@ -580,7 +641,17 @@ class Voice:
     def _handle_voice(self, t: str, m: dict[str, Any]) -> None:
         me = self._client.identity.public_key
         if t == "voice_participant_joined":
-            p = _participant(m.get("participant"))
+            raw = m.get("participant")
+            rec = _device_record(raw) if isinstance(raw, dict) else None
+            if isinstance(raw, dict) and rec is not None:
+                pub = str(raw.get("public_key") or "")
+                self._records[pub] = rec
+                for item in self._waiting.pop(pub, []):
+                    if item is None:
+                        self._offer([pub])
+                    else:
+                        self._unwrap(item)
+            p = _participant(raw)
             if p is not None:
                 self._roster[p.sender_id] = p
                 self._emit(Roster(self._roster_list()))
@@ -593,25 +664,39 @@ class Voice:
                         del self._marks[mk]
             for rk in [rk for rk in self._remote if rk[0] == left]:
                 del self._remote[rk]
+            self._records.pop(str(left), None)
+            self._waiting.pop(str(left), None)
             # Whoever left kept the key: a new one for the rest.
             self._rotate_key()
             self._emit(Roster(self._roster_list()))
             self._offer([p.public_key for p in self._roster.values() if p.public_key != me])
         elif t == "voice_roster_update":
-            self._roster = {p.sender_id: p for p in _participants(m.get("participants"))}
+            old = self._roster
+            self._roster = {}
+            for p in _participants(m.get("participants")):
+                if not p.device_id and p.sender_id in old:
+                    p.device_id = old[p.sender_id].device_id
+                self._roster[p.sender_id] = p
             self._emit(Roster(self._roster_list()))
         elif t == "voice_participant_speaking":
             self._emit(Speaking(str(m.get("public_key") or ""), bool(m.get("speaking"))))
         elif t == "voice_key_request":
             newcomer, new_id = str(m.get("new_pubkey") or ""), _u16(m, "new_sender_id")
+            device_id = str(m.get("new_device_id") or "")
             if new_id is not None and new_id not in self._roster:
-                self._roster[new_id] = Participant(newcomer, new_id)
-            if newcomer and newcomer != me:
-                self._offer([newcomer])
+                self._roster[new_id] = Participant(newcomer, new_id, None, device_id)
+            if newcomer and newcomer != me and device_id:
+                joined_with = self._records.get(newcomer, {}).get("device_id")
+                if joined_with == device_id:
+                    self._offer([newcomer])
+                else:
+                    self._wait(newcomer, None)
         elif t == "voice_key_received":
             from_id = _u16(m, "from_sender_id")
             if from_id is not None and from_id not in self._roster:
-                self._roster[from_id] = Participant(str(m.get("from_pubkey") or ""), from_id)
+                self._roster[from_id] = Participant(
+                    str(m.get("from_pubkey") or ""), from_id, None, str(m.get("sender_device_id") or "")
+                )
             self._unwrap(m)
         elif t == "voice_talk_granted":
             if m.get("public_key") == me:

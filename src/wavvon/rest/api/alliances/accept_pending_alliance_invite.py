@@ -9,6 +9,7 @@ from ...client import AuthenticatedClient, Client
 from ...models.accept_pending_alliance_invite_body import (
     AcceptPendingAllianceInviteBody,
 )
+from ...models.alliance_detail import AllianceDetail
 from ...types import Response
 
 
@@ -36,9 +37,11 @@ def _get_kwargs(
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Any | None:
+) -> AllianceDetail | None:
     if response.status_code == 200:
-        return None
+        response_200 = AllianceDetail.from_dict(response.json())
+
+        return response_200
 
     if client.raise_on_unexpected_status:
         raise errors.UnexpectedStatus(response.status_code, response.content)
@@ -48,7 +51,7 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Response[Any]:
+) -> Response[AllianceDetail]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -62,7 +65,7 @@ def sync_detailed(
     *,
     client: AuthenticatedClient | Client,
     body: AcceptPendingAllianceInviteBody,
-) -> Response[Any]:
+) -> Response[AllianceDetail]:
     """Accept a pending alliance invite (manage_hub)
 
     Args:
@@ -74,7 +77,7 @@ def sync_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[Any]
+        Response[AllianceDetail]
     """
 
     kwargs = _get_kwargs(
@@ -89,12 +92,12 @@ def sync_detailed(
     return _build_response(client=client, response=response)
 
 
-async def asyncio_detailed(
+def sync(
     invite_id: str,
     *,
     client: AuthenticatedClient | Client,
     body: AcceptPendingAllianceInviteBody,
-) -> Response[Any]:
+) -> AllianceDetail | None:
     """Accept a pending alliance invite (manage_hub)
 
     Args:
@@ -106,7 +109,34 @@ async def asyncio_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[Any]
+        AllianceDetail
+    """
+
+    return sync_detailed(
+        invite_id=invite_id,
+        client=client,
+        body=body,
+    ).parsed
+
+
+async def asyncio_detailed(
+    invite_id: str,
+    *,
+    client: AuthenticatedClient | Client,
+    body: AcceptPendingAllianceInviteBody,
+) -> Response[AllianceDetail]:
+    """Accept a pending alliance invite (manage_hub)
+
+    Args:
+        invite_id (str):
+        body (AcceptPendingAllianceInviteBody):
+
+    Raises:
+        errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
+        httpx.TimeoutException: If the request takes longer than Client.timeout.
+
+    Returns:
+        Response[AllianceDetail]
     """
 
     kwargs = _get_kwargs(
@@ -117,3 +147,32 @@ async def asyncio_detailed(
     response = await client.get_async_httpx_client().request(**kwargs)
 
     return _build_response(client=client, response=response)
+
+
+async def asyncio(
+    invite_id: str,
+    *,
+    client: AuthenticatedClient | Client,
+    body: AcceptPendingAllianceInviteBody,
+) -> AllianceDetail | None:
+    """Accept a pending alliance invite (manage_hub)
+
+    Args:
+        invite_id (str):
+        body (AcceptPendingAllianceInviteBody):
+
+    Raises:
+        errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
+        httpx.TimeoutException: If the request takes longer than Client.timeout.
+
+    Returns:
+        AllianceDetail
+    """
+
+    return (
+        await asyncio_detailed(
+            invite_id=invite_id,
+            client=client,
+            body=body,
+        )
+    ).parsed

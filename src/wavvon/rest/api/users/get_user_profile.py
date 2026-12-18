@@ -6,7 +6,7 @@ import httpx
 
 from ... import errors
 from ...client import AuthenticatedClient, Client
-from ...models.get_user_profile_response_200 import GetUserProfileResponse200
+from ...models.user_profile import UserProfile
 from ...types import Response
 
 
@@ -26,9 +26,9 @@ def _get_kwargs(
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> GetUserProfileResponse200 | None:
+) -> UserProfile | None:
     if response.status_code == 200:
-        response_200 = GetUserProfileResponse200.from_dict(response.json())
+        response_200 = UserProfile.from_dict(response.json())
 
         return response_200
 
@@ -40,7 +40,7 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Response[GetUserProfileResponse200]:
+) -> Response[UserProfile]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -53,7 +53,7 @@ def sync_detailed(
     pubkey: str,
     *,
     client: AuthenticatedClient | Client,
-) -> Response[GetUserProfileResponse200]:
+) -> Response[UserProfile]:
     """Get a user's hub profile (roles + badges)
 
     Args:
@@ -64,7 +64,7 @@ def sync_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[GetUserProfileResponse200]
+        Response[UserProfile]
     """
 
     kwargs = _get_kwargs(
@@ -82,7 +82,7 @@ def sync(
     pubkey: str,
     *,
     client: AuthenticatedClient | Client,
-) -> GetUserProfileResponse200 | None:
+) -> UserProfile | None:
     """Get a user's hub profile (roles + badges)
 
     Args:
@@ -93,7 +93,7 @@ def sync(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        GetUserProfileResponse200
+        UserProfile
     """
 
     return sync_detailed(
@@ -106,7 +106,7 @@ async def asyncio_detailed(
     pubkey: str,
     *,
     client: AuthenticatedClient | Client,
-) -> Response[GetUserProfileResponse200]:
+) -> Response[UserProfile]:
     """Get a user's hub profile (roles + badges)
 
     Args:
@@ -117,7 +117,7 @@ async def asyncio_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[GetUserProfileResponse200]
+        Response[UserProfile]
     """
 
     kwargs = _get_kwargs(
@@ -133,7 +133,7 @@ async def asyncio(
     pubkey: str,
     *,
     client: AuthenticatedClient | Client,
-) -> GetUserProfileResponse200 | None:
+) -> UserProfile | None:
     """Get a user's hub profile (roles + badges)
 
     Args:
@@ -144,7 +144,7 @@ async def asyncio(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        GetUserProfileResponse200
+        UserProfile
     """
 
     return (

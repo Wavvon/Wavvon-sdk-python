@@ -5,9 +5,7 @@ import httpx
 
 from ... import errors
 from ...client import AuthenticatedClient, Client
-from ...models.list_sticker_blocklist_response_200_item import (
-    ListStickerBlocklistResponse200Item,
-)
+from ...models.blocked_sticker import BlockedSticker
 from ...types import UNSET, Response, Unset
 
 
@@ -36,14 +34,12 @@ def _get_kwargs(
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Any | list[ListStickerBlocklistResponse200Item] | None:
+) -> Any | list[BlockedSticker] | None:
     if response.status_code == 200:
         response_200 = []
         _response_200 = response.json()
         for response_200_item_data in _response_200:
-            response_200_item = ListStickerBlocklistResponse200Item.from_dict(
-                response_200_item_data
-            )
+            response_200_item = BlockedSticker.from_dict(response_200_item_data)
 
             response_200.append(response_200_item)
 
@@ -61,7 +57,7 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Response[Any | list[ListStickerBlocklistResponse200Item]]:
+) -> Response[Any | list[BlockedSticker]]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -75,7 +71,7 @@ def sync_detailed(
     client: AuthenticatedClient | Client,
     limit: int | Unset = 100,
     cursor: str | Unset = UNSET,
-) -> Response[Any | list[ListStickerBlocklistResponse200Item]]:
+) -> Response[Any | list[BlockedSticker]]:
     """Blocked hashes, newest first (stickers.moderate)
 
     Args:
@@ -87,7 +83,7 @@ def sync_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[Any | list[ListStickerBlocklistResponse200Item]]
+        Response[Any | list[BlockedSticker]]
     """
 
     kwargs = _get_kwargs(
@@ -107,7 +103,7 @@ def sync(
     client: AuthenticatedClient | Client,
     limit: int | Unset = 100,
     cursor: str | Unset = UNSET,
-) -> Any | list[ListStickerBlocklistResponse200Item] | None:
+) -> Any | list[BlockedSticker] | None:
     """Blocked hashes, newest first (stickers.moderate)
 
     Args:
@@ -119,7 +115,7 @@ def sync(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Any | list[ListStickerBlocklistResponse200Item]
+        Any | list[BlockedSticker]
     """
 
     return sync_detailed(
@@ -134,7 +130,7 @@ async def asyncio_detailed(
     client: AuthenticatedClient | Client,
     limit: int | Unset = 100,
     cursor: str | Unset = UNSET,
-) -> Response[Any | list[ListStickerBlocklistResponse200Item]]:
+) -> Response[Any | list[BlockedSticker]]:
     """Blocked hashes, newest first (stickers.moderate)
 
     Args:
@@ -146,7 +142,7 @@ async def asyncio_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[Any | list[ListStickerBlocklistResponse200Item]]
+        Response[Any | list[BlockedSticker]]
     """
 
     kwargs = _get_kwargs(
@@ -164,7 +160,7 @@ async def asyncio(
     client: AuthenticatedClient | Client,
     limit: int | Unset = 100,
     cursor: str | Unset = UNSET,
-) -> Any | list[ListStickerBlocklistResponse200Item] | None:
+) -> Any | list[BlockedSticker] | None:
     """Blocked hashes, newest first (stickers.moderate)
 
     Args:
@@ -176,7 +172,7 @@ async def asyncio(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Any | list[ListStickerBlocklistResponse200Item]
+        Any | list[BlockedSticker]
     """
 
     return (

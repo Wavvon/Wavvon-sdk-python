@@ -16,18 +16,23 @@ class WebhookSubscriptionDto:
     """
     Attributes:
         event (str):
-        channels (list[str] | Unset):
+        channels (list[str] | None | Unset): `null`, absent or `[]`: the whole hub, which `message.*` events refuse.
     """
 
     event: str
-    channels: list[str] | Unset = UNSET
+    channels: list[str] | None | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
         event = self.event
 
-        channels: list[str] | Unset = UNSET
-        if not isinstance(self.channels, Unset):
+        channels: list[str] | None | Unset
+        if isinstance(self.channels, Unset):
+            channels = UNSET
+        elif isinstance(self.channels, list):
+            channels = self.channels
+
+        else:
             channels = self.channels
 
         field_dict: dict[str, Any] = {}
@@ -47,7 +52,22 @@ class WebhookSubscriptionDto:
         d = dict(src_dict)
         event = d.pop("event")
 
-        channels = cast(list[str], d.pop("channels", UNSET))
+        def _parse_channels(data: object) -> list[str] | None | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            try:
+                if not isinstance(data, list):
+                    raise TypeError()
+                channels_type_0 = cast(list[str], data)
+
+                return channels_type_0
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            return cast(list[str] | None | Unset, data)
+
+        channels = _parse_channels(d.pop("channels", UNSET))
 
         webhook_subscription_dto = cls(
             event=event,

@@ -62,7 +62,8 @@ def sync_detailed(
     when the widget is updated or deleted). `/widget/{id}` is script-free HTML whose Content-Security-
     Policy allows any site to frame it (`default-src 'none'; style-src 'unsafe-inline'; img-src data:
     'self'; frame-ancestors *`). `/widget/{id}.json` is the same widget's data, served with `Access-
-    Control-Allow-Origin: *`. A deleted or unknown id answers 404 on both. Capability `hub.widgets`.
+    Control-Allow-Origin: *`. A deleted or unknown id answers 404 on both. The page's own words are
+    English; the widget's labels replace them. Capability `hub.widgets`.
 
     Args:
         id (str):
@@ -97,7 +98,8 @@ def sync(
     when the widget is updated or deleted). `/widget/{id}` is script-free HTML whose Content-Security-
     Policy allows any site to frame it (`default-src 'none'; style-src 'unsafe-inline'; img-src data:
     'self'; frame-ancestors *`). `/widget/{id}.json` is the same widget's data, served with `Access-
-    Control-Allow-Origin: *`. A deleted or unknown id answers 404 on both. Capability `hub.widgets`.
+    Control-Allow-Origin: *`. A deleted or unknown id answers 404 on both. The page's own words are
+    English; the widget's labels replace them. Capability `hub.widgets`.
 
     Args:
         id (str):
@@ -127,7 +129,8 @@ async def asyncio_detailed(
     when the widget is updated or deleted). `/widget/{id}` is script-free HTML whose Content-Security-
     Policy allows any site to frame it (`default-src 'none'; style-src 'unsafe-inline'; img-src data:
     'self'; frame-ancestors *`). `/widget/{id}.json` is the same widget's data, served with `Access-
-    Control-Allow-Origin: *`. A deleted or unknown id answers 404 on both. Capability `hub.widgets`.
+    Control-Allow-Origin: *`. A deleted or unknown id answers 404 on both. The page's own words are
+    English; the widget's labels replace them. Capability `hub.widgets`.
 
     Args:
         id (str):
@@ -160,7 +163,8 @@ async def asyncio(
     when the widget is updated or deleted). `/widget/{id}` is script-free HTML whose Content-Security-
     Policy allows any site to frame it (`default-src 'none'; style-src 'unsafe-inline'; img-src data:
     'self'; frame-ancestors *`). `/widget/{id}.json` is the same widget's data, served with `Access-
-    Control-Allow-Origin: *`. A deleted or unknown id answers 404 on both. Capability `hub.widgets`.
+    Control-Allow-Origin: *`. A deleted or unknown id answers 404 on both. The page's own words are
+    English; the widget's labels replace them. Capability `hub.widgets`.
 
     Args:
         id (str):

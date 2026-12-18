@@ -20,9 +20,10 @@ class CreateRoleBody:
         priority (int):
         display_separately (bool | Unset):
         mentionable (bool | Unset):  Default: False.
-        color (str | Unset):
-        icon (str | Unset):
-        category_id (str | Unset):
+        talk_power (int | Unset): Refused with 400 outside 0 to 1,000,000. Capability `roles.talkpower`. Default: 0.
+        color (None | str | Unset):
+        icon (None | str | Unset):
+        category_id (None | str | Unset):
     """
 
     name: str
@@ -30,9 +31,10 @@ class CreateRoleBody:
     priority: int
     display_separately: bool | Unset = UNSET
     mentionable: bool | Unset = False
-    color: str | Unset = UNSET
-    icon: str | Unset = UNSET
-    category_id: str | Unset = UNSET
+    talk_power: int | Unset = 0
+    color: None | str | Unset = UNSET
+    icon: None | str | Unset = UNSET
+    category_id: None | str | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -46,11 +48,25 @@ class CreateRoleBody:
 
         mentionable = self.mentionable
 
-        color = self.color
+        talk_power = self.talk_power
 
-        icon = self.icon
+        color: None | str | Unset
+        if isinstance(self.color, Unset):
+            color = UNSET
+        else:
+            color = self.color
 
-        category_id = self.category_id
+        icon: None | str | Unset
+        if isinstance(self.icon, Unset):
+            icon = UNSET
+        else:
+            icon = self.icon
+
+        category_id: None | str | Unset
+        if isinstance(self.category_id, Unset):
+            category_id = UNSET
+        else:
+            category_id = self.category_id
 
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
@@ -65,6 +81,8 @@ class CreateRoleBody:
             field_dict["display_separately"] = display_separately
         if mentionable is not UNSET:
             field_dict["mentionable"] = mentionable
+        if talk_power is not UNSET:
+            field_dict["talk_power"] = talk_power
         if color is not UNSET:
             field_dict["color"] = color
         if icon is not UNSET:
@@ -87,11 +105,34 @@ class CreateRoleBody:
 
         mentionable = d.pop("mentionable", UNSET)
 
-        color = d.pop("color", UNSET)
+        talk_power = d.pop("talk_power", UNSET)
 
-        icon = d.pop("icon", UNSET)
+        def _parse_color(data: object) -> None | str | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(None | str | Unset, data)
 
-        category_id = d.pop("category_id", UNSET)
+        color = _parse_color(d.pop("color", UNSET))
+
+        def _parse_icon(data: object) -> None | str | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(None | str | Unset, data)
+
+        icon = _parse_icon(d.pop("icon", UNSET))
+
+        def _parse_category_id(data: object) -> None | str | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(None | str | Unset, data)
+
+        category_id = _parse_category_id(d.pop("category_id", UNSET))
 
         create_role_body = cls(
             name=name,
@@ -99,6 +140,7 @@ class CreateRoleBody:
             priority=priority,
             display_separately=display_separately,
             mentionable=mentionable,
+            talk_power=talk_power,
             color=color,
             icon=icon,
             category_id=category_id,

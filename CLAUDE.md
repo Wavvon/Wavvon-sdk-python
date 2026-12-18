@@ -36,12 +36,24 @@ GitHub Actions workflow files: explain choices in the commit message.
    registration, polling, `ok()`; `pager.py`; `events.py` the WebSocket stream
    and frame TypedDicts; `webhooks.py` dispatch and outgoing-webhook
    verification, reply TypedDicts, the framework-agnostic handler and `to_asgi`;
-   `wire.py` DM/DH signing bytes; `_crypto.py` the pure key derivations and
-   AEADs; `store.py` the `StateStore` (in-memory default); `dhkey.py` publish,
-   verify and pin; `dm.py` E2E DMs (`client.dms()`); `voice/` voice
+   `wire.py` signing bytes, verification and builders of the DM envelope v3
+   and the multi-device records; `_crypto.py` the pure key derivations and
+   AEADs; `store.py` the `StateStore` (in-memory default); `devices.py`
+   (`client.devices()`, multi-device-dms.md: this install's random device
+   key, the self-cert, the home hub designation, publication, use reports,
+   the idle setting, verified device lists, master and device pins and their
+   notices); `dm.py` E2E DMs (`client.dms()`: envelope v3 sealed once and
+   wrapped per device through one double ratchet per pair of devices, the
+   409 `devices_changed` retry); `_kept.py` the only place read and sent
+   plaintext is stored. The seed is the account entropy: the signing key is
+   subkey 0 and the master is derived from it (`wavvon/master/v1`). There is
+   no pairing, so no history transfer. `voice/` voice
    (`client.join_voice()`): `session.py` the room, `_rtc.py` the WebRTC
    data channel over aiortc (voice-transport-v3.md), `_opus.py` the 20 ms check and the optional
-   opuslib codec.
+   opuslib codec. Voice keys are wrapped to the device each participant
+   joined with (`device_record` on `voice_join`); a bundle or key request
+   that arrives before that record is held until the participant's join is
+   seen.
 3. **Conformance** - `tests/test_conformance.py` reads Wavvon-server
    `crates/identity/wire-vectors.json` (default `../../server/...` relative
    to the working directory, or `WAVVON_WIRE_VECTORS`). Strings starting with
@@ -73,10 +85,13 @@ GitHub Actions workflow files: explain choices in the commit message.
 - **Never send the seed** or any private key anywhere. Never invent a wire
   format: signed bytes come from wire-format.md and the vectors; a new one is
   a server-side change first. Never model a bot as an account or send
-  `is_bot`. No pairing or home hub. E2E DMs (`dm.py`) never fall back to
-  plaintext; a changed DH key is an error until the program accepts it. Voice sends only
-  exactly-20 ms Opus and decides nothing for the program (mute, AFK moves and a
-  changed DH key are events and calls).
+  `is_bot`. No pairing. A program names the hub it reached as its home hub
+  and publishes its device record there before its first DM or voice join
+  (multi-device-dms-plan.md section 3). E2E DMs (`dm.py`) never fall back to
+  plaintext; another master behind a peer blocks the conversation and a
+  changed device key blocks that device until the program accepts it. Voice
+  sends only exactly-20 ms Opus and decides nothing for the program (mute,
+  AFK moves and a changed device key are events and calls).
 - **Events that arrive while `voice_rtc_answer` is awaited are replayed** after
   the join: a dropped `voice_key_received` there leaves a listener deaf to that
   speaker.

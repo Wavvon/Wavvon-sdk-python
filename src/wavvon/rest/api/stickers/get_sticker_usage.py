@@ -5,7 +5,7 @@ import httpx
 
 from ... import errors
 from ...client import AuthenticatedClient, Client
-from ...models.get_sticker_usage_response_200 import GetStickerUsageResponse200
+from ...models.sticker_usage import StickerUsage
 from ...types import Response
 
 
@@ -21,9 +21,9 @@ def _get_kwargs() -> dict[str, Any]:
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Any | GetStickerUsageResponse200 | None:
+) -> Any | StickerUsage | None:
     if response.status_code == 200:
-        response_200 = GetStickerUsageResponse200.from_dict(response.json())
+        response_200 = StickerUsage.from_dict(response.json())
 
         return response_200
 
@@ -39,7 +39,7 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Response[Any | GetStickerUsageResponse200]:
+) -> Response[Any | StickerUsage]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -51,7 +51,7 @@ def _build_response(
 def sync_detailed(
     *,
     client: AuthenticatedClient | Client,
-) -> Response[Any | GetStickerUsageResponse200]:
+) -> Response[Any | StickerUsage]:
     """Both disk budgets against their caps (stickers.moderate)
 
     Raises:
@@ -59,7 +59,7 @@ def sync_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[Any | GetStickerUsageResponse200]
+        Response[Any | StickerUsage]
     """
 
     kwargs = _get_kwargs()
@@ -74,7 +74,7 @@ def sync_detailed(
 def sync(
     *,
     client: AuthenticatedClient | Client,
-) -> Any | GetStickerUsageResponse200 | None:
+) -> Any | StickerUsage | None:
     """Both disk budgets against their caps (stickers.moderate)
 
     Raises:
@@ -82,7 +82,7 @@ def sync(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Any | GetStickerUsageResponse200
+        Any | StickerUsage
     """
 
     return sync_detailed(
@@ -93,7 +93,7 @@ def sync(
 async def asyncio_detailed(
     *,
     client: AuthenticatedClient | Client,
-) -> Response[Any | GetStickerUsageResponse200]:
+) -> Response[Any | StickerUsage]:
     """Both disk budgets against their caps (stickers.moderate)
 
     Raises:
@@ -101,7 +101,7 @@ async def asyncio_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[Any | GetStickerUsageResponse200]
+        Response[Any | StickerUsage]
     """
 
     kwargs = _get_kwargs()
@@ -114,7 +114,7 @@ async def asyncio_detailed(
 async def asyncio(
     *,
     client: AuthenticatedClient | Client,
-) -> Any | GetStickerUsageResponse200 | None:
+) -> Any | StickerUsage | None:
     """Both disk budgets against their caps (stickers.moderate)
 
     Raises:
@@ -122,7 +122,7 @@ async def asyncio(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Any | GetStickerUsageResponse200
+        Any | StickerUsage
     """
 
     return (

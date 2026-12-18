@@ -17,7 +17,7 @@ class EnsureChannelStickerBody:
     Attributes:
         sha256 (str):
         origin_hub_url (str):
-        name (str | Unset):
+        name (str | Unset): Cut to 32 characters by the hub.
     """
 
     sha256: str

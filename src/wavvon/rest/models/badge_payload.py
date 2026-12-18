@@ -6,8 +6,6 @@ from typing import Any, Self, TypeVar, cast
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
-from ..types import UNSET, Unset
-
 T = TypeVar("T", bound="BadgePayload")
 
 
@@ -16,20 +14,20 @@ class BadgePayload:
     """Canonical badge payload signed by the issuing hub.
 
     Attributes:
-        issuer_pubkey (str | Unset):
-        issuer_url (str | Unset):
-        subject_pubkey (str | Unset):
-        label (str | Unset):
-        issued_at (str | Unset): ISO-8601 timestamp
-        expires_at (None | str | Unset):
+        issuer_pubkey (str):
+        issuer_url (str):
+        subject_pubkey (str):
+        label (str):
+        issued_at (str): ISO-8601 timestamp
+        expires_at (None | str):
     """
 
-    issuer_pubkey: str | Unset = UNSET
-    issuer_url: str | Unset = UNSET
-    subject_pubkey: str | Unset = UNSET
-    label: str | Unset = UNSET
-    issued_at: str | Unset = UNSET
-    expires_at: None | str | Unset = UNSET
+    issuer_pubkey: str
+    issuer_url: str
+    subject_pubkey: str
+    label: str
+    issued_at: str
+    expires_at: None | str
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -43,51 +41,43 @@ class BadgePayload:
 
         issued_at = self.issued_at
 
-        expires_at: None | str | Unset
-        if isinstance(self.expires_at, Unset):
-            expires_at = UNSET
-        else:
-            expires_at = self.expires_at
+        expires_at: None | str
+        expires_at = self.expires_at
 
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
-        field_dict.update({})
-        if issuer_pubkey is not UNSET:
-            field_dict["issuer_pubkey"] = issuer_pubkey
-        if issuer_url is not UNSET:
-            field_dict["issuer_url"] = issuer_url
-        if subject_pubkey is not UNSET:
-            field_dict["subject_pubkey"] = subject_pubkey
-        if label is not UNSET:
-            field_dict["label"] = label
-        if issued_at is not UNSET:
-            field_dict["issued_at"] = issued_at
-        if expires_at is not UNSET:
-            field_dict["expires_at"] = expires_at
+        field_dict.update(
+            {
+                "issuer_pubkey": issuer_pubkey,
+                "issuer_url": issuer_url,
+                "subject_pubkey": subject_pubkey,
+                "label": label,
+                "issued_at": issued_at,
+                "expires_at": expires_at,
+            }
+        )
 
         return field_dict
 
     @classmethod
     def from_dict(cls, src_dict: Mapping[str, Any]) -> Self:
         d = dict(src_dict)
-        issuer_pubkey = d.pop("issuer_pubkey", UNSET)
+        issuer_pubkey = d.pop("issuer_pubkey")
 
-        issuer_url = d.pop("issuer_url", UNSET)
+        issuer_url = d.pop("issuer_url")
 
-        subject_pubkey = d.pop("subject_pubkey", UNSET)
+        subject_pubkey = d.pop("subject_pubkey")
 
-        label = d.pop("label", UNSET)
+        label = d.pop("label")
 
-        issued_at = d.pop("issued_at", UNSET)
+        issued_at = d.pop("issued_at")
 
-        def _parse_expires_at(data: object) -> None | str | Unset:
+        def _parse_expires_at(data: object) -> None | str:
             if data is None:
                 return data
-            if isinstance(data, Unset):
-                return data
-            return cast(None | str | Unset, data)
+            return cast(None | str, data)
 
-        expires_at = _parse_expires_at(d.pop("expires_at", UNSET))
+        expires_at = _parse_expires_at(d.pop("expires_at"))
 
         badge_payload = cls(
             issuer_pubkey=issuer_pubkey,
