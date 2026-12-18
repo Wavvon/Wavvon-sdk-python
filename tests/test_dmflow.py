@@ -45,6 +45,7 @@ class DmHub:
         self.convs: dict[str, list[str]] = {}
         self.msgs: dict[str, list[dict[str, Any]]] = {}
         self.next = 0
+        self.left_out: list[str] = []
         self.transport = httpx.MockTransport(self.handle)
 
     def master_of(self, pubkey: str) -> str:
@@ -139,14 +140,20 @@ class DmHub:
                 verify_envelope(parts[1], env, me)
             except Exception as e:
                 return httpx.Response(400, json={"error": str(e)})
-            got = sorted(s["device_id"] for s in env["slots"])
+            slotted = [s["device_id"] for s in env["slots"]]
+            left_out: list[str] = body.get("left_out_devices") or []
             want: list[str] = []
+            live: list[str] = []
             masters: dict[str, Any] = {}
             for member in self.convs[parts[1]]:
                 mk = self.master_of(member)
                 masters[mk] = self.list_of(mk)
+                live += self.live(mk)
                 want += [i for i in self.live(mk) if i != env["sender_device_id"]]
-            if got != sorted(want):
+            if any(i not in live or i in slotted for i in left_out):
+                return httpx.Response(400, json={"error": "left_out_devices"})
+            self.left_out = left_out
+            if sorted(slotted + left_out) != sorted(want):
                 return httpx.Response(409, json={"error": "devices_changed", "masters": masters})
             self.next += 1
             self.msgs.setdefault(parts[1], []).append(
@@ -244,6 +251,13 @@ async def test_a_changed_key_blocks_only_that_device() -> None:
     lst = await bob.devices().list(alice.identity.public_key, fresh=True)
     assert sum(d.blocked for d in lst.devices) == 1
     assert any(isinstance(e, DeviceKeyChanged) and e.device_id == k2.device_id for e in events)
+    # Only that device is left out: the send still reaches alice-1, and the
+    # blocked one is named so the hub accepts it (Wavvon-server#656).
+    two = await bob.dms().send_text(conv.id, "two")
+    assert two.devices == 1
+    assert hub.left_out == [k2.device_id]
+    m = (await read(alice, conv.id))[two.id]
+    assert m.error is None and m.content.content == "two"
     bob.devices().accept_device_key(master(alice), k2.device_id)
     lst = await bob.devices().list(master(alice))
     assert not any(d.blocked for d in lst.devices)
