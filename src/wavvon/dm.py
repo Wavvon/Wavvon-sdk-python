@@ -411,9 +411,19 @@ class Dms:
                 env = self._seal(cv.id, me, message_id, peer, mine, theirs, plaintext)
             env["signer_cert"] = cert
             env["signature_hex"] = self._c.identity.sign(envelope_signing_bytes(env)).hex()
+            # A blocked device has no slot; naming it lets the hub accept the
+            # send for the others instead of answering devices_changed.
+            own_id = self.devices.own_key().device_id
+            left_out = [
+                t.record["device_id"]
+                for t in [*theirs.devices, *mine.devices]
+                if t.blocked and t.record["device_id"] != own_id
+            ]
             try:
                 v = await self._c.json_call(
-                    "POST", f"/conversations/{quote(conv, safe='')}/messages", json={"encrypted_envelope": env}
+                    "POST",
+                    f"/conversations/{quote(conv, safe='')}/messages",
+                    json={"encrypted_envelope": env, "left_out_devices": left_out},
                 )
             except HubError as e:
                 if e.status != 409:
