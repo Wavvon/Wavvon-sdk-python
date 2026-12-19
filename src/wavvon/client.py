@@ -31,7 +31,7 @@ from .rest.models.set_me_app_commands_body import SetMeAppCommandsBody
 from .rest.models.set_me_app_profile_body import SetMeAppProfileBody
 from .rest.models.set_me_app_subscriptions_body import SetMeAppSubscriptionsBody
 from .rest.types import UNSET, Response
-from .retry import RetryOptions, fetch_with_retry
+from .retry import RetryOptions, fetch_with_retry, repeats_after_loss
 from .store import MemoryStore, StateStore
 
 if TYPE_CHECKING:
@@ -103,7 +103,9 @@ class _AuthedTransport(httpx.AsyncBaseTransport):
                 await res.aread()
                 return res
 
-            return await fetch_with_retry(attempt, self._client._retry)
+            return await fetch_with_retry(
+                attempt, self._client._retry, repeat_after_loss=repeats_after_loss(request.method)
+            )
 
         session = await self._client.login()
         res = await send(session.token)
