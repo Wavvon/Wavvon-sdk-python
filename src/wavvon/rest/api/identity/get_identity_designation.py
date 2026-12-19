@@ -54,7 +54,7 @@ def sync_detailed(
     *,
     client: AuthenticatedClient | Client,
 ) -> Response[HomeHubList]:
-    """Get the home-hub list a master key has published here
+    """Get the home-hub list an identity has published here
 
     Args:
         pubkey (str):
@@ -83,7 +83,7 @@ def sync(
     *,
     client: AuthenticatedClient | Client,
 ) -> HomeHubList | None:
-    """Get the home-hub list a master key has published here
+    """Get the home-hub list an identity has published here
 
     Args:
         pubkey (str):
@@ -107,7 +107,7 @@ async def asyncio_detailed(
     *,
     client: AuthenticatedClient | Client,
 ) -> Response[HomeHubList]:
-    """Get the home-hub list a master key has published here
+    """Get the home-hub list an identity has published here
 
     Args:
         pubkey (str):
@@ -134,7 +134,7 @@ async def asyncio(
     *,
     client: AuthenticatedClient | Client,
 ) -> HomeHubList | None:
-    """Get the home-hub list a master key has published here
+    """Get the home-hub list an identity has published here
 
     Args:
         pubkey (str):

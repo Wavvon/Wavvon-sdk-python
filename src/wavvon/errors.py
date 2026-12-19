@@ -62,22 +62,74 @@ class RecipientHasNoDevicesError(WavvonError):
         self.public_key = public_key
 
 
-class MasterChangedError(WavvonError):
-    """The devices of `public_key` now chain to another master than the one
-    pinned for it. The conversation is blocked until the program calls
-    `Devices.accept_master`."""
+class ControlChainError(WavvonError):
+    """A control chain that does not verify, or a record that does not extend
+    it (identity-control.md sections 4-6)."""
 
-    def __init__(self, public_key: str, pinned: str, fetched: str) -> None:
-        super().__init__(f"the master of {public_key} changed (pinned {pinned}, now {fetched})")
-        self.public_key = public_key
-        self.pinned = pinned
-        self.fetched = fetched
+    def __init__(self, message: str) -> None:
+        super().__init__(f"control chain: {message}")
+        self.detail = message
+
+
+class ControlRollbackError(WavvonError):
+    """A hub served a control chain whose head is below the one this program
+    has seen: it is behind, or hiding newer records. The chain is refused."""
+
+    def __init__(self, identity_id: str, pinned_sequence: int, served_sequence: int, hub_url: str = "") -> None:
+        hub = hub_url or "a hub"
+        super().__init__(
+            f"{hub} served control sequence {served_sequence} for {identity_id}, "
+            f"below the {pinned_sequence} already seen"
+        )
+        self.identity_id = identity_id
+        self.pinned_sequence = pinned_sequence
+        self.served_sequence = served_sequence
+        self.hub_url = hub_url
+
+
+class IdentityConflictError(WavvonError):
+    """Two transfers extend the same head of an identity, possible only with a
+    stolen controller key. The conversation with it is blocked until the
+    program calls `Devices.accept_identity_head`."""
+
+    def __init__(self, identity_id: str, pinned_head: str, fetched_head: str) -> None:
+        super().__init__(f"two control records extend the same head of {identity_id}: an identity conflict")
+        self.identity_id = identity_id
+        self.pinned_head = pinned_head
+        self.fetched_head = fetched_head
+
+
+class NoIdentityControlError(WavvonError):
+    """The call needs a controlled identity (`create_program_identity`,
+    `load_identity`), and the client signs in with a bare key."""
+
+    def __init__(self) -> None:
+        super().__init__("this needs a controlled identity (create_program_identity or load_identity), not a bare key")
+
+
+class NotMasterError(WavvonError):
+    """Only the master device signs certs, unlinks, idle limits, the home hub
+    list and transfers, and this device is not the master."""
+
+    def __init__(self, what: str) -> None:
+        super().__init__(f"only the master device can {what}")
+        self.what = what
+
+
+class NoHomeHubError(WavvonError):
+    """The identity has no home hub yet. DMs and voice keys wait for one: the
+    program names it with `Devices.publish_home_hubs`. Nothing is chosen for
+    it."""
+
+    def __init__(self) -> None:
+        super().__init__("choose a home hub first (Devices.publish_home_hubs): this identity has none")
 
 
 class DeviceDetachedError(WavvonError):
-    """This device was unlinked by its home hubs for going unused. Its DM key
-    is deleted; the next `Devices.start` publishes a new device. `must_relink`
-    is False for a program: it holds the phrase."""
+    """This device was unlinked (for going unused, retired by the master, or
+    cut off by a recovery). Its DM key is deleted. `must_relink` is False on
+    the master device, which publishes a new device key on its next use; True
+    on any other, which a program has no way back from."""
 
     def __init__(self, device_id: str, idle_days: int | None = None, must_relink: bool = False) -> None:
         super().__init__(f"device {device_id} was detached")
@@ -88,15 +140,17 @@ class DeviceDetachedError(WavvonError):
 
 class DmErrorReason(StrEnum):
     NOT_SIGNED_BY_SENDER = "not_signed_by_sender"
-    """The envelope is not signed by the member the hub names as its sender, or by the sending device."""
+    """The envelope is not signed by the member the hub names as its sender,
+    directly or through a cert live under its control chain, or by the sending device."""
     NOT_FOR_THIS_DEVICE = "not_for_this_device"
     """No slot for this device: sealed before it was linked, or sent by this device itself."""
     UNKNOWN_DEVICE = "unknown_device"
     """The sending device is not a known device of its sender."""
     DEVICE_BLOCKED = "device_blocked"
     """The sending device's key changed since it was pinned."""
-    MASTER_CHANGED = "master_changed"
-    """The sender's devices chain to another master than the one pinned."""
+    IDENTITY_CONFLICT = "identity_conflict"
+    """Two transfers extend the sender's control chain; blocked until
+    `Devices.accept_identity_head`."""
     DEVICES_CHANGED = "devices_changed"
     """The hub kept refusing the device lists the message was sealed to."""
     MALFORMED = "malformed"

@@ -1,6 +1,6 @@
 """Key derivations and AEADs behind E2E DMs and voice, byte for byte as in
 Wavvon-server crates/identity/src/{device,dm,voice}.rs, pinned by the
-master_from_entropy, dr_session_v3, dm_envelope_v3, voice_key_wrap_v2 and
+dr_session_v3, dm_envelope_v3, voice_key_wrap_v2 and
 voice_packet_* vectors. Secrets and public keys are raw 32-byte X25519 values; every
 ciphertext is AES-256-GCM with the tag appended. The functions are pure:
 nonces and ephemeral scalars are arguments."""
@@ -49,12 +49,6 @@ def aead_open(key: bytes, nonce: bytes, ciphertext: bytes, aad: bytes | None = N
 
 def be32(v: int) -> bytes:
     return struct.pack(">I", v)
-
-
-def master_seed_from_entropy(entropy: bytes) -> bytes:
-    """The master's Ed25519 seed: HKDF-SHA256(entropy, no salt,
-    wavvon/master/v1) (vector master_from_entropy)."""
-    return hkdf(entropy, None, "wavvon/master/v1")
 
 
 # ---- the double ratchet between two device keys ----

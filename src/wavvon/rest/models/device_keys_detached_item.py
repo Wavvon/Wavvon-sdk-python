@@ -24,7 +24,7 @@ class DeviceKeysDetachedItem:
             master by `signer_cert` (wire-format.md, DeviceKeyRecord). A client verifies it; a hub only stores it.
         detached_at (int):
         idle_policy (DeviceIdlePolicy | Unset): How long one device may go unused before its home hubs detach it.
-            `max_idle_days` 0 is never; the highest `sequence` wins. Signed by the master or by the device's own subkey.
+            `max_idle_days` 0 is never; the highest `sequence` wins. Signed by the controller only.
     """
 
     record: DeviceKeyRecord

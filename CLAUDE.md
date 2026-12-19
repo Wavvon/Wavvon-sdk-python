@@ -36,22 +36,36 @@ GitHub Actions workflow files: explain choices in the commit message.
    registration, polling, `ok()`; `pager.py`; `events.py` the WebSocket stream
    and frame TypedDicts; `webhooks.py` dispatch and outgoing-webhook
    verification, reply TypedDicts, the framework-agnostic handler and `to_asgi`;
-   `wire.py` signing bytes, verification and builders of the DM envelope v3
-   and the multi-device records; `_crypto.py` the pure key derivations and
-   AEADs; `store.py` the `StateStore` (in-memory default); `devices.py`
-   (`client.devices()`, multi-device-dms.md: this install's random device
-   key, the self-cert, the home hub designation, publication, use reports,
-   the idle setting, verified device lists, master and device pins and their
-   notices); `dm.py` E2E DMs (`client.dms()`: envelope v3 sealed once and
-   wrapped per device through one double ratchet per pair of devices, the
-   409 `devices_changed` retry); `_kept.py` the only place read and sent
-   plaintext is stored. The seed is the account entropy: the signing key is
-   subkey 0 and the master is derived from it (`wavvon/master/v1`). There is
-   no pairing, so no history transfer. `voice/` voice
+   `identity.py` program identities (`create_program_identity`,
+   `load_identity`, `ControlledIdentity`: genesis key dropped after record 0,
+   controller key, device subkey and its cert, the `wavvon.identity-keys` v1
+   key file shared with the JS and Go SDKs, `adopt_chain`); `control.py` the
+   control chain (identity-control.md: record signing bytes and hashes,
+   verification, era rules, `compare_chains`, `fork_winner`, `ControlPin`);
+   `recovery.py` recovery evidence verification only (policy, request,
+   attestations, phrase and friend proofs, vouch); `webauthn.py` passkey
+   assertions (ES256, RS256, EdDSA); `wire.py` signing bytes, verification
+   against a chain and builders of the DM envelope v3, the v2 identity
+   records (subkey-cert, home-hub-list, revocation, device-retire,
+   device-idle) and the device DH key record; `_crypto.py` the pure key
+   derivations and AEADs; `store.py` the `StateStore` (in-memory default);
+   `devices.py` (`client.devices()`, multi-device-dms.md and
+   identity-control.md: this install's random device key, the explicit home
+   hub list, publication, use reports, idle limits signed by the master,
+   verified device lists, chain pins (id, sequence, head; never back) and
+   device pins and their notices); `dm.py` E2E DMs (`client.dms()`: envelope
+   v3 sealed once and wrapped per device through one double ratchet per pair
+   of devices, the 409 `devices_changed` retry, the sender's cert checked
+   against its chain); `_kept.py` the only place read and sent plaintext is
+   stored. A bare seed (`identity_from_seed`) signs in as itself and has no
+   devices; there is no master derivation. A program identity is its own
+   master: no pairing (so no history transfer), no linking, no recovery.
+   `voice/` voice
    (`client.join_voice()`): `session.py` the room, `_rtc.py` the WebRTC
    data channel over aiortc (voice-transport-v3.md), `_opus.py` the 20 ms check and the optional
    opuslib codec. Voice keys are wrapped to the device each participant
-   joined with (`device_record` on `voice_join`); a bundle or key request
+   joined with (`device_record` and `device_chain` on `voice_join`, both
+   read back from the roster and checked against the pin); a bundle or key request
    that arrives before that record is held until the participant's join is
    seen.
 3. **Conformance** - `tests/test_conformance.py` reads Wavvon-server
@@ -85,11 +99,14 @@ GitHub Actions workflow files: explain choices in the commit message.
 - **Never send the seed** or any private key anywhere. Never invent a wire
   format: signed bytes come from wire-format.md and the vectors; a new one is
   a server-side change first. Never model a bot as an account or send
-  `is_bot`. No pairing. A program names the hub it reached as its home hub
-  and publishes its device record there before its first DM or voice join
-  (multi-device-dms-plan.md section 3). E2E DMs (`dm.py`) never fall back to
-  plaintext; another master behind a peer blocks the conversation and a
-  changed device key blocks that device until the program accepts it. Voice
+  `is_bot`. No pairing. **Nothing designates a home hub automatically**: the
+  program calls `Devices.publish_home_hubs`; until then publishing, DMs and
+  voice raise `NoHomeHubError`. No backward compatibility with the
+  master-key model: v2 records only, `identity_id` everywhere. E2E DMs
+  (`dm.py`) never fall back to plaintext; two transfers off one head of a
+  peer's chain block the conversation until `accept_identity_head`, a chain
+  below the pin is ignored (`ControlBehind`), and a changed device key
+  blocks that device until the program accepts it. Voice
   sends only exactly-20 ms Opus and decides nothing for the program (mute,
   AFK moves and a changed device key are events and calls).
 - **Events that arrive while `voice_rtc_answer` is awaited are replayed** after
@@ -116,14 +133,23 @@ report the doc bug to Wavvon-docs.
   base64url without padding); the HMAC key is the 32 HKDF bytes, not hex.
 - `GET /me/events` reads the audit log (Wavvon-server#183): `hub_event`
   envelopes after a `seq` cursor, 410 outside the 72-hour window, no ack.
+- `POST /identity/{id}/control` and `/designation` are unauthenticated but
+  answer 403 for an identity the hub has never seen: sign in there first.
+  `/designation` needs the chain stored first (409 otherwise).
+- The 409 `devices_changed` body still names its map `masters`, and
+  `dm_devices_changed` its field `master`; both carry identity ids.
+- A plaintext DM must be v2 (`message_id`, `created_at`); sent by a device
+  subkey it carries `plaintext_signer_cert` (`dms.plaintext.signercert`).
+- The device list carries `control`, the chain records, beside the devices.
 
 ## Smoke test
 
 `tests/smoke.py` runs against a real hub (`WAVVON_SMOKE_HUB`,
 `WAVVON_SMOKE_INVITE` for an invite whose role grants `apps.register`,
-optional `WAVVON_SMOKE_CHANNEL`). `tests/smoke_dm.py` is the DM smoke against
-one hub with the Rust SDK's `dm_echo` example as the peer
-(`WAVVON_RUST_DM_ECHO`). `tests/smoke_voice.py` is the voice smoke
+optional `WAVVON_SMOKE_CHANNEL`) as a program identity that names its home
+hub. `tests/smoke_dm.py` is the DM smoke against one hub with three program
+identities (one names no home hub and must publish nothing) and a second
+install of one from its key file. `tests/smoke_voice.py` is the voice smoke
 (sustained traffic, rotation, proximity), optionally against a Rust SDK peer
 (`WAVVON_RUST_VOICE_PEER`, contract in its docstring). `scripts/smoke_local.py` copies a hub binary
 (`WAVVON_HUB_BIN`, default a sibling Wavvon-server checkout's

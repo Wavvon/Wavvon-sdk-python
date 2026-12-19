@@ -13,7 +13,9 @@ T = TypeVar("T", bound="CreateIdentityPairingOfferBody")
 class CreateIdentityPairingOfferBody:
     """
     Attributes:
-        master_pubkey (str):
+        identity_id (str):
+        control_seq (int): Must equal the stored chain's head sequence (409 otherwise).
+        head_hash (str): Must equal the stored chain's head hash (409 otherwise).
         home_hubs (list[str]):
         pairing_token (str):
         issued_at (int):
@@ -21,7 +23,9 @@ class CreateIdentityPairingOfferBody:
         signature (str):
     """
 
-    master_pubkey: str
+    identity_id: str
+    control_seq: int
+    head_hash: str
     home_hubs: list[str]
     pairing_token: str
     issued_at: int
@@ -30,7 +34,11 @@ class CreateIdentityPairingOfferBody:
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
-        master_pubkey = self.master_pubkey
+        identity_id = self.identity_id
+
+        control_seq = self.control_seq
+
+        head_hash = self.head_hash
 
         home_hubs = self.home_hubs
 
@@ -46,7 +54,9 @@ class CreateIdentityPairingOfferBody:
         field_dict.update(self.additional_properties)
         field_dict.update(
             {
-                "master_pubkey": master_pubkey,
+                "identity_id": identity_id,
+                "control_seq": control_seq,
+                "head_hash": head_hash,
                 "home_hubs": home_hubs,
                 "pairing_token": pairing_token,
                 "issued_at": issued_at,
@@ -60,7 +70,11 @@ class CreateIdentityPairingOfferBody:
     @classmethod
     def from_dict(cls, src_dict: Mapping[str, Any]) -> Self:
         d = dict(src_dict)
-        master_pubkey = d.pop("master_pubkey")
+        identity_id = d.pop("identity_id")
+
+        control_seq = d.pop("control_seq")
+
+        head_hash = d.pop("head_hash")
 
         home_hubs = cast(list[str], d.pop("home_hubs"))
 
@@ -73,7 +87,9 @@ class CreateIdentityPairingOfferBody:
         signature = d.pop("signature")
 
         create_identity_pairing_offer_body = cls(
-            master_pubkey=master_pubkey,
+            identity_id=identity_id,
+            control_seq=control_seq,
+            head_hash=head_hash,
             home_hubs=home_hubs,
             pairing_token=pairing_token,
             issued_at=issued_at,

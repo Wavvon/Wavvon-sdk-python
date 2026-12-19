@@ -61,16 +61,17 @@ def sync_detailed(
     client: AuthenticatedClient | Client,
     body: CreateIdentityDesignationBody,
 ) -> Response[Any]:
-    """Publish a master-signed home-hub list
+    """Publish a controller-signed home-hub list
 
      Unauthenticated on purpose: a client publishes the same designation to every hub in the list it just
     signed, and holds a session with at most one of them. The signature is what makes it safe — you can
-    only write your own designation, one row per master, and only forward (`sequence` must exceed the
-    stored one).
+    only write your own designation, one row per identity, and only forward (`sequence` must exceed the
+    stored one). It is verified against the control chain this hub holds (**409** when it holds none). A
+    hub never lists itself: every entry is the user's own choice.
 
-    **403** when this hub has never met the identity behind `master`: no member carries it, and no
-    device cert for it names a subkey that is a member here. Such a row could never be read — the lookup
-    starts from a member — so it was only ever a way for a stranger to leave rows behind.
+    **403** when this hub has never met the identity: no member carries it. Such a row could never be
+    read — the lookup starts from a member — so it was only ever a way for a stranger to leave rows
+    behind.
 
     Args:
         pubkey (str):
@@ -102,16 +103,17 @@ async def asyncio_detailed(
     client: AuthenticatedClient | Client,
     body: CreateIdentityDesignationBody,
 ) -> Response[Any]:
-    """Publish a master-signed home-hub list
+    """Publish a controller-signed home-hub list
 
      Unauthenticated on purpose: a client publishes the same designation to every hub in the list it just
     signed, and holds a session with at most one of them. The signature is what makes it safe — you can
-    only write your own designation, one row per master, and only forward (`sequence` must exceed the
-    stored one).
+    only write your own designation, one row per identity, and only forward (`sequence` must exceed the
+    stored one). It is verified against the control chain this hub holds (**409** when it holds none). A
+    hub never lists itself: every entry is the user's own choice.
 
-    **403** when this hub has never met the identity behind `master`: no member carries it, and no
-    device cert for it names a subkey that is a member here. Such a row could never be read — the lookup
-    starts from a member — so it was only ever a way for a stranger to leave rows behind.
+    **403** when this hub has never met the identity: no member carries it. Such a row could never be
+    read — the lookup starts from a member — so it was only ever a way for a stranger to leave rows
+    behind.
 
     Args:
         pubkey (str):

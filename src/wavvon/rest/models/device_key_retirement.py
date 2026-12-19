@@ -11,18 +11,20 @@ T = TypeVar("T", bound="DeviceKeyRetirement")
 
 @_attrs_define
 class DeviceKeyRetirement:
-    """Signed by the master (any device holding the phrase) or by the retiring device's own subkey. Final: the device_id is
-    never listed again.
+    """Signed by the controller (valid in the current era only) or by the retiring device's own subkey. Final: the
+    device_id is never listed again.
 
         Attributes:
-            master_pubkey (str):
+            identity_id (str):
+            control_seq (int):
             device_id (str):
             retired_at (int):
             signer_pubkey (str):
             signature (str):
     """
 
-    master_pubkey: str
+    identity_id: str
+    control_seq: int
     device_id: str
     retired_at: int
     signer_pubkey: str
@@ -30,7 +32,9 @@ class DeviceKeyRetirement:
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
-        master_pubkey = self.master_pubkey
+        identity_id = self.identity_id
+
+        control_seq = self.control_seq
 
         device_id = self.device_id
 
@@ -44,7 +48,8 @@ class DeviceKeyRetirement:
         field_dict.update(self.additional_properties)
         field_dict.update(
             {
-                "master_pubkey": master_pubkey,
+                "identity_id": identity_id,
+                "control_seq": control_seq,
                 "device_id": device_id,
                 "retired_at": retired_at,
                 "signer_pubkey": signer_pubkey,
@@ -57,7 +62,9 @@ class DeviceKeyRetirement:
     @classmethod
     def from_dict(cls, src_dict: Mapping[str, Any]) -> Self:
         d = dict(src_dict)
-        master_pubkey = d.pop("master_pubkey")
+        identity_id = d.pop("identity_id")
+
+        control_seq = d.pop("control_seq")
 
         device_id = d.pop("device_id")
 
@@ -68,7 +75,8 @@ class DeviceKeyRetirement:
         signature = d.pop("signature")
 
         device_key_retirement = cls(
-            master_pubkey=master_pubkey,
+            identity_id=identity_id,
+            control_seq=control_seq,
             device_id=device_id,
             retired_at=retired_at,
             signer_pubkey=signer_pubkey,

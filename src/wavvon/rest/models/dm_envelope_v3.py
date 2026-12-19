@@ -33,7 +33,8 @@ class DmEnvelopeV3:
             body_ct_hex (str):
             slots (list[DmSlot]):
             signature_hex (str):
-            signer_cert (SubkeyCert | Unset):
+            signer_cert (SubkeyCert | Unset): Signed by the controller key of the identity's control chain (wire-format.md).
+                Live when signed in the head's era or carried by the head.
     """
 
     v: DmEnvelopeV3V

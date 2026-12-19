@@ -7,8 +7,8 @@ import httpx
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
 
-from ._crypto import master_seed_from_entropy
 from .errors import AuthSchemeError, HubError
+from .identity import ControlledIdentity
 from .retry import RetryOptions, fetch_with_retry, is_transient_status
 
 AUTH_CHALLENGE_SCHEME = "tagged-v1"
@@ -19,7 +19,8 @@ _AUTH_CHALLENGE_LEN = 32
 
 
 class Identity(Protocol):
-    """A keypair the program holds. The seed never leaves this object."""
+    """What a program signs in with: a bare key (`identity_from_seed`) or a
+    program identity (`ControlledIdentity`). Private keys never leave it."""
 
     @property
     def public_key(self) -> str:
@@ -30,15 +31,12 @@ class Identity(Protocol):
 
 
 class _SeedIdentity:
-    """The seed is the account entropy: the signing key is subkey 0 (the
-    canonical key hubs know) and the master, which certifies it and signs the
-    home hub list, is derived from it (wavvon/master/v1)."""
+    """A bare key: it signs in as itself, with no identity behind it (no
+    devices, no E2E DMs, no voice keys, no home hub)."""
 
-    def __init__(self, key: Ed25519PrivateKey, seed: bytes) -> None:
+    def __init__(self, key: Ed25519PrivateKey) -> None:
         self._key = key
-        self._master = Ed25519PrivateKey.from_private_bytes(master_seed_from_entropy(seed))
         self._public_key = key.public_key().public_bytes(Encoding.Raw, PublicFormat.Raw).hex()
-        self._master_public_key = self._master.public_key().public_bytes(Encoding.Raw, PublicFormat.Raw).hex()
 
     @property
     def public_key(self) -> str:
@@ -47,27 +45,20 @@ class _SeedIdentity:
     def sign(self, message: bytes) -> bytes:
         return self._key.sign(message)
 
-    @property
-    def master_public_key(self) -> str:
-        """The master this identity belongs to, lowercase hex."""
-        return self._master_public_key
-
-    def signing_keys(self) -> tuple[Ed25519PrivateKey, Ed25519PrivateKey]:
-        """(signing key, master key), for the device records. Local use only."""
-        return self._key, self._master
-
     def __repr__(self) -> str:
         return f"Identity({self._public_key})"
 
 
 def identity_from_seed(seed: str | bytes) -> Identity:
-    """Builds an Identity from a 32-byte Ed25519 seed (hex or bytes) that the
-    operator keeps in a file or environment variable. The SDK never sends the
-    seed anywhere; only signatures leave the process."""
+    """Builds a bare key from a 32-byte Ed25519 seed (hex or bytes) that the
+    operator keeps in a file or environment variable. It signs in as itself:
+    no devices, no E2E DMs, no voice keys. A program that needs those holds a
+    program identity (`create_program_identity`, `load_identity`) instead. The
+    SDK never sends the seed anywhere; only signatures leave the process."""
     secret = bytes.fromhex(seed.strip()) if isinstance(seed, str) else bytes(seed)
     if len(secret) != 32:
         raise ValueError("an Ed25519 seed is 32 bytes")
-    return _SeedIdentity(Ed25519PrivateKey.from_private_bytes(secret), secret)
+    return _SeedIdentity(Ed25519PrivateKey.from_private_bytes(secret))
 
 
 def auth_challenge_signing_bytes(challenge: bytes, scheme: str | None, server_pubkey: str | None = None) -> bytes:
@@ -146,6 +137,11 @@ async def authenticate(
             verify["invite_code"] = invite_code
         if certifications:
             verify["certifications"] = certifications
+        if isinstance(identity, ControlledIdentity):
+            # The hub seats the identity id only with the cert and the chain.
+            cert, chain = identity.login_proof()
+            verify["subkey_cert"] = cert
+            verify["control_chain"] = chain
         return await http.post(f"{base}/auth/verify", json=verify)
 
     res = await fetch_with_retry(attempt, retry)
@@ -155,5 +151,6 @@ async def authenticate(
     return Session(
         token=out["token"],
         scope=out.get("scope") or "member",
-        canonical_pubkey=out.get("canonical_pubkey") or identity.public_key,
+        canonical_pubkey=out.get("canonical_pubkey")
+        or (identity.identity_id if isinstance(identity, ControlledIdentity) else identity.public_key),
     )

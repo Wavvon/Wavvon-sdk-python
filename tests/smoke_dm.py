@@ -1,10 +1,14 @@
-"""Smoke test of E2E DMs against ONE real hub and the Rust SDK's `dm_echo`
-example as the peer, plus a second install of the Python account (envelope
-v3 to every device of both sides). Not collected by pytest.
+"""Smoke test of E2E DMs against ONE real hub with fresh program identities
+(identity-control.md): login with a cert and a control chain (the hub seats
+the identity id), the home hub named explicitly (and nothing published
+without one), device publication, envelope v3 (round trip, reply, ratchet
+step, history re-read), the peer's chain pinned, a second install from the
+same key file that reads and writes the conversation, a refused send to a
+peer with no device, and an explicit plaintext DM signed by the device subkey
+with its cert. Not collected by pytest.
 
     WAVVON_SMOKE_HUB     hub URL
-    WAVVON_SMOKE_SEED    seed (64 hex) of a hub owner, which mints the invites (default 5a repeated)
-    WAVVON_RUST_DM_ECHO  path to the built `dm_echo` example of Wavvon-sdk-rust
+    WAVVON_SMOKE_SEED    seed (64 hex) of a hub owner, a bare key that mints the invites (default 5a repeated)
 
 Every assertion needs a decrypted message, never a roster row.
 """
@@ -13,117 +17,142 @@ from __future__ import annotations
 
 import asyncio
 import os
-import secrets
-import subprocess
 import sys
-import time
-from collections.abc import Awaitable, Callable
-from typing import Any
 
-from wavvon import RecipientHasNoDevicesError, WavvonClient, identity_from_seed
+from wavvon import (
+    ControlledIdentity,
+    DmMessage,
+    NoHomeHubError,
+    RecipientHasNoDevicesError,
+    WavvonClient,
+    create_program_identity,
+    load_identity,
+)
 
 
 def step(s: str) -> None:
     print(f"smoke-dm: {s}", flush=True)
 
 
-async def joined(hub: str, owner: WavvonClient, seed: str | None = None) -> tuple[WavvonClient, str]:
-    seed = seed or secrets.token_hex(32)
-    pub = identity_from_seed(seed).public_key
-    invite = await owner.json_call("POST", "/invites", json={"bound_pubkey": pub})
-    client = WavvonClient(hub, seed=seed, invite_code=invite["code"])
-    await client.login()
-    await client.devices().start()
-    return client, invite["code"]
+async def joined(hub: str, owner: WavvonClient, label: str, home_hub: bool) -> WavvonClient:
+    """A fresh program identity admitted by an invite bound to its identity
+    id. With `home_hub` it then names this hub as its home hub, as a program
+    does before its first DM; nothing names one otherwise."""
+    ident = create_program_identity(label)
+    invite = await owner.json_call("POST", "/invites", json={"bound_pubkey": ident.identity_id})
+    client = WavvonClient(hub, identity=ident, invite_code=invite["code"])
+    session = await client.login()
+    assert session.canonical_pubkey == ident.identity_id, f"the hub seated {session.canonical_pubkey}"
+    if home_hub:
+        await client.devices().publish_home_hubs([hub])
+    return client
 
 
-async def until(what: str, probe: Callable[[], Awaitable[Any]], seconds: float = 30.0) -> Any:
-    deadline = time.monotonic() + seconds
-    while time.monotonic() < deadline:
-        hit = await probe()
-        if hit:
-            return hit
-        await asyncio.sleep(0.3)
-    raise TimeoutError(f"timed out waiting for {what}")
+def texts(msgs: list[DmMessage], sender: str = "") -> list[str]:
+    out = []
+    for m in msgs:
+        if sender and m.sender != sender:
+            continue
+        if m.error is not None:
+            raise AssertionError(f"could not read {m.id}: {m.error!r}")
+        out.append(m.content.content)
+    return out
 
 
-READ: dict[tuple[int, str], list[str]] = {}
-
-
-def poller(client: WavvonClient, conv: str, want: str) -> Callable[[], Awaitable[bool]]:
-    """Poll hands each message out once, so what was read is kept per client and conversation."""
-    seen = READ.setdefault((id(client), conv), [])
-
-    async def probe() -> bool:
-        for m in await client.dms().poll(conv):
-            if m.sender == client.canonical_pubkey:
-                continue
-            if m.error is not None:
-                raise AssertionError(f"could not read {m.id}: {m.error!r}")
-            seen.append(m.content.content)
-        return want in seen
-
-    return probe
+def expect(what: str, got: list[str], *want: str) -> None:
+    for w in want:
+        assert w in got, f"{what}: {w!r} not in {got!r}"
 
 
 async def main() -> int:
     hub = os.environ["WAVVON_SMOKE_HUB"]
-    echo_bin = os.environ["WAVVON_RUST_DM_ECHO"]
     owner = WavvonClient(hub, seed=os.environ.get("WAVVON_SMOKE_SEED", "5a" * 32))
-    me_seed = secrets.token_hex(32)
-    me, _ = await joined(hub, owner, me_seed)
-    echo_seed = secrets.token_hex(32)
-    echo_pub = identity_from_seed(echo_seed).public_key
-    invite = await owner.json_call("POST", "/invites", json={"bound_pubkey": echo_pub})
-    echo = subprocess.Popen(  # noqa: ASYNC220
-        [echo_bin],
-        env={**os.environ, "WAVVON_HUB": hub, "WAVVON_SEED": echo_seed, "WAVVON_INVITE": invite["code"]},
-    )
+    a = await joined(hub, owner, "A", True)
+    b = await joined(hub, owner, "B", True)
+    # C names no home hub: it can publish nothing, and nothing names one for it.
+    c = await joined(hub, owner, "C", False)
+    a_id, b_id, c_id = (x.devices().own_identity() for x in (a, b, c))
+    step(f"joined A {a_id[:8]}, B {b_id[:8]}, C {c_id[:8]}")
     try:
-        step(f"python {me.identity.public_key[:8]}, rust echo {echo_pub[:8]}")
-        await until("the Rust program's device", lambda: _has_devices(me, echo_pub))
+        for probe in (c.devices().ensure_published(), c.devices().home_hubs()):
+            try:
+                await probe
+            except NoHomeHubError:
+                continue
+            raise AssertionError("C has a home hub it never named")
+        step("no home hub named: nothing published, nothing chosen")
 
-        dms = me.dms()
-        conv = (await dms.create_conversation(echo_pub)).id
-        for i in range(3):
-            sent = await dms.send_text(conv, f"hello {i}")
-            await until(f"echo of hello {i}", poller(me, conv, f"echo: hello {i}"))
-            assert sent.id
-        step("1:1: three messages out, three echoes decrypted (ratchet stepped both ways)")
+        for x in (a, b):
+            await x.devices().start()
+        da, db = a.dms(), b.dms()
 
-        # A second install of the same account: the echo's cached list lacks it,
-        # so the hub refuses the echo (409 devices_changed) until it seals again.
-        second = WavvonClient(hub, seed=me_seed, device_label="second")
-        await second.login()
-        await second.devices().start()
-        await second.dms().skip_existing(conv)
-        await dms.send_text(conv, "to both")
-        await until("echo of to both on the first install", poller(me, conv, "echo: to both"))
-        await until("echo of to both on the second install", poller(second, conv, "echo: to both"))
-        sent = await second.dms().send_text(conv, "from the second install")
-        assert sent.devices == 2, sent
-        await until("echo of the second install", poller(me, conv, "echo: from the second install"))
-        await second.aclose()
-        step("multi-device: a second install of the account reads and writes the conversation")
+        # C has published no device: encrypting to it is refused, never downgraded.
+        to_c = await da.create_conversation(c_id)
+        try:
+            await da.send_text(to_c.id, "secret")
+        except RecipientHasNoDevicesError:
+            pass
+        else:
+            raise AssertionError("a send to an identity with no device went out")
+        assert not await da.messages(to_c.id), "a refused send left a message"
+        step("no device: refused, nothing sent")
 
-        refused = await dms.send_plaintext(conv, "explicit plaintext")
-        assert refused.id
-        step("explicit plaintext is a separate call and was accepted")
+        conv = (await da.create_conversation(b_id)).id
+        await da.send_text(conv, "hello B")
+        await da.send_text(conv, "second")
+        got = await db.poll(conv)
+        expect("B reads A", texts(got), "hello B", "second")
+        assert all(m.encrypted for m in got), "a DM arrived in the clear"
+        await db.send_text(conv, "hi A")
+        expect("A reads B", texts(await da.poll(conv), b_id), "hi A")
+        await da.send_text(conv, "third, after the reply")
+        expect("B reads A after the ratchet step", texts(await db.poll(conv), a_id), "third, after the reply")
+        readable = sum(m.error is None for m in await db.messages(conv))
+        assert readable >= 3, f"history re-read lost messages: {readable} readable"
+        step("1:1 double ratchet: round trip, reply, ratchet step, re-read")
+
+        # B pinned A's control chain while reading A's devices.
+        pinned = b.devices().pinned_chain(a_id)
+        assert pinned is not None and pinned.sequence == 0
+        assert pinned.head_hash == a.devices().own_chain().head_hash
+        step("A's control chain pinned by B at sequence 0")
+
+        # A second install of A from the same key file, with a state store of
+        # its own: another device of the same identity.
+        assert isinstance(a.identity, ControlledIdentity)
+        a2 = WavvonClient(hub, identity=load_identity(a.identity.key_file()), device_label="second")
+        try:
+            await a2.devices().start()
+            da2 = a2.dms()
+            await da2.skip_existing(conv)
+            # The hub refuses B's stale list (409 devices_changed); B seals again.
+            sent = await db.send_text(conv, "to both of A")
+            assert sent.devices == 2, f"sealed by B to {sent.devices} devices, want the two of A"
+            for d in (da, da2):
+                expect("each device of A reads B", texts(await d.poll(conv), b_id), "to both of A")
+            await da2.send_text(conv, "from A's second device")
+            a.devices().invalidate(a_id)
+            for d in (db, da):
+                expect(
+                    "B and A's first device read A's second", texts(await d.poll(conv), a_id), "from A's second device"
+                )
+            step("multi-device: a second install reads and writes, the stale list is refreshed")
+        finally:
+            a2.devices().stop()
+            await a2.aclose()
+
+        clear = await da.send_plaintext(conv, "explicit plaintext")
+        row = next((m for m in await db.messages(conv) if m.id == clear.id), None)
+        assert row is not None, "the plaintext row is missing"
+        assert not row.encrypted and row.error is None and row.content.content == "explicit plaintext", row
+        step("explicit plaintext is a separate call, signed by the device with its cert")
         print("DM SMOKE OK")
         return 0
     finally:
-        echo.kill()
-        echo.wait()
-        for c in (me, owner):
-            await c.aclose()
-
-
-async def _has_devices(client: WavvonClient, pub: str) -> bool:
-    try:
-        await client.devices().list(pub, fresh=True)
-    except RecipientHasNoDevicesError:
-        return False
-    return True
+        for x in (a, b, c):
+            x.devices().stop()
+        for x in (a, b, c, owner):
+            await x.aclose()
 
 
 if __name__ == "__main__":

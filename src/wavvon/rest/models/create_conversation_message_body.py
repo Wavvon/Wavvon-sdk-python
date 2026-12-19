@@ -38,7 +38,8 @@ class CreateConversationMessageBody:
             Required alongside a signature on a dms.plaintext.v2 hub.
         created_at (int | Unset): With a v2 plaintext_signature: the unix time the client signed, within five minutes of
             the hub's clock. The hub adopts it.
-        plaintext_signer_cert (SubkeyCert | Unset):
+        plaintext_signer_cert (SubkeyCert | Unset): Signed by the controller key of the identity's control chain (wire-
+            format.md). Live when signed in the head's era or carried by the head.
     """
 
     content: str | Unset = UNSET

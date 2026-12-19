@@ -74,10 +74,12 @@ def sync_detailed(
 ) -> Response[Any | DeviceKeys]:
     """List a master's device DM keys
 
-     Local when this hub is a home hub of the master. Otherwise `hub` names a hub this one already knows;
-    the hub reads the master's designation from it and the union of its home hubs' lists (cached for ten
-    minutes). A client verifies every record chain itself. `last_seen_at` is given only to the owner's
-    own session.
+     `pubkey` is an identity id, which is also the roster pubkey of any user who presented a device cert;
+    a raw key with no chain has no devices. Local when this hub is a home hub of the identity. Otherwise
+    `hub` names a hub this one already knows; the hub reads the identity's designation and control chain
+    from it and the union of its home hubs' lists (cached for ten minutes). `control` carries the chain,
+    so a client verifies every record and cert itself. `last_seen_at` is given only to the owner's own
+    session.
 
     Args:
         pubkey (str):
@@ -111,10 +113,12 @@ def sync(
 ) -> Any | DeviceKeys | None:
     """List a master's device DM keys
 
-     Local when this hub is a home hub of the master. Otherwise `hub` names a hub this one already knows;
-    the hub reads the master's designation from it and the union of its home hubs' lists (cached for ten
-    minutes). A client verifies every record chain itself. `last_seen_at` is given only to the owner's
-    own session.
+     `pubkey` is an identity id, which is also the roster pubkey of any user who presented a device cert;
+    a raw key with no chain has no devices. Local when this hub is a home hub of the identity. Otherwise
+    `hub` names a hub this one already knows; the hub reads the identity's designation and control chain
+    from it and the union of its home hubs' lists (cached for ten minutes). `control` carries the chain,
+    so a client verifies every record and cert itself. `last_seen_at` is given only to the owner's own
+    session.
 
     Args:
         pubkey (str):
@@ -143,10 +147,12 @@ async def asyncio_detailed(
 ) -> Response[Any | DeviceKeys]:
     """List a master's device DM keys
 
-     Local when this hub is a home hub of the master. Otherwise `hub` names a hub this one already knows;
-    the hub reads the master's designation from it and the union of its home hubs' lists (cached for ten
-    minutes). A client verifies every record chain itself. `last_seen_at` is given only to the owner's
-    own session.
+     `pubkey` is an identity id, which is also the roster pubkey of any user who presented a device cert;
+    a raw key with no chain has no devices. Local when this hub is a home hub of the identity. Otherwise
+    `hub` names a hub this one already knows; the hub reads the identity's designation and control chain
+    from it and the union of its home hubs' lists (cached for ten minutes). `control` carries the chain,
+    so a client verifies every record and cert itself. `last_seen_at` is given only to the owner's own
+    session.
 
     Args:
         pubkey (str):
@@ -178,10 +184,12 @@ async def asyncio(
 ) -> Any | DeviceKeys | None:
     """List a master's device DM keys
 
-     Local when this hub is a home hub of the master. Otherwise `hub` names a hub this one already knows;
-    the hub reads the master's designation from it and the union of its home hubs' lists (cached for ten
-    minutes). A client verifies every record chain itself. `last_seen_at` is given only to the owner's
-    own session.
+     `pubkey` is an identity id, which is also the roster pubkey of any user who presented a device cert;
+    a raw key with no chain has no devices. Local when this hub is a home hub of the identity. Otherwise
+    `hub` names a hub this one already knows; the hub reads the identity's designation and control chain
+    from it and the union of its home hubs' lists (cached for ten minutes). `control` carries the chain,
+    so a client verifies every record and cert itself. `last_seen_at` is given only to the owner's own
+    session.
 
     Args:
         pubkey (str):

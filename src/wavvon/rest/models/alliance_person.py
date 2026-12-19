@@ -14,13 +14,13 @@ class AlliancePerson:
     """
     Attributes:
         public_key (str): Roster pubkey on the owning hub
-        master_pubkey (str): Master key, for DM routing
+        identity_id (str): Identity id, for DM routing
         display_name (None | str):
         avatar (None | str):
     """
 
     public_key: str
-    master_pubkey: str
+    identity_id: str
     display_name: None | str
     avatar: None | str
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
@@ -28,7 +28,7 @@ class AlliancePerson:
     def to_dict(self) -> dict[str, Any]:
         public_key = self.public_key
 
-        master_pubkey = self.master_pubkey
+        identity_id = self.identity_id
 
         display_name: None | str
         display_name = self.display_name
@@ -41,7 +41,7 @@ class AlliancePerson:
         field_dict.update(
             {
                 "public_key": public_key,
-                "master_pubkey": master_pubkey,
+                "identity_id": identity_id,
                 "display_name": display_name,
                 "avatar": avatar,
             }
@@ -54,7 +54,7 @@ class AlliancePerson:
         d = dict(src_dict)
         public_key = d.pop("public_key")
 
-        master_pubkey = d.pop("master_pubkey")
+        identity_id = d.pop("identity_id")
 
         def _parse_display_name(data: object) -> None | str:
             if data is None:
@@ -72,7 +72,7 @@ class AlliancePerson:
 
         alliance_person = cls(
             public_key=public_key,
-            master_pubkey=master_pubkey,
+            identity_id=identity_id,
             display_name=display_name,
             avatar=avatar,
         )

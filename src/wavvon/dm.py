@@ -20,20 +20,21 @@ from urllib.parse import quote
 
 from . import _crypto as c
 from ._kept import keep_received, keep_sent, kept_plaintext
+from .control import ControlChain
 from .devices import DeviceList, LiveDevice, get_json, put_json
 from .errors import (
+    ControlRollbackError,
     DmError,
     DmErrorReason,
     HubError,
-    MasterChangedError,
+    IdentityConflictError,
     RecipientHasNoDevicesError,
 )
+from .identity import ControlledIdentity
 from .wire import (
     envelope_signing_bytes,
-    federated_plaintext_dm_signing_bytes,
     federated_plaintext_dm_v2_signing_bytes,
     verify_signature,
-    verify_subkey_cert,
 )
 
 if TYPE_CHECKING:
@@ -45,7 +46,7 @@ _PLAIN_CACHE = 2048
 _SEEN_CAP = 4096
 _SEND_ATTEMPTS = 4
 
-_PER_MESSAGE = (DmError, RecipientHasNoDevicesError, MasterChangedError)
+_PER_MESSAGE = (DmError, RecipientHasNoDevicesError, IdentityConflictError, ControlRollbackError)
 
 Envelope = dict[str, Any]
 
@@ -96,8 +97,8 @@ class DmMessage:
     content: DmPlaintext = field(default_factory=DmPlaintext)
     """Valid when `error` is None."""
     error: Exception | None = None
-    """Why it could not be read: a DmError, or RecipientHasNoDevicesError or
-    MasterChangedError for the sender."""
+    """Why it could not be read: a DmError, or RecipientHasNoDevicesError,
+    IdentityConflictError or ControlRollbackError for the sender."""
 
 
 @dataclass
@@ -242,22 +243,24 @@ def _is_direct(cv: Conversation) -> bool:
     return cv.conv_type == "dm" and len(cv.members) == 2
 
 
-def verify_envelope(conv: str, env: Envelope, sender: str) -> tuple[str, str]:
+def verify_envelope(conv: str, env: Envelope, sender: str, chain: ControlChain | None = None) -> str:
     """Checks that `sender` (the member the hub names) signed an envelope v3:
-    directly, or through a cert whose master signature is valid and whose
-    subkey signed. Returns the signing key and the cert's master ("" without a
-    cert). The hub checked too; a program does not rely on that."""
+    directly, or through a cert for that identity live under `chain` (its
+    control chain, as pinned) whose subkey signed. Returns the signing key.
+    The hub checked too; a program does not rely on that."""
     bad = _err(DmErrorReason.NOT_SIGNED_BY_SENDER)
     if env.get("v") != 3:
         raise _err(DmErrorReason.MALFORMED, "not an envelope v3")
     if env.get("sender_pubkey") != sender or env.get("conv_id") != conv:
         raise bad
-    signer, cert_master = sender, ""
+    signer = sender
     cert = env.get("signer_cert")
     if cert is not None:
-        if not isinstance(cert, dict) or not verify_subkey_cert(cert):
+        if not isinstance(cert, dict) or chain is None or cert.get("identity_id") != sender:
             raise bad
-        signer, cert_master = str(cert["subkey_pubkey"]), str(cert["master_pubkey"])
+        if not chain.cert_is_live(cert):
+            raise bad
+        signer = str(cert["subkey_pubkey"])
     try:
         signed = envelope_signing_bytes(env)
         sig = bytes.fromhex(str(env.get("signature_hex") or ""))
@@ -265,7 +268,7 @@ def verify_envelope(conv: str, env: Envelope, sender: str) -> tuple[str, str]:
         raise _err(DmErrorReason.MALFORMED, "envelope fields") from e
     if not verify_signature(signer, signed, sig):
         raise bad
-    return signer, cert_master
+    return signer
 
 
 def _parse_plaintext(raw: bytes) -> DmPlaintext:
@@ -296,7 +299,15 @@ class Dms:
         self._seen: OrderedDict[str, None] = OrderedDict()
 
     def _me(self) -> str:
-        return self._c.canonical_pubkey or self._c.identity.public_key
+        ident = self._c.identity
+        if isinstance(ident, ControlledIdentity):
+            return ident.identity_id
+        return self._c.canonical_pubkey or ident.public_key
+
+    def _identity_of(self, sender: str, me: str) -> str:
+        if sender == me:
+            return self.devices.own_identity() or sender
+        return sender
 
     @property
     def _store(self) -> Any:
@@ -323,21 +334,17 @@ class Dms:
             if not paged or len(page) < 500:
                 return [cv for cv in out if _is_direct(cv)]
 
-    async def create_conversation(
-        self, member: str, *, hub_url: str | None = None, master_pubkey: str | None = None
-    ) -> Conversation:
-        """Creates a direct conversation with `member` (the hub adds the caller).
-        One with a member you already talk to is returned, not duplicated. For a
-        person on another hub, `hub_url` says where they are reached and
-        `master_pubkey`, when known, their master (pinned)."""
+    async def create_conversation(self, member: str, *, hub_url: str | None = None) -> Conversation:
+        """Creates a direct conversation with `member`, an identity id (the hub
+        adds the caller). One with a member you already talk to is returned,
+        not duplicated. For a person on another hub, `hub_url` says where they
+        are reached."""
         body: dict[str, Any] = {"members": [member]}
         if hub_url:
             body["member_hubs"] = {member: hub_url}
-            if master_pubkey:
-                body["member_masters"] = {member: master_pubkey}
         cv = Conversation.from_json(await self._c.json_call("POST", "/conversations", json=body))
         if hub_url:
-            self.devices.remember_peer(member, hub_url, master_pubkey)
+            self.devices.remember_peer(member, hub_url)
         return cv
 
     def _peer_of(self, cv: Conversation, me: str) -> str:
@@ -354,30 +361,31 @@ class Dms:
             raise _err(DmErrorReason.PEER_CHANGED)
         return peer
 
-    async def peer_master_changed(self, cv: Conversation) -> MasterChangedError | None:
-        """The MasterChangedError that blocks the conversation because the
-        peer's master changed, or None. A failed lookup is not a change: sending
-        checks again and refuses then."""
+    async def peer_identity_conflict(self, cv: Conversation) -> IdentityConflictError | None:
+        """The IdentityConflictError that blocks the conversation because two
+        transfers extend the peer's control chain, or None. A failed lookup is
+        not a conflict: sending checks again and refuses then."""
         me = self._me()
         for m in cv.members:
             if m == me:
                 continue
             try:
                 await self.devices.list(m)
-            except MasterChangedError as e:
+            except IdentityConflictError as e:
                 return e
             except Exception:
                 return None
             return None
         return None
 
-    async def accept_master(self, pubkey: str) -> None:
-        """Records that the user checked with `pubkey` and accepts the master its devices now name."""
-        await self.devices.accept_master(pubkey)
+    async def accept_identity_head(self, identity_id: str) -> None:
+        """After an identity conflict, records that the user checked with the
+        peer and accepts the chain its hubs serve now."""
+        await self.devices.accept_identity_head(identity_id)
 
-    def accept_device_key(self, master: str, device_id: str) -> None:
+    def accept_device_key(self, identity_id: str, device_id: str) -> None:
         """Records that the user checked and accepts the new key of one known device."""
-        self.devices.accept_device_key(master, device_id)
+        self.devices.accept_device_key(identity_id, device_id)
 
     # ---- sending ----
 
@@ -388,7 +396,7 @@ class Dms:
         """Seals the message once and wraps its key for every live device of the
         peer and of this program's other devices, then sends. A devices_changed
         answer refreshes the lists and seals again. Raises
-        RecipientHasNoDevicesError, MasterChangedError or a hub error (a
+        RecipientHasNoDevicesError, IdentityConflictError, NoHomeHubError or a hub error (a
         transient lookup failure included) rather than ever sending in the clear."""
         await self._c.require_capability("dms.devices")
         await self.devices.ensure_published()
@@ -400,12 +408,12 @@ class Dms:
         # A session of the shared-key model can never be read again.
         self._store.delete("dr/" + conv)
         plaintext = message.to_json()
-        cert = await self.devices.own_cert()
-        own_master = self.devices.own_master()
+        cert = self.devices.own_cert()
+        own_identity = self.devices.own_identity()
         message_id = str(uuid.uuid4())
         fresh = False
         for _ in range(_SEND_ATTEMPTS):
-            mine = await self.devices.list(own_master, fresh=fresh)
+            mine = await self.devices.list(own_identity, fresh=fresh)
             theirs = await self.devices.list(peer, fresh=fresh)
             async with self._lock:
                 env = self._seal(cv.id, me, message_id, peer, mine, theirs, plaintext)
@@ -436,6 +444,7 @@ class Dms:
                 except ValueError:
                     raise e from None
                 if isinstance(body, dict) and body.get("error") == "devices_changed":
+                    # The hub still names the map `masters`; it is keyed by identity id.
                     await self.devices.ingest_from_conflict(body.get("masters") or {})
                     fresh = True
                     continue
@@ -494,25 +503,28 @@ class Dms:
 
     async def send_plaintext(self, conv: str, content: str) -> Sent:
         """The explicit, signed plaintext DM. Whether to ever call it is the
-        program's decision; `send` never does."""
+        program's decision; `send` never does. A program identity signs it with
+        its device subkey and sends the cert beside it."""
         cv = await self.conversation(conv)
-        v2 = await self._c.has_capability("dms.plaintext.v2")
+        await self._c.require_capability("dms.plaintext.v2")
+        ident = self._c.identity
+        cert = ident.cert if isinstance(ident, ControlledIdentity) else None
+        if cert is not None:
+            await self._c.require_capability("dms.plaintext.signercert")
         message_id = str(uuid.uuid4())
         created_at = int(time.time())
-        if v2:
-            signing = federated_plaintext_dm_v2_signing_bytes(
-                conv, cv.conv_type, content, message_id, created_at, cv.members
-            )
-        else:
-            signing = federated_plaintext_dm_signing_bytes(conv, cv.conv_type, content)
+        signing = federated_plaintext_dm_v2_signing_bytes(
+            conv, cv.conv_type, content, message_id, created_at, cv.members
+        )
         body: dict[str, Any] = {
             "content": content,
             "attachments": [],
-            "plaintext_signature": self._c.identity.sign(signing).hex(),
+            "plaintext_signature": ident.sign(signing).hex(),
+            "message_id": message_id,
+            "created_at": created_at,
         }
-        if v2:
-            body["message_id"] = message_id
-            body["created_at"] = created_at
+        if cert is not None:
+            body["plaintext_signer_cert"] = cert
         v = await self._c.json_call("POST", f"/conversations/{quote(conv, safe='')}/messages", json=body)
         return Sent(id=v["id"], created_at=v.get("created_at", 0))
 
@@ -595,12 +607,13 @@ class Dms:
             raise _err(DmErrorReason.MALFORMED, "the hub sent an encrypted message without its envelope")
         if env.get("message_id") != row["id"]:
             raise _err(DmErrorReason.NOT_SIGNED_BY_SENDER)
-        signer, cert_master = verify_envelope(conv, env, row["sender"])
-        own = self.devices.own_key()
         me = self._me()
+        chain = await self._sender_chain(row["sender"], me) if env.get("signer_cert") is not None else None
+        signer = verify_envelope(conv, env, row["sender"], chain)
+        own = self.devices.own_key()
         if row["sender"] == me and env.get("sender_device_id") == own.device_id:
             raise _err(DmErrorReason.NOT_FOR_THIS_DEVICE)
-        sender_dh = await self._sender_device(row["sender"], me, env, signer, cert_master)
+        sender_dh = await self._sender_device(row["sender"], me, env, signer)
         slot = next((x for x in env.get("slots") or [] if x.get("device_id") == own.device_id), None)
         if slot is None:
             raise _err(DmErrorReason.NOT_FOR_THIS_DEVICE)
@@ -617,31 +630,37 @@ class Dms:
             raise _err(DmErrorReason.DECRYPTION_FAILED) from e
         return _parse_plaintext(raw)
 
-    async def _sender_device(self, sender: str, me: str, env: Envelope, signer: str, cert_master: str) -> str:
-        """The sending device's DM key: a device of the master pinned for the
-        sender, whose record is signed by the key that signed the envelope, and
-        not one whose key changed. One that has left the list since is read from
-        its pin."""
-        own_master = self.devices.own_master()
+    async def _sender_chain(self, sender: str, me: str) -> ControlChain:
+        """The sender's control chain as pinned (refreshed through its device
+        list), to check an envelope's cert against."""
+        identity_id = self._identity_of(sender, me)
+        try:
+            return (await self.devices.list(identity_id)).chain
+        except IdentityConflictError as e:
+            raise _err(DmErrorReason.IDENTITY_CONFLICT, str(e)) from e
+        except (RecipientHasNoDevicesError, ControlRollbackError):
+            pass
+        pinned = self.devices.pinned_chain(identity_id)
+        if pinned is None:
+            raise _err(DmErrorReason.UNKNOWN_DEVICE)
+        return pinned
+
+    async def _sender_device(self, sender: str, me: str, env: Envelope, signer: str) -> str:
+        """The sending device's DM key: a device of the sender's identity, whose
+        record is signed by the key that signed the envelope, and not one whose
+        key changed. One that has left the list since is read from its pin."""
+        identity_id = self._identity_of(sender, me)
         device_id = env.get("sender_device_id")
         lst: DeviceList | None
         try:
-            lst = await self.devices.list(own_master if sender == me else sender)
-        except MasterChangedError as e:
-            raise _err(DmErrorReason.MASTER_CHANGED) from e
+            lst = await self.devices.list(identity_id)
+        except IdentityConflictError as e:
+            raise _err(DmErrorReason.IDENTITY_CONFLICT, str(e)) from e
         except RecipientHasNoDevicesError:
             lst = None
-        if lst is not None:
-            master = lst.master
-        elif sender == me:
-            master = own_master
-        else:
-            raw = self._store.get("master/" + sender)
-            if raw is None:
-                raise _err(DmErrorReason.UNKNOWN_DEVICE)
-            master = raw.decode()
-        if cert_master and cert_master != master:
-            raise _err(DmErrorReason.MASTER_CHANGED)
+        cert = env.get("signer_cert")
+        if isinstance(cert, dict) and cert.get("identity_id") != identity_id:
+            raise _err(DmErrorReason.NOT_SIGNED_BY_SENDER, "the envelope is certified for another identity")
         gone = None
         if lst is not None:
             for live in lst.devices:
@@ -655,7 +674,7 @@ class Dms:
             for x in lst.detached:
                 if x.record["device_id"] == device_id:
                     gone = x.record
-        pin = self.devices.pinned_device(master, str(device_id))
+        pin = self.devices.pinned_device(identity_id, str(device_id))
         if gone is not None and (pin is None or pin.dh == gone["dh_pubkey_hex"]) and gone["signer_pubkey"] == signer:
             return str(gone["dh_pubkey_hex"])
         if pin is not None and not pin.blocked and (not pin.signer or pin.signer == signer):

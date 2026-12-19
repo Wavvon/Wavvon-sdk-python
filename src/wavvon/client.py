@@ -12,7 +12,7 @@ import attrs
 import httpx
 
 from .auth import Identity, Session, authenticate, identity_from_seed
-from .devices import DEFAULT_IDLE_DAYS, Devices
+from .devices import Devices
 from .dm import Dms
 from .errors import HubError, ReplayUnavailableError, UnsupportedByHubError
 from .events import EventStream, HubEvent, WebSocketConnect
@@ -136,13 +136,15 @@ class WavvonClient:
     generated REST client (`rest`), capability checks, app registration and
     the event stream. Use as `async with WavvonClient(...) as client:`.
 
-    `seed` is a 32-byte Ed25519 seed (hex or bytes) and is never sent
-    anywhere; pass `identity` instead to sign elsewhere. `invite_code` admits
-    the program on an invite_only hub. `certifications` are presented at every
-    login (see `authenticate`). `device_label` names this install's device in
-    the user's other devices' lists and `idle_days` is the idle setting it is
-    first published with (0 = never; see `IDLE_DAY_CHOICES`). `transport` and
-    `ws_connect` are seams for tests and custom networking."""
+    `identity` is a program identity (`create_program_identity`,
+    `load_identity`): it signs in as its identity id and can hold devices,
+    E2E DMs and voice keys. `seed` is a bare 32-byte Ed25519 key (hex or
+    bytes) that signs in as itself and has none of those. Neither is ever
+    sent anywhere. `invite_code` admits the program on an invite_only hub.
+    `certifications` are presented at every login (see `authenticate`).
+    `device_label` names this install's device record (default: the
+    identity's device label). `transport` and `ws_connect` are seams for
+    tests and custom networking."""
 
     def __init__(
         self,
@@ -157,7 +159,6 @@ class WavvonClient:
         ws_connect: WebSocketConnect | None = None,
         store: StateStore | None = None,
         device_label: str = "",
-        idle_days: int = DEFAULT_IDLE_DAYS,
     ) -> None:
         self.hub_url = hub_url.rstrip("/")
         if identity is not None:
@@ -173,7 +174,6 @@ class WavvonClient:
         plaintext already read. In memory by default; pass `store` to keep them
         across restarts."""
         self.device_label = device_label
-        self.idle_days = idle_days
         self._devices: Devices | None = None
         self._dms: Dms | None = None
         self._retry = retry
