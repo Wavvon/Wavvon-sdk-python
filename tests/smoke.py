@@ -6,7 +6,8 @@ by pytest: it needs a hub. scripts/smoke_local.py boots one and runs this.
     WAVVON_SMOKE_CHANNEL        optional channel id; default: the first text channel
     WAVVON_SMOKE_WEBHOOK_HOST   host the hub can reach this process at (default localhost)
 
-Authenticates as a fresh identity, posts a message, registers a slash command,
+Authenticates as a fresh program identity (with its cert and control chain, so
+the hub seats the identity id), names this hub as its home hub, posts a message, registers a slash command,
 invokes it, checks that the verified invocation's reply lands in the channel,
 polls the message back from GET /me/events, and (on a hub with apps.needs)
 declares permission needs and reads them back.
@@ -30,12 +31,14 @@ from wavvon import (
     AppResponse,
     HubError,
     MessageEvent,
+    NoHomeHubError,
     RetryInfo,
     RetryOptions,
     SlashInvocation,
     UnknownEvent,
     WavvonClient,
     create_dispatch_handler,
+    create_program_identity,
     ok,
     to_asgi,
 )
@@ -70,11 +73,23 @@ async def main() -> None:
         print("set WAVVON_SMOKE_HUB and WAVVON_SMOKE_INVITE", file=sys.stderr)
         sys.exit(2)
 
+    ident = create_program_identity("sdk smoke")
     async with WavvonClient(
-        hub_url, seed=secrets.token_bytes(32), invite_code=invite, retry=RetryOptions(on_retry=report_retry)
+        hub_url, identity=ident, invite_code=invite, retry=RetryOptions(on_retry=report_retry)
     ) as client:
         session = await client.login()
         step(f"authenticated as {session.canonical_pubkey} ({session.scope})")
+        assert session.canonical_pubkey == ident.identity_id, "the hub did not seat the identity id"
+        await client.require_capability("identity.control")
+        try:
+            await client.devices().home_hubs()
+        except NoHomeHubError:
+            pass
+        else:
+            raise AssertionError("a home hub the program never named")
+        await client.devices().publish_home_hubs([hub_url])
+        assert await client.devices().home_hubs() == [hub_url.rstrip("/")]
+        step("home hub named explicitly, read back under the control chain")
         await client.require_capability("apps.register")
         await client.require_capability("webhooks.signedtimestamp")
         info = await client.info()

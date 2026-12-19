@@ -2,15 +2,21 @@
 assertion needs a decrypted frame, never a roster row. Nothing is played:
 audio stays in memory.
 
+Every speaker is a fresh program identity (identity-control.md) admitted by an
+invite bound to its identity id, which names this hub as its home hub before
+it joins: each joins with its device record and its control chain, the roster
+carries both, and each checks the other's before wrapping a key.
+
     WAVVON_SMOKE_HUB        hub URL
-    WAVVON_SMOKE_SEED       seed (64 hex) of a hub owner: it creates the channel and mints invites
-                            (default 5a repeated)
+    WAVVON_SMOKE_SEED       seed (64 hex) of a hub owner, a bare key: it creates the channel, a role
+                            for zones and the invites (default 5a repeated)
     WAVVON_SMOKE_SECONDS    length of the sustained phase (default 20)
     WAVVON_RUST_VOICE_PEER  optional: a Rust SDK program that joins CHANNEL and sends a tone for
-                            SECS seconds, reading HUB, SEED, INVITE, CHANNEL, SECS and TONE_OUT
-                            (where it writes length-prefixed Opus packets) from the environment.
-                            The sustained phase then runs against it instead of a second Python
-                            instance.
+                            SECS seconds, reading HUB, KEY_FILE (a `wavvon.identity-keys` file of
+                            a program identity whose home hub is already named), INVITE, CHANNEL,
+                            SECS and TONE_OUT (where it writes length-prefixed Opus packets) from
+                            the environment. The sustained phase then runs against it instead of a
+                            second Python instance.
 
 Phases: sustained two-way traffic (frames, ctr gaps, resource counters), then
 with a second Python instance: a 40 ms packet is refused, key rotation after a
@@ -32,7 +38,7 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Any
 
-from wavvon import WavvonClient, identity_from_seed
+from wavvon import ControlledIdentity, WavvonClient, create_program_identity
 from wavvon.voice import Audio, BadFrameError, Position, PositionRefused, Voice, Zones
 
 
@@ -97,12 +103,24 @@ async def until(what: str, ok: Any, seconds: float = 20.0) -> None:
     raise TimeoutError(f"timed out waiting for {what}")
 
 
-async def new_member(hub: str, owner: WavvonClient) -> WavvonClient:
-    seed = secrets.token_hex(32)
-    invite = await owner.json_call("POST", "/invites", json={"bound_pubkey": identity_from_seed(seed).public_key})
-    client = WavvonClient(hub, seed=seed, invite_code=invite["code"])
-    await client.login()
+async def new_member(hub: str, owner: WavvonClient, label: str, role: str | None = None) -> WavvonClient:
+    """A fresh program identity, admitted by an invite bound to its identity
+    id (granting `role`, if any), that names this hub as its home hub."""
+    ident = create_program_identity(label)
+    body: dict[str, Any] = {"bound_pubkey": ident.identity_id}
+    if role:
+        body["grant_role_id"] = role
+    invite = await owner.json_call("POST", "/invites", json=body)
+    client = WavvonClient(hub, identity=ident, invite_code=invite["code"])
+    session = await client.login()
+    assert session.canonical_pubkey == ident.identity_id, f"the hub seated {session.canonical_pubkey}"
+    await client.devices().publish_home_hubs([hub])
     return client
+
+
+def identity_of(client: WavvonClient) -> str:
+    assert isinstance(client.identity, ControlledIdentity)
+    return client.identity.identity_id
 
 
 async def send_for(voice: Voice, seconds: float, packets: list[bytes]) -> int:
@@ -129,15 +147,20 @@ async def sustained(hub: str, owner: WavvonClient, channel: str, a: WavvonClient
     b: WavvonClient | None = None
     peer_bin = os.environ.get("WAVVON_RUST_VOICE_PEER")
     if peer_bin:
-        seed = secrets.token_hex(32)
-        peer_pub = identity_from_seed(seed).public_key
+        # The Python side names the peer's home hub, then hands its key file over.
+        peer = await new_member(hub, owner, "rust-peer")
+        peer_pub = identity_of(peer)
+        assert isinstance(peer.identity, ControlledIdentity)
+        key_file = tone_file.parent / "peer.identity-keys.json"
+        key_file.write_text(peer.identity.key_file_json(), "utf-8")
         invite = await owner.json_call("POST", "/invites", json={"bound_pubkey": peer_pub})
+        await peer.aclose()
         peer_proc = subprocess.Popen(  # noqa: ASYNC220
             [peer_bin],
             env={
                 **os.environ,
                 "HUB": hub,
-                "SEED": seed,
+                "KEY_FILE": str(key_file),
                 "INVITE": invite["code"],
                 "CHANNEL": channel,
                 "SECS": str(seconds + 4),
@@ -148,8 +171,8 @@ async def sustained(hub: str, owner: WavvonClient, channel: str, a: WavvonClient
         await asyncio.sleep(1)
         packets = read_tone(tone_file)
     else:
-        b = await new_member(hub, owner)
-        peer_pub = b.identity.public_key
+        b = await new_member(hub, owner, "B")
+        peer_pub = identity_of(b)
         packets = [tone_packet() for _ in range(500)]
 
     tracemalloc.start()
@@ -159,7 +182,7 @@ async def sustained(hub: str, owner: WavvonClient, channel: str, a: WavvonClient
     if b is not None:
         vb = await b.join_voice(channel)
         seen_b = Tally(vb)
-    me = a.identity.public_key
+    me = identity_of(a)
     step(f"sustained phase: {seconds} s against {'the Rust SDK' if peer_bin else 'a second Python instance'}")
     await asyncio.sleep(3)  # key distribution
     started = time.monotonic()
@@ -202,8 +225,8 @@ async def sustained(hub: str, owner: WavvonClient, channel: str, a: WavvonClient
 
 
 async def features(hub: str, owner: WavvonClient, channel: str, a: WavvonClient) -> None:
-    b = await new_member(hub, owner)
-    a_pub, b_pub = a.identity.public_key, b.identity.public_key
+    b = await new_member(hub, owner, "B")
+    a_pub, b_pub = identity_of(a), identity_of(b)
     va, vb = await a.join_voice(channel), await b.join_voice(channel)
     seen_a, seen_b = Tally(va), Tally(vb)
     await asyncio.sleep(2)
@@ -268,10 +291,16 @@ async def main() -> int:
     await owner.json_call("POST", "/channels", json={"name": name, "channel_type": "voice"})
     channels = await owner.json_call("GET", "/channels")
     channel = next(c["id"] for c in channels if c["name"] == name)
-    a = await new_member(hub, owner)
-    # The owner holds channels.manage, so it creates the zones; a plain member would not.
+    a = await new_member(hub, owner, "A")
     await sustained(hub, owner, channel, a, seconds)
-    await features(hub, owner, channel, owner)
+    # The owner is a bare key with no devices, so it cannot speak; the zones
+    # need channels.manage, which a plain member does not hold.
+    role = await owner.json_call(
+        "POST", "/roles", json={"name": name, "priority": 10, "permissions": ["channels.manage"]}
+    )
+    zones = await new_member(hub, owner, "zones", role["id"])
+    await features(hub, owner, channel, zones)
+    await zones.aclose()
     await a.aclose()
     await owner.aclose()
     print("VOICE SMOKE OK")
