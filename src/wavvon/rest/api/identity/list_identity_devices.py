@@ -59,7 +59,7 @@ def sync_detailed(
     *,
     client: AuthenticatedClient | Client,
 ) -> Response[list[SubkeyCert]]:
-    """List devices linked to a master key
+    """List devices linked to an identity
 
     Args:
         pubkey (str):
@@ -88,7 +88,7 @@ def sync(
     *,
     client: AuthenticatedClient | Client,
 ) -> list[SubkeyCert] | None:
-    """List devices linked to a master key
+    """List devices linked to an identity
 
     Args:
         pubkey (str):
@@ -112,7 +112,7 @@ async def asyncio_detailed(
     *,
     client: AuthenticatedClient | Client,
 ) -> Response[list[SubkeyCert]]:
-    """List devices linked to a master key
+    """List devices linked to an identity
 
     Args:
         pubkey (str):
@@ -139,7 +139,7 @@ async def asyncio(
     *,
     client: AuthenticatedClient | Client,
 ) -> list[SubkeyCert] | None:
-    """List devices linked to a master key
+    """List devices linked to an identity
 
     Args:
         pubkey (str):

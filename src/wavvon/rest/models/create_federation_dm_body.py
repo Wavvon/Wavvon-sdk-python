@@ -34,7 +34,8 @@ class CreateFederationDmBody:
             fresh UUID chosen by the sender and becomes the message id. The hub stores it verbatim and checks only its
             shape, the signature and the device set.
         sender_hub_url (str | Unset):
-        signer_cert (SubkeyCert | Unset):
+        signer_cert (SubkeyCert | Unset): Signed by the controller key of the identity's control chain (wire-format.md).
+            Live when signed in the head's era or carried by the head.
         mirror (bool | Unset):
     """
 

@@ -25,7 +25,8 @@ class PairingStatus:
             state (PairingStatusState):
             subkey_pubkey (str | Unset):
             device_label (str | Unset):
-            cert (SubkeyCert | Unset):
+            cert (SubkeyCert | Unset): Signed by the controller key of the identity's control chain (wire-format.md). Live
+                when signed in the head's era or carried by the head.
             wrapped_blob_key_hex (str | Unset):
             wrapped_history_key_hex (None | str | Unset): The key of the history bundle, ECIES-wrapped to the new subkey.
             history_sha256 (None | str | Unset): Lowercase hex SHA-256 of the uploaded bundle ciphertext.

@@ -69,8 +69,8 @@ def sync_detailed(
     Args:
         pubkey (str):
         device_id (str):
-        body (DeviceKeyRetirement): Signed by the master (any device holding the phrase) or by the
-            retiring device's own subkey. Final: the device_id is never listed again.
+        body (DeviceKeyRetirement): Signed by the controller (valid in the current era only) or by
+            the retiring device's own subkey. Final: the device_id is never listed again.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -105,8 +105,8 @@ async def asyncio_detailed(
     Args:
         pubkey (str):
         device_id (str):
-        body (DeviceKeyRetirement): Signed by the master (any device holding the phrase) or by the
-            retiring device's own subkey. Final: the device_id is never listed again.
+        body (DeviceKeyRetirement): Signed by the controller (valid in the current era only) or by
+            the retiring device's own subkey. Final: the device_id is never listed again.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.

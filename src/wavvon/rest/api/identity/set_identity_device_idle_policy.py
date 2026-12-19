@@ -76,8 +76,7 @@ def sync_detailed(
         pubkey (str):
         device_id (str):
         body (DeviceIdlePolicy): How long one device may go unused before its home hubs detach it.
-            `max_idle_days` 0 is never; the highest `sequence` wins. Signed by the master or by the
-            device's own subkey.
+            `max_idle_days` 0 is never; the highest `sequence` wins. Signed by the controller only.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -113,8 +112,7 @@ async def asyncio_detailed(
         pubkey (str):
         device_id (str):
         body (DeviceIdlePolicy): How long one device may go unused before its home hubs detach it.
-            `max_idle_days` 0 is never; the highest `sequence` wins. Signed by the master or by the
-            device's own subkey.
+            `max_idle_days` 0 is never; the highest `sequence` wins. Signed by the controller only.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.

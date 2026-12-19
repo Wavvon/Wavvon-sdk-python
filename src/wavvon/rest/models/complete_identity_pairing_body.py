@@ -20,7 +20,8 @@ class CompleteIdentityPairingBody:
     """
     Attributes:
         pairing_token (str):
-        cert (SubkeyCert):
+        cert (SubkeyCert): Signed by the controller key of the identity's control chain (wire-format.md). Live when
+            signed in the head's era or carried by the head.
         wrapped_blob_key_hex (str):
         wrapped_history_key_hex (str | Unset):
         history_sha256 (str | Unset):

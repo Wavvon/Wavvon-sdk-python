@@ -15,6 +15,36 @@ def test_parse_frame_types_known_frames() -> None:
     )
 
 
+def test_parse_frame_types_the_identity_control_frames() -> None:
+    frames = [
+        {"type": "identity_control_changed", "identity_id": "ab" * 32, "sequence": 1},
+        {
+            "type": "identity_recovery_requested",
+            "identity_id": "ab" * 32,
+            "request_id": "r",
+            "request_hash": "cd" * 32,
+            "running_hub": "ef" * 32,
+            "device_label": "laptop",
+            "opened_at": 1,
+            "wait_ends_at": None,
+        },
+        {
+            "type": "recovery_approval_requested",
+            "friend_id": "12" * 32,
+            "identity_id": "ab" * 32,
+            "request_id": "r",
+            "request_hash": "cd" * 32,
+            "factor_id": "f",
+            "salt": "00",
+            "running_hub_url": "https://hub.example",
+            "device_label": "laptop",
+            "opened_at": 1,
+        },
+    ]
+    for f in frames:
+        assert parse_frame(json.dumps(f)) == f
+
+
 def test_parse_frame_delivers_unknown_types_with_the_raw_payload() -> None:
     raw = {"type": "voice_zone_created", "zone_id": "z"}
     assert parse_frame(json.dumps(raw)) == {"type": "unknown", "raw_type": "voice_zone_created", "raw": raw}

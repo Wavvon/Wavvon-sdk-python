@@ -1,37 +1,50 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import Any, Self, TypeVar
+from typing import TYPE_CHECKING, Any, Self, TypeVar
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
+
+if TYPE_CHECKING:
+    from ..models.subkey_cert import SubkeyCert
+
 
 T = TypeVar("T", bound="SignedPrefsBlob")
 
 
 @_attrs_define
 class SignedPrefsBlob:
-    """Signed by the master key (wire-format.md).
+    """Signed by a linked device's subkey, which presents its cert (wire-format.md).
 
     Attributes:
-        master_pubkey (str):
+        identity_id (str):
         blob_version (int):
         ciphertext_hex (str):
+        signer_pubkey (str):
+        signer_cert (SubkeyCert): Signed by the controller key of the identity's control chain (wire-format.md). Live
+            when signed in the head's era or carried by the head.
         signature (str):
     """
 
-    master_pubkey: str
+    identity_id: str
     blob_version: int
     ciphertext_hex: str
+    signer_pubkey: str
+    signer_cert: SubkeyCert
     signature: str
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
-        master_pubkey = self.master_pubkey
+        identity_id = self.identity_id
 
         blob_version = self.blob_version
 
         ciphertext_hex = self.ciphertext_hex
+
+        signer_pubkey = self.signer_pubkey
+
+        signer_cert = self.signer_cert.to_dict()
 
         signature = self.signature
 
@@ -39,9 +52,11 @@ class SignedPrefsBlob:
         field_dict.update(self.additional_properties)
         field_dict.update(
             {
-                "master_pubkey": master_pubkey,
+                "identity_id": identity_id,
                 "blob_version": blob_version,
                 "ciphertext_hex": ciphertext_hex,
+                "signer_pubkey": signer_pubkey,
+                "signer_cert": signer_cert,
                 "signature": signature,
             }
         )
@@ -50,19 +65,27 @@ class SignedPrefsBlob:
 
     @classmethod
     def from_dict(cls, src_dict: Mapping[str, Any]) -> Self:
+        from ..models.subkey_cert import SubkeyCert
+
         d = dict(src_dict)
-        master_pubkey = d.pop("master_pubkey")
+        identity_id = d.pop("identity_id")
 
         blob_version = d.pop("blob_version")
 
         ciphertext_hex = d.pop("ciphertext_hex")
 
+        signer_pubkey = d.pop("signer_pubkey")
+
+        signer_cert = SubkeyCert.from_dict(d.pop("signer_cert"))
+
         signature = d.pop("signature")
 
         signed_prefs_blob = cls(
-            master_pubkey=master_pubkey,
+            identity_id=identity_id,
             blob_version=blob_version,
             ciphertext_hex=ciphertext_hex,
+            signer_pubkey=signer_pubkey,
+            signer_cert=signer_cert,
             signature=signature,
         )
 

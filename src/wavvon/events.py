@@ -126,11 +126,52 @@ class DmMemberChangedEvent(TypedDict):
 
 
 class DmDevicesChangedEvent(TypedDict):
-    """A master's device list changed: drop its cached list
-    (`Devices.handle_event` does)."""
+    """An identity's device list changed: drop its cached list
+    (`Devices.handle_event` does). The hub keeps the old field name `master`;
+    it carries the identity id."""
 
     type: Literal["dm_devices_changed"]
     master: str
+
+
+class IdentityControlChangedEvent(TypedDict):
+    """An identity this program talks to has a new control record: fetch its
+    chain again (`Devices.handle_event` does)."""
+
+    type: Literal["identity_control_changed"]
+    identity_id: str
+    sequence: int
+
+
+class IdentityRecoveryRequestedEvent(TypedDict):
+    """Someone opened a recovery of this program's identity at a home hub. A
+    program has no recovery policy, so this is a notice only."""
+
+    type: Literal["identity_recovery_requested"]
+    identity_id: str
+    request_id: str
+    request_hash: str
+    running_hub: str
+    device_label: str
+    opened_at: int
+    wait_ends_at: int | None
+
+
+class RecoveryApprovalRequestedEvent(TypedDict):
+    """This identity is a friend guardian of `identity_id`, whose recovery asks
+    for its approval. The SDK signs no approval: answering is a person's
+    decision."""
+
+    type: Literal["recovery_approval_requested"]
+    friend_id: str
+    identity_id: str
+    request_id: str
+    request_hash: str
+    factor_id: str
+    salt: str
+    running_hub_url: str
+    device_label: str
+    opened_at: int
 
 
 class ReplayCompleteEvent(TypedDict):
@@ -199,6 +240,9 @@ KnownEvent = (
     | DmEvent
     | DmMemberChangedEvent
     | DmDevicesChangedEvent
+    | IdentityControlChangedEvent
+    | IdentityRecoveryRequestedEvent
+    | RecoveryApprovalRequestedEvent
     | HubEvent
     | ReplayCompleteEvent
     | ReplayUnavailableEvent
@@ -224,6 +268,9 @@ KNOWN_TYPES = frozenset(
         "dm",
         "dm_member_changed",
         "dm_devices_changed",
+        "identity_control_changed",
+        "identity_recovery_requested",
+        "recovery_approval_requested",
         "hub_event",
         "replay_complete",
         "replay_unavailable",

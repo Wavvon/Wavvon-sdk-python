@@ -19,17 +19,18 @@ class DeviceKeyRecord:
     format.md, DeviceKeyRecord). A client verifies it; a hub only stores it.
 
         Attributes:
-            master_pubkey (str):
+            identity_id (str):
             device_id (str): 16 random bytes as 32 lowercase hex characters.
             signer_pubkey (str):
             dh_pubkey_hex (str): The device's X25519 public key. It never changes for a device_id.
             label (str):
             issued_at (int):
-            signer_cert (SubkeyCert):
+            signer_cert (SubkeyCert): Signed by the controller key of the identity's control chain (wire-format.md). Live
+                when signed in the head's era or carried by the head.
             signature (str):
     """
 
-    master_pubkey: str
+    identity_id: str
     device_id: str
     signer_pubkey: str
     dh_pubkey_hex: str
@@ -40,7 +41,7 @@ class DeviceKeyRecord:
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
-        master_pubkey = self.master_pubkey
+        identity_id = self.identity_id
 
         device_id = self.device_id
 
@@ -60,7 +61,7 @@ class DeviceKeyRecord:
         field_dict.update(self.additional_properties)
         field_dict.update(
             {
-                "master_pubkey": master_pubkey,
+                "identity_id": identity_id,
                 "device_id": device_id,
                 "signer_pubkey": signer_pubkey,
                 "dh_pubkey_hex": dh_pubkey_hex,
@@ -78,7 +79,7 @@ class DeviceKeyRecord:
         from ..models.subkey_cert import SubkeyCert
 
         d = dict(src_dict)
-        master_pubkey = d.pop("master_pubkey")
+        identity_id = d.pop("identity_id")
 
         device_id = d.pop("device_id")
 
@@ -95,7 +96,7 @@ class DeviceKeyRecord:
         signature = d.pop("signature")
 
         device_key_record = cls(
-            master_pubkey=master_pubkey,
+            identity_id=identity_id,
             device_id=device_id,
             signer_pubkey=signer_pubkey,
             dh_pubkey_hex=dh_pubkey_hex,

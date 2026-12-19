@@ -23,7 +23,7 @@ class DeviceKeysDevicesItem:
         record (DeviceKeyRecord): A device's own DM and voice key, signed by the device's subkey and chained to the
             master by `signer_cert` (wire-format.md, DeviceKeyRecord). A client verifies it; a hub only stores it.
         idle_policy (DeviceIdlePolicy | Unset): How long one device may go unused before its home hubs detach it.
-            `max_idle_days` 0 is never; the highest `sequence` wins. Signed by the master or by the device's own subkey.
+            `max_idle_days` 0 is never; the highest `sequence` wins. Signed by the controller only.
         last_seen_at (int | Unset): Only in the answer to the owner's own session.
     """
 

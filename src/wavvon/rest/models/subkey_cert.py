@@ -13,18 +13,22 @@ T = TypeVar("T", bound="SubkeyCert")
 
 @_attrs_define
 class SubkeyCert:
-    """
-    Attributes:
-        master_pubkey (str):
-        subkey_pubkey (str):
-        device_label (str):
-        issued_at (int):
-        signature (str):
-        not_after (int | None | Unset):
-        fallback_hubs (list[str] | Unset):
+    """Signed by the controller key of the identity's control chain (wire-format.md). Live when signed in the head's era or
+    carried by the head.
+
+        Attributes:
+            identity_id (str): The identity id: the public half of the genesis key.
+            control_seq (int): The control record whose controller signed this.
+            subkey_pubkey (str):
+            device_label (str):
+            issued_at (int):
+            signature (str):
+            not_after (int | None | Unset):
+            fallback_hubs (list[str] | Unset):
     """
 
-    master_pubkey: str
+    identity_id: str
+    control_seq: int
     subkey_pubkey: str
     device_label: str
     issued_at: int
@@ -34,7 +38,9 @@ class SubkeyCert:
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
-        master_pubkey = self.master_pubkey
+        identity_id = self.identity_id
+
+        control_seq = self.control_seq
 
         subkey_pubkey = self.subkey_pubkey
 
@@ -58,7 +64,8 @@ class SubkeyCert:
         field_dict.update(self.additional_properties)
         field_dict.update(
             {
-                "master_pubkey": master_pubkey,
+                "identity_id": identity_id,
+                "control_seq": control_seq,
                 "subkey_pubkey": subkey_pubkey,
                 "device_label": device_label,
                 "issued_at": issued_at,
@@ -75,7 +82,9 @@ class SubkeyCert:
     @classmethod
     def from_dict(cls, src_dict: Mapping[str, Any]) -> Self:
         d = dict(src_dict)
-        master_pubkey = d.pop("master_pubkey")
+        identity_id = d.pop("identity_id")
+
+        control_seq = d.pop("control_seq")
 
         subkey_pubkey = d.pop("subkey_pubkey")
 
@@ -97,7 +106,8 @@ class SubkeyCert:
         fallback_hubs = cast(list[str], d.pop("fallback_hubs", UNSET))
 
         subkey_cert = cls(
-            master_pubkey=master_pubkey,
+            identity_id=identity_id,
+            control_seq=control_seq,
             subkey_pubkey=subkey_pubkey,
             device_label=device_label,
             issued_at=issued_at,

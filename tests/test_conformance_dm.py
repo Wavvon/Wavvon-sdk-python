@@ -9,10 +9,11 @@ from typing import Any
 import pytest
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from test_conformance import file, vector  # noqa: F401
+from test_conformance_control import vector_chains
 
 from wavvon import _crypto as c
 from wavvon import wire
-from wavvon.auth import _SeedIdentity, identity_from_seed
+from wavvon.auth import identity_from_seed
 from wavvon.dm import _Session
 
 
@@ -30,13 +31,6 @@ def cert_of(file: dict[str, Any]) -> dict[str, Any]:  # noqa: F811
     i = v["inputs"]
     assert i["not_after"] is None
     return {**{k: i[k] for k in i if k != "signer_seed"}, "signature": v["signature"]}
-
-
-def test_master_from_entropy(file: dict[str, Any]) -> None:  # noqa: F811
-    v = vector(file, "master_from_entropy")
-    ident = identity_from_seed(v["inputs"]["entropy"])
-    assert isinstance(ident, _SeedIdentity)
-    assert ident.master_public_key == v["public_key"]
 
 
 def test_federated_plaintext_dm_v2(file: dict[str, Any]) -> None:  # noqa: F811
@@ -60,14 +54,29 @@ def test_subkey_cert(file: dict[str, Any]) -> None:  # noqa: F811
     v = vector(file, "subkey_cert")
     i = v["inputs"]
     signing = wire.subkey_cert_signing_bytes(
-        i["master_pubkey"], i["subkey_pubkey"], i["device_label"], i["issued_at"], i["not_after"], i["fallback_hubs"]
+        i["identity_id"],
+        i["control_seq"],
+        i["subkey_pubkey"],
+        i["device_label"],
+        i["issued_at"],
+        i["not_after"],
+        i["fallback_hubs"],
     )
     sign_check(v, signing)
     cert = cert_of(file)
-    assert wire.verify_subkey_cert(cert)
-    assert not wire.verify_subkey_cert({**cert, "device_label": "phone"})
+    chains = vector_chains(file)
+    chains[0].verify_cert(cert)
+    # The transfer carries the subkey; the recovery unlinks it.
+    chains[1].verify_cert(cert)
+    assert not chains[2].cert_is_live(cert)
+    assert not chains[0].cert_is_live({**cert, "device_label": "phone"})
     built = wire.build_subkey_cert(
-        key_of(i["signer_seed"]), i["subkey_pubkey"], i["device_label"], i["issued_at"], i["fallback_hubs"]
+        key_of(i["signer_seed"]),
+        i["identity_id"],
+        i["control_seq"],
+        i["subkey_pubkey"],
+        i["device_label"],
+        i["issued_at"],
     )
     assert built == cert
 
@@ -75,19 +84,36 @@ def test_subkey_cert(file: dict[str, Any]) -> None:  # noqa: F811
 def test_home_hub_list(file: dict[str, Any]) -> None:  # noqa: F811
     v = vector(file, "home_hub_list")
     i = v["inputs"]
-    sign_check(v, wire.home_hub_list_signing_bytes(i["master_pubkey"], i["hubs"], i["issued_at"], i["sequence"]))
-    built = wire.build_home_hub_list(key_of(i["signer_seed"]), i["hubs"], i["issued_at"], i["sequence"])
+    sign_check(
+        v,
+        wire.home_hub_list_signing_bytes(i["identity_id"], i["control_seq"], i["hubs"], i["issued_at"], i["sequence"]),
+    )
+    built = wire.build_home_hub_list(
+        key_of(i["signer_seed"]), i["identity_id"], i["control_seq"], i["hubs"], i["issued_at"], i["sequence"]
+    )
     assert built["signature"] == v["signature"]
-    assert wire.verify_home_hub_list(built)
-    assert not wire.verify_home_hub_list({**built, "sequence": i["sequence"] + 1})
+    chains = vector_chains(file)
+    assert wire.verify_home_hub_list(built, chains[1])
+    # Carried by the recovery.
+    assert wire.verify_home_hub_list(built, chains[2])
+    assert not wire.verify_home_hub_list(built, chains[0])
+    assert not wire.verify_home_hub_list({**built, "sequence": i["sequence"] + 1}, chains[1])
 
 
 def test_revocation(file: dict[str, Any]) -> None:  # noqa: F811
     v = vector(file, "revocation")
     i = v["inputs"]
-    sign_check(v, wire.revocation_signing_bytes(i["master_pubkey"], i["subkey_pubkey"], i["revoked_at"]))
-    built = wire.build_revocation(key_of(i["signer_seed"]), i["subkey_pubkey"], i["revoked_at"])
+    sign_check(
+        v, wire.revocation_signing_bytes(i["identity_id"], i["control_seq"], i["subkey_pubkey"], i["revoked_at"])
+    )
+    built = wire.build_revocation(
+        key_of(i["signer_seed"]), i["identity_id"], i["control_seq"], i["subkey_pubkey"], i["revoked_at"]
+    )
     assert built["signature"] == v["signature"]
+    chains = vector_chains(file)
+    assert wire.verify_revocation(built, chains[1])
+    # A revocation is only good in the era it was signed in.
+    assert not wire.verify_revocation(built, chains[2])
 
 
 def record_of(file: dict[str, Any]) -> dict[str, Any]:  # noqa: F811
@@ -105,46 +131,54 @@ def test_device_dh_key(file: dict[str, Any]) -> None:  # noqa: F811
     sign_check(
         v,
         wire.device_key_record_signing_bytes(
-            i["master_pubkey"], i["device_id"], i["signer_pubkey"], i["dh_pubkey"], i["label"], i["issued_at"]
+            i["identity_id"], i["device_id"], i["signer_pubkey"], i["dh_pubkey"], i["label"], i["issued_at"]
         ),
     )
     record = record_of(file)
+    chains = vector_chains(file)
     assert record["signature"] == v["signature"]
     assert record["signer_pubkey"] == i["signer_pubkey"]
-    assert wire.verify_device_key_record(record)
-    assert not wire.verify_device_key_record({**record, "dh_pubkey_hex": "ab" * 32})
-    other_cert = {**record["signer_cert"], "subkey_pubkey": i["master_pubkey"]}
-    assert not wire.verify_device_key_record({**record, "signer_cert": other_cert})
+    assert wire.verify_device_key_record(record, chains[0])
+    assert wire.verify_device_key_record(record, chains[1])
+    assert not wire.verify_device_key_record(record, chains[2])
+    assert not wire.verify_device_key_record(record, None)
+    assert not wire.verify_device_key_record({**record, "dh_pubkey_hex": "ab" * 32}, chains[0])
+    other_cert = {**record["signer_cert"], "subkey_pubkey": i["identity_id"]}
+    assert not wire.verify_device_key_record({**record, "signer_cert": other_cert}, chains[0])
     expiring = {**record, "signer_cert": {**record["signer_cert"], "not_after": 10}}
-    assert not wire.verify_device_key_record(expiring, 20)
+    assert not wire.verify_device_key_record(expiring, chains[0], 20)
 
 
 def test_device_retire(file: dict[str, Any]) -> None:  # noqa: F811
     v = vector(file, "device_retire")
     i = v["inputs"]
-    master, did, at = i["master_pubkey"], i["device_id"], i["retired_at"]
-    sign_check(v, wire.device_retirement_signing_bytes(master, did, at))
-    by_master = wire.build_device_retirement(key_of(i["signer_seed"]), master, did, at)
-    by_device = wire.build_device_retirement(key_of(i["device_signer_seed"]), master, did, at)
-    assert by_master["signature"] == v["signature"]
+    ident, seq, did, at = i["identity_id"], i["control_seq"], i["device_id"], i["retired_at"]
+    sign_check(v, wire.device_retirement_signing_bytes(ident, seq, did, at))
+    by_controller = wire.build_device_retirement(key_of(i["signer_seed"]), ident, seq, did, at)
+    by_device = wire.build_device_retirement(key_of(i["device_signer_seed"]), ident, seq, did, at)
+    assert by_controller["signature"] == v["signature"]
     assert by_device["signature"] == v["signature_by_device"]
     record = record_of(file)
-    assert wire.verify_device_retirement(by_master, None)
-    assert wire.verify_device_retirement(by_device, record)
-    assert not wire.verify_device_retirement(by_device, None)
+    chain = vector_chains(file)[1]
+    assert wire.verify_device_retirement(by_controller, chain, None)
+    assert wire.verify_device_retirement(by_device, chain, record)
+    assert not wire.verify_device_retirement(by_device, chain, None)
 
 
 def test_device_idle(file: dict[str, Any]) -> None:  # noqa: F811
     v = vector(file, "device_idle")
     i = v["inputs"]
-    master, did = i["master_pubkey"], i["device_id"]
-    days, seq, at = i["max_idle_days"], i["sequence"], i["issued_at"]
-    sign_check(v, wire.device_idle_policy_signing_bytes(master, did, days, seq, at))
-    by_device = wire.build_device_idle_policy(key_of(i["device_signer_seed"]), master, did, days, seq, at)
-    record = record_of(file)
-    assert by_device["signature"] == v["signature_by_device"]
-    assert wire.verify_device_idle_policy(by_device, record)
-    assert not wire.verify_device_idle_policy({**by_device, "max_idle_days": 0}, record)
+    ident, seq, did = i["identity_id"], i["control_seq"], i["device_id"]
+    days, n, at = i["max_idle_days"], i["sequence"], i["issued_at"]
+    sign_check(v, wire.device_idle_policy_signing_bytes(ident, seq, did, days, n, at))
+    policy = wire.build_device_idle_policy(key_of(i["signer_seed"]), ident, seq, did, days, n, at)
+    assert policy["signature"] == v["signature"]
+    chains = vector_chains(file)
+    assert wire.verify_device_idle_policy(policy, chains[0])
+    # The transfer carries it; the recovery does not.
+    assert wire.verify_device_idle_policy(policy, chains[1])
+    assert not wire.verify_device_idle_policy(policy, chains[2])
+    assert not wire.verify_device_idle_policy({**policy, "max_idle_days": 0}, chains[0])
 
 
 def test_dr_session_v3(file: dict[str, Any]) -> None:  # noqa: F811

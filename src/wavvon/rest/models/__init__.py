@@ -39,7 +39,6 @@ from .attachment_ref import AttachmentRef
 from .attachment_ref_kind import AttachmentRefKind
 from .attachment_ref_state import AttachmentRefState
 from .attachments_usage import AttachmentsUsage
-from .attest_recovery_rotation_request_body import AttestRecoveryRotationRequestBody
 from .attestation_input import AttestationInput
 from .audit_log_entry import AuditLogEntry
 from .audit_log_entry_payload import AuditLogEntryPayload
@@ -80,7 +79,15 @@ from .claim_identity_pairing_body import ClaimIdentityPairingBody
 from .complete_identity_pairing_body import CompleteIdentityPairingBody
 from .component_row import ComponentRow
 from .component_row_type import ComponentRowType
+from .confirm_recovery_totp_body import ConfirmRecoveryTotpBody
+from .control_answer import ControlAnswer
+from .control_answer_outcome import ControlAnswerOutcome
+from .control_record import ControlRecord
+from .control_record_evidence_type_0 import ControlRecordEvidenceType0
+from .control_record_kind import ControlRecordKind
+from .controller_candidate import ControllerCandidate
 from .conversation import Conversation
+from .copy_recovery_totp_body import CopyRecoveryTotpBody
 from .create_admin_banlist_override_body import CreateAdminBanlistOverrideBody
 from .create_admin_banlist_override_body_override_type import (
     CreateAdminBanlistOverrideBodyOverrideType,
@@ -174,6 +181,9 @@ from .crest_level import CrestLevel
 from .crest_level_kind import CrestLevelKind
 from .crest_policy import CrestPolicy
 from .crest_policy_policy import CrestPolicyPolicy
+from .decide_admin_recovery_body import DecideAdminRecoveryBody
+from .decide_admin_recovery_body_decision import DecideAdminRecoveryBodyDecision
+from .decide_admin_recovery_response_200 import DecideAdminRecoveryResponse200
 from .delete_admin_banlist_sources_body import DeleteAdminBanlistSourcesBody
 from .delete_federation_alliance_member_body import DeleteFederationAllianceMemberBody
 from .delete_federation_forum_channel_post_body import (
@@ -215,10 +225,27 @@ from .event_slot import EventSlot
 from .execute_webhook_body import ExecuteWebhookBody
 from .execute_webhook_body_embeds import ExecuteWebhookBodyEmbeds
 from .execute_webhook_response_200 import ExecuteWebhookResponse200
+from .factor_proof import FactorProof
+from .factor_proof_approval import FactorProofApproval
+from .factor_proof_assertion import FactorProofAssertion
+from .factor_proof_attestation import FactorProofAttestation
+from .factor_proof_kind import FactorProofKind
 from .favorite_hub import FavoriteHub
 from .federated_ban import FederatedBan
+from .federated_recovery_approval_request_body import (
+    FederatedRecoveryApprovalRequestBody,
+)
+from .federated_recovery_approval_request_response_200 import (
+    FederatedRecoveryApprovalRequestResponse200,
+)
 from .federation_join_alliance_body import FederationJoinAllianceBody
 from .federation_join_alliance_response_200 import FederationJoinAllianceResponse200
+from .finish_recovery_passkey_registration_body import (
+    FinishRecoveryPasskeyRegistrationBody,
+)
+from .finish_recovery_passkey_registration_response_200 import (
+    FinishRecoveryPasskeyRegistrationResponse200,
+)
 from .forum_tag import ForumTag
 from .friend import Friend
 from .game_launch_card import GameLaunchCard
@@ -236,6 +263,13 @@ from .get_health_response_200 import GetHealthResponse200
 from .get_held_crest_response_200 import GetHeldCrestResponse200
 from .get_moderation_history_response_200 import GetModerationHistoryResponse200
 from .get_push_vapid_key_response_200 import GetPushVapidKeyResponse200
+from .get_recovery_friends_response_200_item import GetRecoveryFriendsResponse200Item
+from .get_recovery_passkey_options_response_200 import (
+    GetRecoveryPasskeyOptionsResponse200,
+)
+from .get_recovery_passkey_registration_response_200 import (
+    GetRecoveryPasskeyRegistrationResponse200,
+)
 from .get_sticker_pack_limits_response_200 import GetStickerPackLimitsResponse200
 from .grant_badge_body import GrantBadgeBody
 from .grant_program_badge_body import GrantProgramBadgeBody
@@ -278,6 +312,9 @@ from .kick_user_body import KickUserBody
 from .landing import Landing
 from .leave_voice_body import LeaveVoiceBody
 from .link_preview import LinkPreview
+from .list_admin_recovery_requests_response_200_item import (
+    ListAdminRecoveryRequestsResponse200Item,
+)
 from .list_admin_reports_status import ListAdminReportsStatus
 from .list_admin_survey_responses_status import ListAdminSurveyResponsesStatus
 from .list_banlist_flags_status import ListBanlistFlagsStatus
@@ -288,6 +325,9 @@ from .list_identity_dm_blocks_response_200 import ListIdentityDmBlocksResponse20
 from .list_me_events_response_410 import ListMeEventsResponse410
 from .list_me_events_response_410_type import ListMeEventsResponse410Type
 from .list_permissions_response_200 import ListPermissionsResponse200
+from .list_recovery_passkeys_response_200_item import (
+    ListRecoveryPasskeysResponse200Item,
+)
 from .list_stored_stickers_sort import ListStoredStickersSort
 from .list_stored_stickers_state import ListStoredStickersState
 from .list_voice_participants_response_200 import ListVoiceParticipantsResponse200
@@ -318,7 +358,6 @@ from .moderation_history_entry import ModerationHistoryEntry
 from .moderation_history_entry_policy import ModerationHistoryEntryPolicy
 from .mute import Mute
 from .my_channel_permissions import MyChannelPermissions
-from .my_rotation_request import MyRotationRequest
 from .notification import Notification
 from .notification_kind import NotificationKind
 from .outgoing_webhook import OutgoingWebhook
@@ -331,7 +370,6 @@ from .patch_admin_settings_challenge_body_challenge_mode import (
 from .patch_admin_settings_lobby_body import PatchAdminSettingsLobbyBody
 from .pending_alliance_invite import PendingAllianceInvite
 from .pending_badge import PendingBadge
-from .pending_rotation_request import PendingRotationRequest
 from .pending_user import PendingUser
 from .permission_catalogue_entry import PermissionCatalogueEntry
 from .permission_catalogue_entry_scope import PermissionCatalogueEntryScope
@@ -373,8 +411,30 @@ from .put_push_subscription_body_notify_channels_until import (
 from .put_push_subscription_body_notify_hub import PutPushSubscriptionBodyNotifyHub
 from .raised_hand import RaisedHand
 from .reaction import Reaction
-from .recovery_contact import RecoveryContact
-from .recovery_contacts import RecoveryContacts
+from .recovery_cancel import RecoveryCancel
+from .recovery_cancel_answer import RecoveryCancelAnswer
+from .recovery_cancel_answer_outcome import RecoveryCancelAnswerOutcome
+from .recovery_friends_body import RecoveryFriendsBody
+from .recovery_friends_body_friends_item import RecoveryFriendsBodyFriendsItem
+from .recovery_friends_body_friends_item_acceptance import (
+    RecoveryFriendsBodyFriendsItemAcceptance,
+)
+from .recovery_guardians import RecoveryGuardians
+from .recovery_guardians_friends_item import RecoveryGuardiansFriendsItem
+from .recovery_guardians_passkeys_item import RecoveryGuardiansPasskeysItem
+from .recovery_guardians_policy_type_0 import RecoveryGuardiansPolicyType0
+from .recovery_lookup_hit import RecoveryLookupHit
+from .recovery_policy import RecoveryPolicy
+from .recovery_policy_factors_item import RecoveryPolicyFactorsItem
+from .recovery_policy_factors_item_kind import RecoveryPolicyFactorsItemKind
+from .recovery_policy_home_hubs_item import RecoveryPolicyHomeHubsItem
+from .recovery_request import RecoveryRequest
+from .recovery_request_view import RecoveryRequestView
+from .recovery_request_view_state import RecoveryRequestViewState
+from .recovery_totp_enrolment import RecoveryTotpEnrolment
+from .recovery_totp_status import RecoveryTotpStatus
+from .recovery_totp_status_state import RecoveryTotpStatusState
+from .recovery_vouch import RecoveryVouch
 from .reindex_admin_search_response_202 import ReindexAdminSearchResponse202
 from .reindex_admin_search_response_202_status import (
     ReindexAdminSearchResponse202Status,
@@ -400,12 +460,6 @@ from .role_summary import RoleSummary
 from .rotate_admin_outgoing_webhook_secret_response_200 import (
     RotateAdminOutgoingWebhookSecretResponse200,
 )
-from .rotate_recovery_key_body import RotateRecoveryKeyBody
-from .rotation_request import RotationRequest
-from .rotation_request_bundle import RotationRequestBundle
-from .rotation_request_bundle_status import RotationRequestBundleStatus
-from .rotation_request_status import RotationRequestStatus
-from .rotation_request_to_attest import RotationRequestToAttest
 from .rsvp_counts import RsvpCounts
 from .rsvp_event_body import RsvpEventBody
 from .rsvp_event_body_status import RsvpEventBodyStatus
@@ -432,11 +486,13 @@ from .set_me_app_profile_body import SetMeAppProfileBody
 from .set_me_app_subscriptions_body import SetMeAppSubscriptionsBody
 from .set_me_app_subscriptions_response_200 import SetMeAppSubscriptionsResponse200
 from .set_profile_body import SetProfileBody
-from .set_recovery_contacts_body import SetRecoveryContactsBody
 from .sign_admin_directory_listing_body import SignAdminDirectoryListingBody
 from .signed_prefs_blob import SignedPrefsBlob
 from .soundboard_clip import SoundboardClip
 from .soundboard_settings import SoundboardSettings
+from .start_recovery_passkey_registration_response_200 import (
+    StartRecoveryPasskeyRegistrationResponse200,
+)
 from .sticker import Sticker
 from .sticker_budget import StickerBudget
 from .sticker_pack import StickerPack
@@ -446,6 +502,7 @@ from .stream_limits import StreamLimits
 from .subkey_cert import SubkeyCert
 from .submit_application_body import SubmitApplicationBody
 from .submit_lobby_pow_body import SubmitLobbyPowBody
+from .submit_recovery_totp_code_body import SubmitRecoveryTotpCodeBody
 from .submit_survey_body import SubmitSurveyBody
 from .survey import Survey
 from .survey_admin import SurveyAdmin
@@ -574,7 +631,6 @@ __all__ = (
     "AttachmentRefKind",
     "AttachmentRefState",
     "AttachmentsUsage",
-    "AttestRecoveryRotationRequestBody",
     "AttestationInput",
     "AuditLogEntry",
     "AuditLogEntryPayload",
@@ -615,7 +671,15 @@ __all__ = (
     "CompleteIdentityPairingBody",
     "ComponentRow",
     "ComponentRowType",
+    "ConfirmRecoveryTotpBody",
+    "ControlAnswer",
+    "ControlAnswerOutcome",
+    "ControlRecord",
+    "ControlRecordEvidenceType0",
+    "ControlRecordKind",
+    "ControllerCandidate",
     "Conversation",
+    "CopyRecoveryTotpBody",
     "CreateAdminBanlistOverrideBody",
     "CreateAdminBanlistOverrideBodyOverrideType",
     "CreateAdminBanlistSourceBody",
@@ -689,6 +753,9 @@ __all__ = (
     "CrestLevelKind",
     "CrestPolicy",
     "CrestPolicyPolicy",
+    "DecideAdminRecoveryBody",
+    "DecideAdminRecoveryBodyDecision",
+    "DecideAdminRecoveryResponse200",
     "DeleteAdminBanlistSourcesBody",
     "DeleteFederationAllianceMemberBody",
     "DeleteFederationForumChannelPostBody",
@@ -722,10 +789,19 @@ __all__ = (
     "ExecuteWebhookBody",
     "ExecuteWebhookBodyEmbeds",
     "ExecuteWebhookResponse200",
+    "FactorProof",
+    "FactorProofApproval",
+    "FactorProofAssertion",
+    "FactorProofAttestation",
+    "FactorProofKind",
     "FavoriteHub",
     "FederatedBan",
+    "FederatedRecoveryApprovalRequestBody",
+    "FederatedRecoveryApprovalRequestResponse200",
     "FederationJoinAllianceBody",
     "FederationJoinAllianceResponse200",
+    "FinishRecoveryPasskeyRegistrationBody",
+    "FinishRecoveryPasskeyRegistrationResponse200",
     "ForumTag",
     "Friend",
     "GameLaunchCard",
@@ -737,6 +813,9 @@ __all__ = (
     "GetHeldCrestResponse200",
     "GetModerationHistoryResponse200",
     "GetPushVapidKeyResponse200",
+    "GetRecoveryFriendsResponse200Item",
+    "GetRecoveryPasskeyOptionsResponse200",
+    "GetRecoveryPasskeyRegistrationResponse200",
     "GetStickerPackLimitsResponse200",
     "GrantBadgeBody",
     "GrantProgramBadgeBody",
@@ -777,6 +856,7 @@ __all__ = (
     "Landing",
     "LeaveVoiceBody",
     "LinkPreview",
+    "ListAdminRecoveryRequestsResponse200Item",
     "ListAdminReportsStatus",
     "ListAdminSurveyResponsesStatus",
     "ListBanlistFlagsStatus",
@@ -785,6 +865,7 @@ __all__ = (
     "ListMeEventsResponse410",
     "ListMeEventsResponse410Type",
     "ListPermissionsResponse200",
+    "ListRecoveryPasskeysResponse200Item",
     "ListStoredStickersSort",
     "ListStoredStickersState",
     "ListVoiceParticipantsResponse200",
@@ -815,7 +896,6 @@ __all__ = (
     "ModerationHistoryEntryPolicy",
     "Mute",
     "MyChannelPermissions",
-    "MyRotationRequest",
     "Notification",
     "NotificationKind",
     "OutgoingWebhook",
@@ -826,7 +906,6 @@ __all__ = (
     "PatchAdminSettingsLobbyBody",
     "PendingAllianceInvite",
     "PendingBadge",
-    "PendingRotationRequest",
     "PendingUser",
     "PermissionCatalogueEntry",
     "PermissionCatalogueEntryScope",
@@ -862,8 +941,28 @@ __all__ = (
     "PutPushSubscriptionBodyNotifyHub",
     "RaisedHand",
     "Reaction",
-    "RecoveryContact",
-    "RecoveryContacts",
+    "RecoveryCancel",
+    "RecoveryCancelAnswer",
+    "RecoveryCancelAnswerOutcome",
+    "RecoveryFriendsBody",
+    "RecoveryFriendsBodyFriendsItem",
+    "RecoveryFriendsBodyFriendsItemAcceptance",
+    "RecoveryGuardians",
+    "RecoveryGuardiansFriendsItem",
+    "RecoveryGuardiansPasskeysItem",
+    "RecoveryGuardiansPolicyType0",
+    "RecoveryLookupHit",
+    "RecoveryPolicy",
+    "RecoveryPolicyFactorsItem",
+    "RecoveryPolicyFactorsItemKind",
+    "RecoveryPolicyHomeHubsItem",
+    "RecoveryRequest",
+    "RecoveryRequestView",
+    "RecoveryRequestViewState",
+    "RecoveryTotpEnrolment",
+    "RecoveryTotpStatus",
+    "RecoveryTotpStatusState",
+    "RecoveryVouch",
     "ReindexAdminSearchResponse202",
     "ReindexAdminSearchResponse202Status",
     "RejectHubPendingBody",
@@ -885,12 +984,6 @@ __all__ = (
     "RolePermissions",
     "RoleSummary",
     "RotateAdminOutgoingWebhookSecretResponse200",
-    "RotateRecoveryKeyBody",
-    "RotationRequest",
-    "RotationRequestBundle",
-    "RotationRequestBundleStatus",
-    "RotationRequestStatus",
-    "RotationRequestToAttest",
     "RsvpCounts",
     "RsvpEventBody",
     "RsvpEventBodyStatus",
@@ -913,11 +1006,11 @@ __all__ = (
     "SetMeAppSubscriptionsBody",
     "SetMeAppSubscriptionsResponse200",
     "SetProfileBody",
-    "SetRecoveryContactsBody",
     "SignAdminDirectoryListingBody",
     "SignedPrefsBlob",
     "SoundboardClip",
     "SoundboardSettings",
+    "StartRecoveryPasskeyRegistrationResponse200",
     "Sticker",
     "StickerBudget",
     "StickerPack",
@@ -927,6 +1020,7 @@ __all__ = (
     "SubkeyCert",
     "SubmitApplicationBody",
     "SubmitLobbyPowBody",
+    "SubmitRecoveryTotpCodeBody",
     "SubmitSurveyBody",
     "Survey",
     "SurveyAdmin",

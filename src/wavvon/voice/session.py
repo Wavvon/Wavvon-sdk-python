@@ -23,7 +23,14 @@ from typing import TYPE_CHECKING, Any
 
 from .. import _crypto as c
 from ..devices import InvalidDeviceRecordError
-from ..errors import MasterChangedError, WavvonError
+from ..errors import (
+    ControlChainError,
+    ControlRollbackError,
+    IdentityConflictError,
+    RecipientHasNoDevicesError,
+    WavvonError,
+)
+from ..identity import ControlledIdentity
 from ._opus import FRAME_SAMPLES, OpusCodec, check_20ms
 from ._rtc import RtcSession, TransportError
 
@@ -150,9 +157,9 @@ class Rejoining:
 @dataclass
 class KeySkipped:
     """A participant could not be given this program's key (its device key
-    changed since it was pinned, or its master did), so it cannot hear the
-    program. Also reports a peer whose key could not be unwrapped for the same
-    reason."""
+    changed since it was pinned, its record or control chain does not verify,
+    or its identity is in conflict), so it cannot hear the program. Also
+    reports a peer whose key could not be unwrapped for the same reason."""
 
     public_key: str
     reason: str
@@ -274,6 +281,12 @@ def _device_record(raw: dict[str, Any]) -> dict[str, Any] | None:
     return r
 
 
+def _device_chain(raw: dict[str, Any]) -> list[Any]:
+    """The control chain a participant joined with, as the hub relays it."""
+    c = raw.get("device_chain")
+    return c if isinstance(c, list) else []
+
+
 def _participants(raw: Any) -> list[Participant]:
     return [p for p in (_participant(x) for x in raw or []) if p is not None]
 
@@ -346,6 +359,8 @@ class Voice:
         """This device's record, sent with every join."""
         self._records: dict[str, dict[str, Any]] = {}
         """The record each participant joined with, by pubkey."""
+        self._chains: dict[str, list[Any]] = {}
+        """The control chain each participant joined with, by pubkey."""
         self._checked: dict[str, tuple[bytes, Exception | None]] = {}
         """Each checked record, by pubkey/device_id: the device's DM key, or why it is skipped."""
         self._waiting: dict[str, list[dict[str, Any] | None]] = {}
@@ -415,7 +430,14 @@ class Voice:
         """voice_join on an open socket: joined, audio connected, key offered. Used
         for the first join and again after every dropped socket."""
         async with asyncio.timeout(STEP_TIMEOUT):
-            await self._stream.send({"type": "voice_join", "channel_id": channel_id, "device_record": self._record})
+            await self._stream.send(
+                {
+                    "type": "voice_join",
+                    "channel_id": channel_id,
+                    "device_record": self._record,
+                    "device_chain": self._own_chain(),
+                }
+            )
             joined: dict[str, Any] | None = None
             while joined is None:
                 ev = await self._inbox.get()
@@ -429,12 +451,13 @@ class Voice:
             await sess.close()
             raise VoiceError("sender_id out of range")
         parts = _participants(joined.get("participants"))
-        self._records, self._checked, self._waiting = {}, {}, {}
+        self._records, self._chains, self._checked, self._waiting = {}, {}, {}, {}
         for x in joined.get("participants") or []:
             rec = _device_record(x) if isinstance(x, dict) else None
             if rec is not None:
                 self._records[str(x.get("public_key"))] = rec
-        me = self._client.identity.public_key
+                self._chains[str(x.get("public_key"))] = _device_chain(x)
+        me = self._me()
         others = [p.public_key for p in parts if p.public_key != me]
         # The key id never goes back: a rejoin must not reuse a (sender, key_id)
         # pair whose replay watermark listeners still hold.
@@ -483,8 +506,8 @@ class Voice:
 
     def _device_key(self, pub: str, device_id: str = "") -> tuple[bytes, Exception | None] | None:
         """The DM key of the device `pub` joined with, after its record is
-        verified against the master pinned for `pub` and the key pinned for that
-        device; with why the peer is skipped, if it is. None when it joined
+        verified against the control chain it presented (checked against the
+        pin of `pub`) and the key pinned for that device; with why the peer is skipped, if it is. None when it joined
         without one (or its join is not seen yet). `device_id`, when set, must
         be the device that joined."""
         rec = self._records.get(pub)
@@ -498,8 +521,16 @@ class Voice:
             return hit
         out: tuple[bytes, Exception | None]
         try:
-            use = self._devices.check_presented(pub, rec)
-        except (MasterChangedError, InvalidDeviceRecordError) as e:
+            if rec.get("identity_id") != pub:
+                raise InvalidDeviceRecordError(pub)
+            use = self._devices.check_presented(rec, self._chains.get(pub))
+        except (
+            InvalidDeviceRecordError,
+            IdentityConflictError,
+            ControlRollbackError,
+            ControlChainError,
+            RecipientHasNoDevicesError,
+        ) as e:
             out = (b"", e)
         else:
             if use:
@@ -635,17 +666,29 @@ class Voice:
     def _roster_list(self) -> list[Participant]:
         return sorted(self._roster.values(), key=lambda p: p.sender_id)
 
+    def _me(self) -> str:
+        """How the roster names this program: its identity id."""
+        ident = self._client.identity
+        if isinstance(ident, ControlledIdentity):
+            return ident.identity_id
+        return self._client.canonical_pubkey or ident.public_key
+
+    def _own_chain(self) -> list[dict[str, Any]]:
+        ident = self._client.identity
+        return ident.control_chain if isinstance(ident, ControlledIdentity) else []
+
     def _rotate_key(self) -> None:
         self._own = _OwnKey(os.urandom(32), os.urandom(4), self._own.key_id + 1)
 
     def _handle_voice(self, t: str, m: dict[str, Any]) -> None:
-        me = self._client.identity.public_key
+        me = self._me()
         if t == "voice_participant_joined":
             raw = m.get("participant")
             rec = _device_record(raw) if isinstance(raw, dict) else None
             if isinstance(raw, dict) and rec is not None:
                 pub = str(raw.get("public_key") or "")
                 self._records[pub] = rec
+                self._chains[pub] = _device_chain(raw)
                 for item in self._waiting.pop(pub, []):
                     if item is None:
                         self._offer([pub])
@@ -665,6 +708,7 @@ class Voice:
             for rk in [rk for rk in self._remote if rk[0] == left]:
                 del self._remote[rk]
             self._records.pop(str(left), None)
+            self._chains.pop(str(left), None)
             self._waiting.pop(str(left), None)
             # Whoever left kept the key: a new one for the rest.
             self._rotate_key()

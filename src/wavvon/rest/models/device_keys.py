@@ -7,6 +7,7 @@ from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
 if TYPE_CHECKING:
+    from ..models.control_record import ControlRecord
     from ..models.device_key_retirement import DeviceKeyRetirement
     from ..models.device_keys_detached_item import DeviceKeysDetachedItem
     from ..models.device_keys_devices_item import DeviceKeysDevicesItem
@@ -19,17 +20,25 @@ T = TypeVar("T", bound="DeviceKeys")
 class DeviceKeys:
     """
     Attributes:
+        control (list[ControlRecord]): The control chain this hub holds, genesis first, so a reader can verify every
+            record.
         devices (list[DeviceKeysDevicesItem]): Live records: not retired, not detached, signer not revoked.
         retirements (list[DeviceKeyRetirement]):
         detached (list[DeviceKeysDetachedItem]): Devices the hub detached for being unused, so the owner sees why.
     """
 
+    control: list[ControlRecord]
     devices: list[DeviceKeysDevicesItem]
     retirements: list[DeviceKeyRetirement]
     detached: list[DeviceKeysDetachedItem]
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
+        control = []
+        for control_item_data in self.control:
+            control_item = control_item_data.to_dict()
+            control.append(control_item)
+
         devices = []
         for devices_item_data in self.devices:
             devices_item = devices_item_data.to_dict()
@@ -49,6 +58,7 @@ class DeviceKeys:
         field_dict.update(self.additional_properties)
         field_dict.update(
             {
+                "control": control,
                 "devices": devices,
                 "retirements": retirements,
                 "detached": detached,
@@ -59,11 +69,19 @@ class DeviceKeys:
 
     @classmethod
     def from_dict(cls, src_dict: Mapping[str, Any]) -> Self:
+        from ..models.control_record import ControlRecord
         from ..models.device_key_retirement import DeviceKeyRetirement
         from ..models.device_keys_detached_item import DeviceKeysDetachedItem
         from ..models.device_keys_devices_item import DeviceKeysDevicesItem
 
         d = dict(src_dict)
+        control = []
+        _control = d.pop("control")
+        for control_item_data in _control:
+            control_item = ControlRecord.from_dict(control_item_data)
+
+            control.append(control_item)
+
         devices = []
         _devices = d.pop("devices")
         for devices_item_data in _devices:
@@ -86,6 +104,7 @@ class DeviceKeys:
             detached.append(detached_item)
 
         device_keys = cls(
+            control=control,
             devices=devices,
             retirements=retirements,
             detached=detached,

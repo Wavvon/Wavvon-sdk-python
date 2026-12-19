@@ -7,7 +7,7 @@ from typing import Any
 import httpx
 import pytest
 
-from wavvon import WavvonClient
+from wavvon import InvalidDeviceRecordError, RecipientHasNoDevicesError, WavvonClient, create_program_identity
 from wavvon import _crypto as c
 from wavvon.voice import Audio, BadFrameError, BadPositionError, UnknownZoneError, Voice
 from wavvon.voice._opus import check_20ms, opus_duration_micros
@@ -134,14 +134,15 @@ def _cert_hub() -> httpx.MockTransport:
 
 async def test_a_key_is_unwrapped_only_with_the_record_its_sender_joined_with() -> None:
     hub = _cert_hub()
-    alice = WavvonClient("http://hub.test", seed=bytes([1]) * 32, transport=hub)
-    bob = WavvonClient("http://hub.test", seed=bytes([2]) * 32, transport=hub)
-    alice_rec, bob_rec = await alice.devices().own_record(), await bob.devices().own_record()
+    alice_id, bob_id = create_program_identity("alice"), create_program_identity("bob")
+    alice = WavvonClient("http://hub.test", identity=alice_id, transport=hub)
+    bob = WavvonClient("http://hub.test", identity=bob_id, transport=hub)
+    alice_rec, bob_rec = alice.devices().own_record(), bob.devices().own_record()
     v = Voice(bob, _FakeStream(), None, "c")  # type: ignore[arg-type]
     v._record = bob_rec
     key, salt = os.urandom(32), os.urandom(4)
     ct, nonce = alice.devices().voice_key_wrap(bytes.fromhex(bob_rec["dh_pubkey_hex"]), "c", key, salt, 7)
-    frm = alice.identity.public_key
+    frm = alice_id.identity_id
 
     def received(recipient_device: str) -> dict[str, Any]:
         return {
@@ -160,7 +161,7 @@ async def test_a_key_is_unwrapped_only_with_the_record_its_sender_joined_with() 
     # Before alice's join is seen: held, not dropped.
     v._handle_voice("voice_key_received", received(bob_rec["device_id"]))
     assert len(v._waiting[frm]) == 1 and not v._remote
-    joined = {"public_key": frm, "sender_id": 5, "device_record": alice_rec}
+    joined = {"public_key": frm, "sender_id": 5, "device_record": alice_rec, "device_chain": alice_id.control_chain}
     v._handle_voice("voice_participant_joined", {"channel_id": "c", "participant": joined})
     assert v._remote[(frm, 7)] == (key, salt)
     assert v._roster[5].device_id == alice_rec["device_id"]
@@ -170,5 +171,20 @@ async def test_a_key_is_unwrapped_only_with_the_record_its_sender_joined_with() 
     v._checked.clear()
     got = v._device_key(frm)
     assert got is not None and got[1] is not None
+
+    # A record without the chain it was certified under does not verify for
+    # a stranger, and neither does one presented under another identity.
+    stranger = create_program_identity("carol")
+    v._records[stranger.identity_id] = alice_rec
+    v._chains[stranger.identity_id] = stranger.control_chain
+    v._checked.clear()
+    got = v._device_key(stranger.identity_id)
+    assert got is not None and isinstance(got[1], InvalidDeviceRecordError)
+    carol = WavvonClient("http://hub.test", identity=stranger, transport=hub)
+    v._records[stranger.identity_id] = carol.devices().own_record()
+    v._chains[stranger.identity_id] = []
+    got = v._device_key(stranger.identity_id)
+    assert got is not None and isinstance(got[1], RecipientHasNoDevicesError)
+    await carol.aclose()
     await alice.aclose()
     await bob.aclose()
