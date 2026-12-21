@@ -213,7 +213,8 @@ class ControlBehind:
 
 @dataclass(frozen=True)
 class DeviceDetached:
-    """This device was unlinked; its DM key is deleted."""
+    """This device was unlinked. Its DM key stays until the program calls
+    `retire()`."""
 
     device_id: str
     must_relink: bool = False
