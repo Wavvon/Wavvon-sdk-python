@@ -386,8 +386,9 @@ class Voice:
         # Keys are wrapped to the device that joined.
         await client.require_capability("voice.devicekeys")
         # Without a record nobody wraps a voice key to this program and it
-        # cannot unwrap theirs: it would be deaf and mute.
-        record = await client.devices().ensure_published()
+        # cannot unwrap theirs: it would be deaf and mute. No home hub is
+        # needed for it.
+        record = await client.devices().voice_record()
         codec = OpusCodec(music=music, bitrate=bitrate) if pcm else None
         # A socket of its own: the hub ties the room to the connection, so this
         # one carries voice and nothing else the program reads.

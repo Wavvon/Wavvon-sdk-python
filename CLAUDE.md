@@ -100,8 +100,9 @@ GitHub Actions workflow files: explain choices in the commit message.
   format: signed bytes come from wire-format.md and the vectors; a new one is
   a server-side change first. Never model a bot as an account or send
   `is_bot`. No pairing. **Nothing designates a home hub automatically**: the
-  program calls `Devices.publish_home_hubs`; until then publishing, DMs and
-  voice raise `NoHomeHubError`. No backward compatibility with the
+  program calls `Devices.publish_home_hubs`; until then publishing and DMs
+  raise `NoHomeHubError`. Voice never needs a home hub: the device record
+  travels inline in `voice_join` (`Devices.voice_record`). No backward compatibility with the
   master-key model: v2 records only, `identity_id` everywhere. E2E DMs
   (`dm.py`) never fall back to plaintext; two transfers off one head of a
   peer's chain block the conversation until `accept_identity_head`, a chain

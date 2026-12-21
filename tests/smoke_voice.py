@@ -3,9 +3,10 @@ assertion needs a decrypted frame, never a roster row. Nothing is played:
 audio stays in memory.
 
 Every speaker is a fresh program identity (identity-control.md) admitted by an
-invite bound to its identity id, which names this hub as its home hub before
-it joins: each joins with its device record and its control chain, the roster
-carries both, and each checks the other's before wrapping a key.
+invite bound to its identity id. A names this hub as its home hub before it
+joins and B names none, since voice needs no home hub: each joins with its
+device record and its control chain, the roster carries both, and each checks
+the other's before wrapping a key.
 
     WAVVON_SMOKE_HUB        hub URL
     WAVVON_SMOKE_SEED       seed (64 hex) of a hub owner, a bare key: it creates the channel, a role
@@ -103,9 +104,12 @@ async def until(what: str, ok: Any, seconds: float = 20.0) -> None:
     raise TimeoutError(f"timed out waiting for {what}")
 
 
-async def new_member(hub: str, owner: WavvonClient, label: str, role: str | None = None) -> WavvonClient:
+async def new_member(
+    hub: str, owner: WavvonClient, label: str, role: str | None = None, home_hub: bool = True
+) -> WavvonClient:
     """A fresh program identity, admitted by an invite bound to its identity
-    id (granting `role`, if any), that names this hub as its home hub."""
+    id (granting `role`, if any), that names this hub as its home hub unless
+    `home_hub` is false."""
     ident = create_program_identity(label)
     body: dict[str, Any] = {"bound_pubkey": ident.identity_id}
     if role:
@@ -114,7 +118,8 @@ async def new_member(hub: str, owner: WavvonClient, label: str, role: str | None
     client = WavvonClient(hub, identity=ident, invite_code=invite["code"])
     session = await client.login()
     assert session.canonical_pubkey == ident.identity_id, f"the hub seated {session.canonical_pubkey}"
-    await client.devices().publish_home_hubs([hub])
+    if home_hub:
+        await client.devices().publish_home_hubs([hub])
     return client
 
 
@@ -171,7 +176,7 @@ async def sustained(hub: str, owner: WavvonClient, channel: str, a: WavvonClient
         await asyncio.sleep(1)
         packets = read_tone(tone_file)
     else:
-        b = await new_member(hub, owner, "B")
+        b = await new_member(hub, owner, "B", home_hub=False)
         peer_pub = identity_of(b)
         packets = [tone_packet() for _ in range(500)]
 
@@ -225,7 +230,7 @@ async def sustained(hub: str, owner: WavvonClient, channel: str, a: WavvonClient
 
 
 async def features(hub: str, owner: WavvonClient, channel: str, a: WavvonClient) -> None:
-    b = await new_member(hub, owner, "B")
+    b = await new_member(hub, owner, "B", home_hub=False)
     a_pub, b_pub = identity_of(a), identity_of(b)
     va, vb = await a.join_voice(channel), await b.join_voice(channel)
     seen_a, seen_b = Tally(va), Tally(vb)
