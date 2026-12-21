@@ -51,7 +51,7 @@ GitHub Actions workflow files: explain choices in the commit message.
    derivations and AEADs; `store.py` the `StateStore` (in-memory default);
    `devices.py` (`client.devices()`, multi-device-dms.md and
    identity-control.md: this install's random device key, the explicit home
-   hub list, publication, use reports, idle limits signed by the master,
+   hub list, publication, use reports, idle limits the master signs when asked,
    verified device lists, chain pins (id, sequence, head; never back) and
    device pins and their notices); `dm.py` E2E DMs (`client.dms()`: envelope
    v3 sealed once and wrapped per device through one double ratchet per pair

@@ -51,8 +51,6 @@ if TYPE_CHECKING:
 
 IDLE_DAY_CHOICES = (7, 30, 90, 180, 365, 0)
 """The idle limits a master picks from, in days; 0 is never."""
-DEFAULT_IDLE_DAYS = 90
-"""The idle limit the master signs for a linked device that has none."""
 
 _CACHE_FOR = 600.0
 _SEEN_EVERY = 86400.0
@@ -215,7 +213,8 @@ class ControlBehind:
 
 @dataclass(frozen=True)
 class DeviceDetached:
-    """This device was unlinked; its DM key is deleted."""
+    """This device was unlinked. Its DM key stays until the program calls
+    `retire()`."""
 
     device_id: str
     must_relink: bool = False
@@ -230,23 +229,6 @@ class DeviceIdleWarning:
     device_id: str
     label: str
     detaches_at: int
-
-
-@dataclass(frozen=True)
-class DeviceRevoked:
-    """The master revoked the subkey of a detached device."""
-
-    device_id: str
-    label: str
-    subkey_pubkey: str
-
-
-@dataclass(frozen=True)
-class IdleLimitSet:
-    """The master signed the idle limit of a linked device that had none."""
-
-    device_id: str
-    days: int
 
 
 @dataclass(frozen=True)
@@ -265,8 +247,6 @@ DeviceEvent = (
     | ControlBehind
     | DeviceDetached
     | DeviceIdleWarning
-    | DeviceRevoked
-    | IdleLimitSet
     | DevicesChanged
 )
 
@@ -324,11 +304,6 @@ def get_json(store: Any, key: str) -> Any:
 
 def put_json(store: Any, key: str, v: Any) -> None:
     store.put(key, json.dumps(v, separators=(",", ":")).encode())
-
-
-def _tolerate_hub(e: BaseException) -> bool:
-    """A hub's refusal or absence that housekeeping retries on the next list."""
-    return isinstance(e, (HubError, HubUnavailableError, NoHomeHubError))
 
 
 def _record_of(x: Any) -> Record | None:
@@ -642,25 +617,12 @@ class Devices:
         self._cache.pop(identity_id, None)
 
     async def _detached(self, record: Record | None, idle_days: int | None) -> DeviceDetachedError:
-        """This device was unlinked: it gives itself up with its own signature
-        (when its record still verifies), deletes its DM key and says so.
-        Returns the error to raise."""
+        """This device was unlinked: says so and returns the error to raise.
+        Giving itself up (`retire`) is the program's call."""
         k = get_json(self._store, "device/self")
         device_id = str(k["device_id"]) if k else ""
         if record is not None:
             device_id = str(record["device_id"])
-            ident = self._ident()
-            chain = ident.chain
-            ret = build_device_retirement(ident.device_key(), record["identity_id"], chain.sequence, device_id, _now())
-            try:
-                homes = await self.home_hubs()
-            except WavvonError:
-                homes = []
-            path = _p("/identity/", ret["identity_id"], "/device-keys/", device_id, "/retire")
-            for hub in self._with_own_hub(homes):
-                with contextlib.suppress(WavvonError):
-                    await self._c.hub_call(hub, "POST", path, json=ret, quick=True)
-        self._store.delete("device/self")
         must_relink = not self.is_master
         self._emit(DeviceDetached(device_id, must_relink, idle_days))
         return DeviceDetachedError(device_id, idle_days, must_relink)
@@ -725,10 +687,18 @@ class Devices:
         self.invalidate(chain.identity_id)
         return ret
 
-    async def _revoke_subkey(self, subkey: str) -> None:
-        ctrl, chain = self._ident().master("unlink a device")
-        entry = build_revocation(ctrl, chain.identity_id, chain.sequence, subkey, _now())
+    async def unlink(self, subkey_pubkey: str) -> Record:
+        """Master only: revokes a linked device's subkey on every home hub, for
+        example one its home hubs detached (`DeviceList.detached`). Nothing
+        calls it on its own."""
+        ident = self._ident()
+        ctrl, chain = ident.master("unlink a device")
+        if subkey_pubkey == ident.public_key:
+            raise WavvonError("the master device cannot unlink itself: hand the master role over first")
+        entry = build_revocation(ctrl, chain.identity_id, chain.sequence, subkey_pubkey, _now())
         await self._to_home_hubs("POST", _p("/identity/", chain.identity_id, "/revocations"), entry)
+        self.invalidate(chain.identity_id)
+        return entry
 
     # ---- chains ----
 
@@ -1007,9 +977,11 @@ class Devices:
             self._emit(e)
 
     async def _own_housekeeping(self, lst: DeviceList) -> None:
-        """Reads the identity's own list: is this device still in it; on the
-        master, revoke detached subkeys and sign the idle limit of linked
-        devices that have none; warn about devices about to go."""
+        """Reads the identity's own list: reports when this device is no longer
+        in it and warns about devices about to go. It signs, revokes and
+        deletes nothing: what to do about a detached device is the program's
+        call (`retire`, `unlink`, `set_idle_days`), with `lst.detached` and
+        the events."""
         me = get_json(self._store, "device/self")
         cert = self.own_cert()
         if me is not None:
@@ -1019,38 +991,6 @@ class Devices:
                 idle = int(det.idle_policy["max_idle_days"]) if det is not None and det.idle_policy else None
                 self._published = None
                 await self._detached(record, idle)
-        if self.is_master:
-            ident = self._ident()
-            this = ident.public_key
-            for d in lst.detached:
-                subkey = d.record["signer_pubkey"]
-                key = "revoked/" + subkey
-                if subkey == this or self._store.get(key) is not None:
-                    continue
-                try:
-                    await self._revoke_subkey(subkey)
-                except WavvonError as e:
-                    if _tolerate_hub(e):
-                        continue
-                    raise
-                self._store.put(key, b"1")
-                self._emit(DeviceRevoked(d.record["device_id"], d.record["label"], subkey))
-            for dev in lst.devices:
-                if dev.is_master or dev.idle_policy is not None or dev.record["signer_pubkey"] == this:
-                    continue
-                ctrl, chain = ident.master("set a device's idle limit")
-                p = build_device_idle_policy(
-                    ctrl, chain.identity_id, chain.sequence, dev.record["device_id"], DEFAULT_IDLE_DAYS, 1, _now()
-                )
-                path = _p("/identity/", chain.identity_id, "/device-keys/", p["device_id"], "/idle-policy")
-                try:
-                    await self._to_home_hubs("PUT", path, p)
-                except WavvonError as e:
-                    if _tolerate_hub(e):
-                        continue
-                    raise
-                dev.idle_policy = p
-                self._emit(IdleLimitSet(p["device_id"], p["max_idle_days"]))
         now = _now()
         for dev in lst.devices:
             pol = dev.idle_policy
