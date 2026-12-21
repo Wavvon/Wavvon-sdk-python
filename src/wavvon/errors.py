@@ -127,9 +127,10 @@ class NoHomeHubError(WavvonError):
 
 class DeviceDetachedError(WavvonError):
     """This device was unlinked (for going unused, retired by the master, or
-    cut off by a recovery). Its DM key is deleted. `must_relink` is False on
-    the master device, which publishes a new device key on its next use; True
-    on any other, which a program has no way back from."""
+    cut off by a recovery). Its DM key stays until the program calls
+    `devices.retire()`. `must_relink` is False on the master device, which
+    then publishes a new device key on its next `start`; True on any other,
+    which has to be linked again."""
 
     def __init__(self, device_id: str, idle_days: int | None = None, must_relink: bool = False) -> None:
         super().__init__(f"device {device_id} was detached")
