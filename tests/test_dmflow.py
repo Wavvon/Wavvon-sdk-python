@@ -33,6 +33,7 @@ from wavvon import (
     NoIdentityControlError,
     NotMasterError,
     WavvonClient,
+    WavvonError,
     create_program_identity,
 )
 from wavvon import _crypto as c
@@ -363,6 +364,8 @@ async def test_every_device_reads_and_writes_every_dm() -> None:
         await alice.devices().set_idle_days(own.device_id, 30)
     with pytest.raises(NotMasterError):
         await alice2.devices().set_idle_days(own.device_id, 30)
+    with pytest.raises(WavvonError, match="idle limit is 0"):
+        await alice.devices().set_idle_days(k2.device_id, -1)
     # Read again: the ratchet key is spent, the kept copy answers.
     alice.dms()._plain.clear()
     assert (await read(alice, conv.id))[from_two.id].error is None

@@ -643,6 +643,8 @@ class Devices:
         """Sets how long a linked device may go unused before its home hubs
         detach it (0 = never; see IDLE_DAY_CHOICES). Master only; the master
         device itself is never detached for being idle."""
+        if not 0 <= days <= 0xFFFFFFFF:
+            raise WavvonError(f"an idle limit is 0 (never) to {0xFFFFFFFF} days, not {days}")
         ctrl, chain = self._ident().master("set a device's idle limit")
         lst = await self.list(chain.identity_id, fresh=True)
         current = 0
