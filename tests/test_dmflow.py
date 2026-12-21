@@ -17,7 +17,6 @@ import pytest
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
 from wavvon import (
-    DEFAULT_IDLE_DAYS,
     ControlBehind,
     ControlledIdentity,
     DeviceAdded,
@@ -26,12 +25,10 @@ from wavvon import (
     DeviceEvent,
     DeviceKeyChanged,
     DeviceRemoved,
-    DeviceRevoked,
     DmErrorReason,
     IdentityChanged,
     IdentityConflict,
     IdentityConflictError,
-    IdleLimitSet,
     NoHomeHubError,
     NoIdentityControlError,
     NotMasterError,
@@ -349,19 +346,17 @@ async def test_every_device_reads_and_writes_every_dm() -> None:
     # What one of alice's devices sends, the other reads.
     from_two = await alice2.dms().send_text(conv.id, "from my phone")
     assert from_two.devices == 2
-    # The hub tells alice's master her list changed: the master signs the new
-    # device's idle limit.
+    # The hub tells alice's master her list changed: reading it signs nothing.
     await alice.devices().handle_event({"type": "dm_devices_changed", "master": alice_id.identity_id})
     for cl in (alice, bob, alice2):
         m = (await read(cl, conv.id))[from_two.id]
         assert m.error is None and m.content.content == "from my phone"
     k2 = alice2.devices().own_key()
-    assert any(
-        isinstance(e, IdleLimitSet) and e.device_id == k2.device_id and e.days == DEFAULT_IDLE_DAYS
-        for e in alice_events
-    )
     alice2.devices().invalidate(alice_id.identity_id)
-    assert await alice2.devices().idle_days() == DEFAULT_IDLE_DAYS
+    assert await alice2.devices().idle_days() == 0, "an idle limit nobody asked for"
+    await alice.devices().set_idle_days(k2.device_id, 90)
+    alice2.devices().invalidate(alice_id.identity_id)
+    assert await alice2.devices().idle_days() == 90
     await alice.devices().set_idle_days(k2.device_id, 30)
     own = alice.devices().own_key()
     with pytest.raises(Exception, match="never detached"):
@@ -533,7 +528,9 @@ async def test_a_detached_master_device_publishes_again() -> None:
         await bob.devices().seen()
     assert e.value.device_id == own.device_id and not e.value.must_relink
     assert any(isinstance(x, DeviceDetached) for x in events)
-    assert hub.devices[bob_id.identity_id][own.device_id].retired is not None
+    assert hub.devices[bob_id.identity_id][own.device_id].retired is None, "retired without being asked"
+    assert bob.devices().own_key().device_id == own.device_id, "key deleted without being asked"
+    await bob.devices().retire()
     # It publishes a fresh device on its next use.
     again = await bob.devices().start()
     assert again["device_id"] != own.device_id
@@ -541,7 +538,7 @@ async def test_a_detached_master_device_publishes_again() -> None:
     await bob.aclose()
 
 
-async def test_the_master_revokes_a_detached_devices_subkey() -> None:
+async def test_the_master_revokes_nothing_on_its_own() -> None:
     hub = DmHub()
     alice_id = create_program_identity("alice")
     alice = await client(hub, alice_id)
@@ -551,9 +548,13 @@ async def test_the_master_revokes_a_detached_devices_subkey() -> None:
     alice.devices().on_event(events.append)
     k = phone.devices().own_key()
     hub.devices[alice_id.identity_id][k.device_id].detached = True
-    await alice.devices().list(alice_id.identity_id, fresh=True)
+    lst = await alice.devices().list(alice_id.identity_id, fresh=True)
+    assert any(d.record["device_id"] == k.device_id for d in lst.detached)
+    assert hub.revoked == [], "revoked on its own"
+    await alice.devices().unlink(phone_id.public_key)
     assert hub.revoked == [phone_id.public_key]
-    assert any(isinstance(e, DeviceRevoked) and e.subkey_pubkey == phone_id.public_key for e in events)
+    with pytest.raises(NotMasterError):
+        await phone.devices().unlink(alice_id.public_key)
     # A linked device that is detached must be linked again.
     with pytest.raises(DeviceDetachedError) as e:
         await phone.devices().seen()

@@ -173,11 +173,12 @@ here, guardian proofs and the hub's vouch included), and two transfers off
 one head raise `IdentityConflictError` for the whole conversation until
 `accept_identity_head`. A new device of a pinned identity is a `DeviceAdded`
 notice (`devices.on_event`), and a known device whose key changed is left out
-alone until `accept_device_key`. As the master, the program revokes the
-subkey of a device its home hubs detached and signs a 90-day idle limit for
-a linked device that has none (`IdleLimitSet`; `set_idle_days` changes it).
-A device that was detached retires itself and raises `DeviceDetachedError`;
-the master publishes a new one on its next `start`. Nothing is ever sent in
+alone until `accept_device_key`. As the master, the program can set a
+linked device's idle limit (`set_idle_days`) and unlink one (`unlink`), for
+example one its home hubs detached (`DeviceList.detached`); the SDK signs
+nothing on its own. A device that was detached raises `DeviceDetachedError`
+and keeps its key until the program calls `retire()`; a master then
+publishes a new one on its next `start`. Nothing is ever sent in
 the clear because encryption failed: a peer with no device raises
 `RecipientHasNoDevicesError`, and plaintext is the separate `send_plaintext`
 (signed by the device subkey, with its cert).
