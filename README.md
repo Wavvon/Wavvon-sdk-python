@@ -138,8 +138,9 @@ its identity (cert, home hub list, idle limits, retirements, revocations) is
 a v2 record signed in the chain's current era.
 
 Nothing names a home hub automatically: until the program calls
-`publish_home_hubs`, publishing a device, sending an encrypted DM and joining
-voice raise `NoHomeHubError`. Each hub in the list must have met the identity
+`publish_home_hubs`, publishing a device and sending an encrypted DM raise
+`NoHomeHubError`. Joining voice needs no home hub: the device record travels
+inline in the join. Each hub in the list must have met the identity
 (sign in there once); the SDK writes the chain there, then the signed list.
 
 ## End-to-end encrypted DMs

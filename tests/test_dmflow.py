@@ -281,6 +281,10 @@ async def test_nothing_names_a_home_hub_by_itself() -> None:
     with pytest.raises(NoHomeHubError):
         await cl.dms().send_text("conv-1", "hi")
     assert not hub.desig, "a home hub was designated without the program asking"
+    # Voice needs no home hub: its record is signed and checked, never published.
+    rec = await cl.devices().voice_record()
+    assert rec["identity_id"] == ident.identity_id
+    assert not hub.desig and not hub.devices, "the voice record published or designated something"
     lst, out = await cl.devices().publish_home_hubs([HUB + "/"])
     assert out.accepted == [HUB] and lst["sequence"] == 1 and lst["control_seq"] == 0
     assert await cl.devices().home_hubs() == [HUB]

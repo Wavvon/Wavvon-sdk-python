@@ -530,6 +530,19 @@ class Devices:
         the hubs say this device was unlinked."""
         return await self._publish(False)
 
+    async def voice_record(self) -> Record:
+        """The record a voice join carries. Voice needs no home hub: the record
+        travels inline in `voice_join`, and the hub and every peer check it
+        against the chain sent with it. With a home hub it is also published,
+        as for DMs; without one it is only checked against the own chain."""
+        try:
+            return await self.ensure_published()
+        except NoHomeHubError:
+            pass
+        if not self.own_chain().cert_is_live(self.own_cert()):
+            raise await self._detached(None, None)
+        return self.own_record()
+
     async def _publish(self, refresh: bool) -> Record:
         async with self._pub_lock:
             if not refresh and self._published is not None:
