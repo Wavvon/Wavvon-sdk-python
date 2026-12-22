@@ -6,24 +6,26 @@ from typing import Any, Self, TypeVar, cast
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
-from ..models.recovery_policy_factors_item_kind import RecoveryPolicyFactorsItemKind
 from ..types import UNSET, Unset
 
-T = TypeVar("T", bound="RecoveryPolicyFactorsItem")
+T = TypeVar("T", bound="RecoveryFactor")
 
 
 @_attrs_define
-class RecoveryPolicyFactorsItem:
-    """
-    Attributes:
-        factor_id (str):
-        kind (RecoveryPolicyFactorsItemKind):
-        admin_hub (None | str | Unset):
-        public_data (list[str] | Unset):
+class RecoveryFactor:
+    """One guardian of a recovery policy (identity-recovery-guardians.md). `admin_hub` is the hub key of the hub whose
+    admin decides, for `kind: admin` only.
+
+        Attributes:
+            factor_id (str):
+            kind (str): Known values: `phrase`, `totp`, `passkey`, `friend`, `admin`. A newer hub may add a value: read an
+                unknown one as a factor this client cannot prove.
+            admin_hub (None | str | Unset):
+            public_data (list[str] | Unset):
     """
 
     factor_id: str
-    kind: RecoveryPolicyFactorsItemKind
+    kind: str
     admin_hub: None | str | Unset = UNSET
     public_data: list[str] | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
@@ -31,7 +33,7 @@ class RecoveryPolicyFactorsItem:
     def to_dict(self) -> dict[str, Any]:
         factor_id = self.factor_id
 
-        kind = self.kind.value
+        kind = self.kind
 
         admin_hub: None | str | Unset
         if isinstance(self.admin_hub, Unset):
@@ -63,7 +65,7 @@ class RecoveryPolicyFactorsItem:
         d = dict(src_dict)
         factor_id = d.pop("factor_id")
 
-        kind = RecoveryPolicyFactorsItemKind(d.pop("kind"))
+        kind = d.pop("kind")
 
         def _parse_admin_hub(data: object) -> None | str | Unset:
             if data is None:
@@ -76,15 +78,15 @@ class RecoveryPolicyFactorsItem:
 
         public_data = cast(list[str], d.pop("public_data", UNSET))
 
-        recovery_policy_factors_item = cls(
+        recovery_factor = cls(
             factor_id=factor_id,
             kind=kind,
             admin_hub=admin_hub,
             public_data=public_data,
         )
 
-        recovery_policy_factors_item.additional_properties = d
-        return recovery_policy_factors_item
+        recovery_factor.additional_properties = d
+        return recovery_factor
 
     @property
     def additional_keys(self) -> list[str]:

@@ -6,8 +6,6 @@ from typing import Any, Self, TypeVar, cast
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
-from ..models.challenge_prompt_mode import ChallengePromptMode
-
 T = TypeVar("T", bound="ChallengePrompt")
 
 
@@ -16,13 +14,14 @@ class ChallengePrompt:
     """
     Attributes:
         id (str):
-        mode (ChallengePromptMode):
+        mode (str): Known values: `click`, `puzzle`, `both`. A newer hub may add a value: read an unknown one as a
+            challenge this client cannot answer.
         prompt_svg (None | str): SVG puzzle image, present when mode includes puzzle
         expires_at (int):
     """
 
     id: str
-    mode: ChallengePromptMode
+    mode: str
     prompt_svg: None | str
     expires_at: int
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
@@ -30,7 +29,7 @@ class ChallengePrompt:
     def to_dict(self) -> dict[str, Any]:
         id = self.id
 
-        mode = self.mode.value
+        mode = self.mode
 
         prompt_svg: None | str
         prompt_svg = self.prompt_svg
@@ -55,7 +54,7 @@ class ChallengePrompt:
         d = dict(src_dict)
         id = d.pop("id")
 
-        mode = ChallengePromptMode(d.pop("mode"))
+        mode = d.pop("mode")
 
         def _parse_prompt_svg(data: object) -> None | str:
             if data is None:

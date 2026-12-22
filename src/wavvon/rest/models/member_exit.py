@@ -6,8 +6,6 @@ from typing import Any, Self, TypeVar, cast
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
-from ..models.member_exit_kind import MemberExitKind
-
 T = TypeVar("T", bound="MemberExit")
 
 
@@ -16,20 +14,21 @@ class MemberExit:
     """How the membership ended. Present only for a former member, and only to a caller who may kick or ban.
 
     Attributes:
-        kind (MemberExitKind):
+        kind (str): Known values: `left`, `kicked`, `banned`. A newer hub may add a value: read an unknown one as the
+            member is gone.
         at (int):
         by (None | str):
         reason (None | str): The ban reason, while the ban stands
     """
 
-    kind: MemberExitKind
+    kind: str
     at: int
     by: None | str
     reason: None | str
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
-        kind = self.kind.value
+        kind = self.kind
 
         at = self.at
 
@@ -55,7 +54,7 @@ class MemberExit:
     @classmethod
     def from_dict(cls, src_dict: Mapping[str, Any]) -> Self:
         d = dict(src_dict)
-        kind = MemberExitKind(d.pop("kind"))
+        kind = d.pop("kind")
 
         at = d.pop("at")
 

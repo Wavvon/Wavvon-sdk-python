@@ -15,7 +15,9 @@ class CreateIdentityRevocationBody:
     Attributes:
         identity_id (str):
         control_seq (int):
-        subkey_pubkey (str):
+        subkey_pubkey (str): The revoked device key: 64 lowercase hex. Any other shape is refused (400). A key no cert
+            here names is accepted: a device unlinked everywhere must be refused by every home hub, including those that
+            never saw its cert.
         revoked_at (int):
         signature (str):
     """

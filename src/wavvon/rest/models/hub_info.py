@@ -6,7 +6,6 @@ from typing import TYPE_CHECKING, Any, Self, TypeVar, cast
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
-from ..models.hub_info_challenge_mode import HubInfoChallengeMode
 from ..types import UNSET, Unset
 
 if TYPE_CHECKING:
@@ -26,68 +25,75 @@ T = TypeVar("T", bound="HubInfo")
 
 @_attrs_define
 class HubInfo:
-    """`GET /info`. Additive by rule: ignore fields you do not recognise.
+    """`GET /info`. Additive by rule: ignore fields you do not recognise. A field is `required`
+    only if every published hub release sends it (v0.2.0 on): `capabilities` and `birthdays_enabled`
+    arrived in v0.5.0, `emoji_count` in v0.2.1, `lan_mode` in v0.3.0, `max_attachment_bytes` in
+    v0.6.0, so a client reads their absence as empty, false or unknown.
 
-    Attributes:
-        name (str):
-        description (None | str):
-        icon (None | str):
-        public_key (str): The hub's Ed25519 identity, hex. This is the hub's ID.
-        version (str): For display and "this hub is very old" warnings **only**. Never
-            decide whether a feature exists by comparing this — use
-            `capabilities`.
-        capabilities (list[str]): What this hub can do, e.g. `voice.alliance`, `list.cursor`. Test
-            membership to decide what to offer; absent or empty means a hub
-            predating capability advertising, which reads correctly as "knows
-            nothing". The list only ever grows — a string never changes
-            spelling or meaning once published.
-             Example: ['list.cursor', 'list.cursor.lists', 'voice.alliance', 'voice.talk'].
-        invite_only (bool):
-        min_security_level (int):
-        challenge_mode (HubInfoChallengeMode):
-        self_tags (list[str]):
-        nsfw (bool):
-        badges (list[HubInfoBadgesItem]): Badges other hubs issued to this hub.
-        emoji_count (int):
-        lan_mode (bool):
-        birthdays_enabled (bool):
-        max_attachment_bytes (int):
-        canonical_url (str | Unset): The address this hub says clients should use for it. Behind a farm
-            this is the hub's owner-chosen name (`https://farm.example/hub/
-            MangiaDaPippo`) and it **changes** when the hub is renamed —
-            re-read it whenever you refresh `/info` and update the address you
-            have stored.
+        Attributes:
+            name (str):
+            description (None | str):
+            icon (None | str):
+            public_key (str): The hub's Ed25519 identity, hex. This is the hub's ID.
+            version (str): For display and "this hub is very old" warnings **only**. Never
+                decide whether a feature exists by comparing this — use
+                `capabilities`.
+            invite_only (bool):
+            min_security_level (int):
+            challenge_mode (str): Known values: `off`, `click`, `puzzle`, `both`. Open: a newer hub may add one; treat an
+                unknown value as a challenge you cannot answer.
+            self_tags (list[str]):
+            nsfw (bool):
+            badges (list[HubInfoBadgesItem]): Badges other hubs issued to this hub.
+            capabilities (list[str] | Unset): What this hub can do, e.g. `voice.alliance`, `list.cursor`. Test
+                membership to decide what to offer; absent or empty means a hub
+                predating capability advertising, which reads correctly as "knows
+                nothing". The list only ever grows — a string never changes
+                spelling or meaning once published.
+                 Example: ['list.cursor', 'list.cursor.lists', 'voice.alliance', 'voice.talk'].
+            canonical_url (str | Unset): The address this hub says clients should use for it. Behind a farm
+                this is the hub's owner-chosen name (`https://farm.example/hub/
+                MangiaDaPippo`) and it **changes** when the hub is renamed —
+                re-read it whenever you refresh `/info` and update the address you
+                have stored.
 
-            Following it is safe because a hub is identified by `public_key`,
-            never by its address: you change *where* you look, not who you
-            believe you are talking to. Absent when the hub has no public
-            address.
-        landing (Landing | Unset): How the invite landing looks (hubs advertising `hub.landing`). Each field is omitted
-            when unset.
-        theme (HubInfoTheme | Unset): The hub theme in use (`hub.theme`), present while one is in use. The package is at
-            `/hub/theme/{sha256}` and, when `has_preview`, its preview image at `/hub/theme/{sha256}/preview`.
-        languages (HubLanguages | Unset):
-        message_disclosures (list[HubInfoMessageDisclosuresItem] | Unset): Capability `webhooks.disclosure`. One entry
-            per active outgoing webhook subscribed to a `message.*` event: where message content leaves the hub. Derived
-            from the subscriptions, never a setting, so an admin cannot switch it off. Webhooks that receive no message
-            content are not listed. Omitted while the list is empty.
-        farm_url (str | Unset): When present, send `/auth/*` here instead of to the hub. Omitted unless set.
-        self_tag_emoji (HubInfoSelfTagEmoji | Unset): Optional emoji per self-tag, keyed by tag; presentation only
-            (`hub.tagemoji`).
-        spoken_languages (list[str] | Unset): Language codes spoken on the hub.
-        cert_requirement (HubInfoCertRequirement | Unset): Which certificates take a newcomer through the fast lane (no
-            lobby, approval or challenge). Omitted while both trust lists are empty.
-        sfu_url (str | Unset): Omitted unless the hub runs an SFU.
-        rotation (HubInfoRotation | Unset): Hub key rotation payload during the transition window after a rotate-key
-            ceremony (see `GET /key-rotation`). Omitted when no rotation is in progress.
-        lan_tls (str | Unset): Omitted unless set.
-        lan_fingerprint (str | Unset): Omitted unless set.
-        created_at (int | Unset): When the hub was created, unix seconds. Recorded once; for a hub that predates the
-            field it is the earliest timestamp the database holds. Omitted when unknown (capability `hub.createdat`).
-        timezone (str | Unset): Omitted unless set.
-        stream_limits (StreamLimits | Unset): The most a screen share or camera may declare in `screen_share_start`
-            (hubs advertising `screenshare.limits`). Each field is omitted when uncapped. Read-only on `/info` and `GET
-            /hub/settings`; in `PATCH /hub` the object replaces all four, and a field left out or 0 clears it.
+                Following it is safe because a hub is identified by `public_key`,
+                never by its address: you change *where* you look, not who you
+                believe you are talking to. Absent when the hub has no public
+                address.
+            landing (Landing | Unset): How the invite landing looks (hubs advertising `hub.landing`). Each field is omitted
+                when unset.
+            theme (HubInfoTheme | Unset): The hub theme in use (`hub.theme`), present while one is in use. The package is at
+                `/hub/theme/{sha256}` and, when `has_preview`, its preview image at `/hub/theme/{sha256}/preview`.
+            languages (HubLanguages | Unset):
+            message_disclosures (list[HubInfoMessageDisclosuresItem] | Unset): Capability `webhooks.disclosure`. One entry
+                per active outgoing webhook subscribed to a `message.*` event: where message content leaves the hub. Derived
+                from the subscriptions, never a setting, so an admin cannot switch it off. Webhooks that receive no message
+                content are not listed. Omitted while the list is empty.
+            farm_url (str | Unset): When present, send `/auth/*` here instead of to the hub. Omitted unless set.
+            self_tag_emoji (HubInfoSelfTagEmoji | Unset): Optional emoji per self-tag, keyed by tag; presentation only
+                (`hub.tagemoji`).
+            spoken_languages (list[str] | Unset): Language codes spoken on the hub.
+            cert_requirement (HubInfoCertRequirement | Unset): Which certificates take a newcomer through the fast lane (no
+                lobby, approval or challenge). Omitted while both trust lists are empty.
+            sfu_url (str | Unset): Omitted unless the hub runs an SFU.
+            emoji_count (int | Unset):
+            rotation (HubInfoRotation | Unset): Hub key rotation payload during the transition window after a rotate-key
+                ceremony (see `GET /key-rotation`). Omitted when no rotation is in progress.
+            lan_mode (bool | Unset):
+            lan_tls (str | Unset): Omitted unless set.
+            lan_fingerprint (str | Unset): Omitted unless set.
+            created_at (int | Unset): When the hub was created, unix seconds. Recorded once; for a hub that predates the
+                field it is the earliest timestamp the database holds. Omitted when unknown (capability `hub.createdat`).
+            timezone (str | Unset): Omitted unless set.
+            birthdays_enabled (bool | Unset):
+            max_attachment_bytes (int | Unset):
+            max_upload_bytes (int | Unset): The most one upload to a channel may carry (banners excepted). A file past it is
+                refused while it is still uploading, which a browser may report as an aborted connection, so a client checks it
+                first. Absent from older hubs.
+            stream_limits (StreamLimits | Unset): The most a screen share or camera may declare in `screen_share_start`
+                (hubs advertising `screenshare.limits`). Each field is omitted when uncapped. Read-only on `/info` and `GET
+                /hub/settings`; in `PATCH /hub` the object replaces all four, and a field left out or 0 clears it.
     """
 
     name: str
@@ -95,17 +101,13 @@ class HubInfo:
     icon: None | str
     public_key: str
     version: str
-    capabilities: list[str]
     invite_only: bool
     min_security_level: int
-    challenge_mode: HubInfoChallengeMode
+    challenge_mode: str
     self_tags: list[str]
     nsfw: bool
     badges: list[HubInfoBadgesItem]
-    emoji_count: int
-    lan_mode: bool
-    birthdays_enabled: bool
-    max_attachment_bytes: int
+    capabilities: list[str] | Unset = UNSET
     canonical_url: str | Unset = UNSET
     landing: Landing | Unset = UNSET
     theme: HubInfoTheme | Unset = UNSET
@@ -116,11 +118,16 @@ class HubInfo:
     spoken_languages: list[str] | Unset = UNSET
     cert_requirement: HubInfoCertRequirement | Unset = UNSET
     sfu_url: str | Unset = UNSET
+    emoji_count: int | Unset = UNSET
     rotation: HubInfoRotation | Unset = UNSET
+    lan_mode: bool | Unset = UNSET
     lan_tls: str | Unset = UNSET
     lan_fingerprint: str | Unset = UNSET
     created_at: int | Unset = UNSET
     timezone: str | Unset = UNSET
+    birthdays_enabled: bool | Unset = UNSET
+    max_attachment_bytes: int | Unset = UNSET
+    max_upload_bytes: int | Unset = UNSET
     stream_limits: StreamLimits | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
@@ -137,13 +144,11 @@ class HubInfo:
 
         version = self.version
 
-        capabilities = self.capabilities
-
         invite_only = self.invite_only
 
         min_security_level = self.min_security_level
 
-        challenge_mode = self.challenge_mode.value
+        challenge_mode = self.challenge_mode
 
         self_tags = self.self_tags
 
@@ -154,13 +159,9 @@ class HubInfo:
             badges_item = badges_item_data.to_dict()
             badges.append(badges_item)
 
-        emoji_count = self.emoji_count
-
-        lan_mode = self.lan_mode
-
-        birthdays_enabled = self.birthdays_enabled
-
-        max_attachment_bytes = self.max_attachment_bytes
+        capabilities: list[str] | Unset = UNSET
+        if not isinstance(self.capabilities, Unset):
+            capabilities = self.capabilities
 
         canonical_url = self.canonical_url
 
@@ -199,9 +200,13 @@ class HubInfo:
 
         sfu_url = self.sfu_url
 
+        emoji_count = self.emoji_count
+
         rotation: dict[str, Any] | Unset = UNSET
         if not isinstance(self.rotation, Unset):
             rotation = self.rotation.to_dict()
+
+        lan_mode = self.lan_mode
 
         lan_tls = self.lan_tls
 
@@ -210,6 +215,12 @@ class HubInfo:
         created_at = self.created_at
 
         timezone = self.timezone
+
+        birthdays_enabled = self.birthdays_enabled
+
+        max_attachment_bytes = self.max_attachment_bytes
+
+        max_upload_bytes = self.max_upload_bytes
 
         stream_limits: dict[str, Any] | Unset = UNSET
         if not isinstance(self.stream_limits, Unset):
@@ -224,19 +235,16 @@ class HubInfo:
                 "icon": icon,
                 "public_key": public_key,
                 "version": version,
-                "capabilities": capabilities,
                 "invite_only": invite_only,
                 "min_security_level": min_security_level,
                 "challenge_mode": challenge_mode,
                 "self_tags": self_tags,
                 "nsfw": nsfw,
                 "badges": badges,
-                "emoji_count": emoji_count,
-                "lan_mode": lan_mode,
-                "birthdays_enabled": birthdays_enabled,
-                "max_attachment_bytes": max_attachment_bytes,
             }
         )
+        if capabilities is not UNSET:
+            field_dict["capabilities"] = capabilities
         if canonical_url is not UNSET:
             field_dict["canonical_url"] = canonical_url
         if landing is not UNSET:
@@ -257,8 +265,12 @@ class HubInfo:
             field_dict["cert_requirement"] = cert_requirement
         if sfu_url is not UNSET:
             field_dict["sfu_url"] = sfu_url
+        if emoji_count is not UNSET:
+            field_dict["emoji_count"] = emoji_count
         if rotation is not UNSET:
             field_dict["rotation"] = rotation
+        if lan_mode is not UNSET:
+            field_dict["lan_mode"] = lan_mode
         if lan_tls is not UNSET:
             field_dict["lan_tls"] = lan_tls
         if lan_fingerprint is not UNSET:
@@ -267,6 +279,12 @@ class HubInfo:
             field_dict["created_at"] = created_at
         if timezone is not UNSET:
             field_dict["timezone"] = timezone
+        if birthdays_enabled is not UNSET:
+            field_dict["birthdays_enabled"] = birthdays_enabled
+        if max_attachment_bytes is not UNSET:
+            field_dict["max_attachment_bytes"] = max_attachment_bytes
+        if max_upload_bytes is not UNSET:
+            field_dict["max_upload_bytes"] = max_upload_bytes
         if stream_limits is not UNSET:
             field_dict["stream_limits"] = stream_limits
 
@@ -307,13 +325,11 @@ class HubInfo:
 
         version = d.pop("version")
 
-        capabilities = cast(list[str], d.pop("capabilities"))
-
         invite_only = d.pop("invite_only")
 
         min_security_level = d.pop("min_security_level")
 
-        challenge_mode = HubInfoChallengeMode(d.pop("challenge_mode"))
+        challenge_mode = d.pop("challenge_mode")
 
         self_tags = cast(list[str], d.pop("self_tags"))
 
@@ -326,13 +342,7 @@ class HubInfo:
 
             badges.append(badges_item)
 
-        emoji_count = d.pop("emoji_count")
-
-        lan_mode = d.pop("lan_mode")
-
-        birthdays_enabled = d.pop("birthdays_enabled")
-
-        max_attachment_bytes = d.pop("max_attachment_bytes")
+        capabilities = cast(list[str], d.pop("capabilities", UNSET))
 
         canonical_url = d.pop("canonical_url", UNSET)
 
@@ -388,12 +398,16 @@ class HubInfo:
 
         sfu_url = d.pop("sfu_url", UNSET)
 
+        emoji_count = d.pop("emoji_count", UNSET)
+
         _rotation = d.pop("rotation", UNSET)
         rotation: HubInfoRotation | Unset
         if isinstance(_rotation, Unset):
             rotation = UNSET
         else:
             rotation = HubInfoRotation.from_dict(_rotation)
+
+        lan_mode = d.pop("lan_mode", UNSET)
 
         lan_tls = d.pop("lan_tls", UNSET)
 
@@ -402,6 +416,12 @@ class HubInfo:
         created_at = d.pop("created_at", UNSET)
 
         timezone = d.pop("timezone", UNSET)
+
+        birthdays_enabled = d.pop("birthdays_enabled", UNSET)
+
+        max_attachment_bytes = d.pop("max_attachment_bytes", UNSET)
+
+        max_upload_bytes = d.pop("max_upload_bytes", UNSET)
 
         _stream_limits = d.pop("stream_limits", UNSET)
         stream_limits: StreamLimits | Unset
@@ -416,17 +436,13 @@ class HubInfo:
             icon=icon,
             public_key=public_key,
             version=version,
-            capabilities=capabilities,
             invite_only=invite_only,
             min_security_level=min_security_level,
             challenge_mode=challenge_mode,
             self_tags=self_tags,
             nsfw=nsfw,
             badges=badges,
-            emoji_count=emoji_count,
-            lan_mode=lan_mode,
-            birthdays_enabled=birthdays_enabled,
-            max_attachment_bytes=max_attachment_bytes,
+            capabilities=capabilities,
             canonical_url=canonical_url,
             landing=landing,
             theme=theme,
@@ -437,11 +453,16 @@ class HubInfo:
             spoken_languages=spoken_languages,
             cert_requirement=cert_requirement,
             sfu_url=sfu_url,
+            emoji_count=emoji_count,
             rotation=rotation,
+            lan_mode=lan_mode,
             lan_tls=lan_tls,
             lan_fingerprint=lan_fingerprint,
             created_at=created_at,
             timezone=timezone,
+            birthdays_enabled=birthdays_enabled,
+            max_attachment_bytes=max_attachment_bytes,
+            max_upload_bytes=max_upload_bytes,
             stream_limits=stream_limits,
         )
 

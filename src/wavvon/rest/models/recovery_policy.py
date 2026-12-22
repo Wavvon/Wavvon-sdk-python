@@ -7,7 +7,7 @@ from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
 if TYPE_CHECKING:
-    from ..models.recovery_policy_factors_item import RecoveryPolicyFactorsItem
+    from ..models.recovery_factor import RecoveryFactor
     from ..models.recovery_policy_home_hubs_item import RecoveryPolicyHomeHubsItem
 
 
@@ -25,7 +25,7 @@ class RecoveryPolicy:
         threshold (int):
         wait_seconds (int):
         home_hubs (list[RecoveryPolicyHomeHubsItem]):
-        factors (list[RecoveryPolicyFactorsItem]):
+        factors (list[RecoveryFactor]):
         issued_at (int):
         signature (str):
     """
@@ -36,7 +36,7 @@ class RecoveryPolicy:
     threshold: int
     wait_seconds: int
     home_hubs: list[RecoveryPolicyHomeHubsItem]
-    factors: list[RecoveryPolicyFactorsItem]
+    factors: list[RecoveryFactor]
     issued_at: int
     signature: str
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
@@ -86,7 +86,7 @@ class RecoveryPolicy:
 
     @classmethod
     def from_dict(cls, src_dict: Mapping[str, Any]) -> Self:
-        from ..models.recovery_policy_factors_item import RecoveryPolicyFactorsItem
+        from ..models.recovery_factor import RecoveryFactor
         from ..models.recovery_policy_home_hubs_item import RecoveryPolicyHomeHubsItem
 
         d = dict(src_dict)
@@ -110,7 +110,7 @@ class RecoveryPolicy:
         factors = []
         _factors = d.pop("factors")
         for factors_item_data in _factors:
-            factors_item = RecoveryPolicyFactorsItem.from_dict(factors_item_data)
+            factors_item = RecoveryFactor.from_dict(factors_item_data)
 
             factors.append(factors_item)
 

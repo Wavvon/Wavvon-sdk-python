@@ -1,32 +1,56 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import Any, Self, TypeVar
+from typing import Any, Self, TypeVar, cast
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
-T = TypeVar("T", bound="RecoveryGuardiansPasskeysItem")
+T = TypeVar("T", bound="VoteFederationPollBody")
 
 
 @_attrs_define
-class RecoveryGuardiansPasskeysItem:
+class VoteFederationPollBody:
+    """
+    Attributes:
+        voter_pubkey (str): The remote user the calling hub asserts
+        option_ids (list[str]):
+    """
+
+    voter_pubkey: str
+    option_ids: list[str]
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
+        voter_pubkey = self.voter_pubkey
+
+        option_ids = self.option_ids
 
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
+        field_dict.update(
+            {
+                "voter_pubkey": voter_pubkey,
+                "option_ids": option_ids,
+            }
+        )
 
         return field_dict
 
     @classmethod
     def from_dict(cls, src_dict: Mapping[str, Any]) -> Self:
         d = dict(src_dict)
-        recovery_guardians_passkeys_item = cls()
+        voter_pubkey = d.pop("voter_pubkey")
 
-        recovery_guardians_passkeys_item.additional_properties = d
-        return recovery_guardians_passkeys_item
+        option_ids = cast(list[str], d.pop("option_ids"))
+
+        vote_federation_poll_body = cls(
+            voter_pubkey=voter_pubkey,
+            option_ids=option_ids,
+        )
+
+        vote_federation_poll_body.additional_properties = d
+        return vote_federation_poll_body
 
     @property
     def additional_keys(self) -> list[str]:

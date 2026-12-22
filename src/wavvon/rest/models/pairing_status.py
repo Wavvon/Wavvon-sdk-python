@@ -6,7 +6,6 @@ from typing import TYPE_CHECKING, Any, Self, TypeVar, cast
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
-from ..models.pairing_status_state import PairingStatusState
 from ..types import UNSET, Unset
 
 if TYPE_CHECKING:
@@ -22,7 +21,8 @@ class PairingStatus:
     the enrolling device sent its history, `wrapped_history_key_hex` and `history_sha256`.
 
         Attributes:
-            state (PairingStatusState):
+            state (str): Known values: `pending`, `claimed`, `complete`, `expired`. A newer hub may add a value: read an
+                unknown one as not complete.
             subkey_pubkey (str | Unset):
             device_label (str | Unset):
             cert (SubkeyCert | Unset): Signed by the controller key of the identity's control chain (wire-format.md). Live
@@ -32,7 +32,7 @@ class PairingStatus:
             history_sha256 (None | str | Unset): Lowercase hex SHA-256 of the uploaded bundle ciphertext.
     """
 
-    state: PairingStatusState
+    state: str
     subkey_pubkey: str | Unset = UNSET
     device_label: str | Unset = UNSET
     cert: SubkeyCert | Unset = UNSET
@@ -42,7 +42,7 @@ class PairingStatus:
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
-        state = self.state.value
+        state = self.state
 
         subkey_pubkey = self.subkey_pubkey
 
@@ -93,7 +93,7 @@ class PairingStatus:
         from ..models.subkey_cert import SubkeyCert
 
         d = dict(src_dict)
-        state = PairingStatusState(d.pop("state"))
+        state = d.pop("state")
 
         subkey_pubkey = d.pop("subkey_pubkey", UNSET)
 

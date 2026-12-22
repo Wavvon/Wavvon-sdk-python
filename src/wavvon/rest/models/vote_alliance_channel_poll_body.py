@@ -1,32 +1,48 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import Any, Self, TypeVar
+from typing import Any, Self, TypeVar, cast
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
-T = TypeVar("T", bound="ListRecoveryPasskeysResponse200Item")
+T = TypeVar("T", bound="VoteAllianceChannelPollBody")
 
 
 @_attrs_define
-class ListRecoveryPasskeysResponse200Item:
+class VoteAllianceChannelPollBody:
+    """
+    Attributes:
+        option_ids (list[str]):
+    """
+
+    option_ids: list[str]
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
+        option_ids = self.option_ids
 
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
+        field_dict.update(
+            {
+                "option_ids": option_ids,
+            }
+        )
 
         return field_dict
 
     @classmethod
     def from_dict(cls, src_dict: Mapping[str, Any]) -> Self:
         d = dict(src_dict)
-        list_recovery_passkeys_response_200_item = cls()
+        option_ids = cast(list[str], d.pop("option_ids"))
 
-        list_recovery_passkeys_response_200_item.additional_properties = d
-        return list_recovery_passkeys_response_200_item
+        vote_alliance_channel_poll_body = cls(
+            option_ids=option_ids,
+        )
+
+        vote_alliance_channel_poll_body.additional_properties = d
+        return vote_alliance_channel_poll_body
 
     @property
     def additional_keys(self) -> list[str]:

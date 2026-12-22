@@ -16,7 +16,7 @@ class RevocationEntry:
     Attributes:
         identity_id (str):
         control_seq (int):
-        subkey_pubkey (str):
+        subkey_pubkey (str): The revoked device key, 64 lowercase hex.
         revoked_at (int):
         signature (str):
     """

@@ -8,6 +8,7 @@ from attrs import field as _attrs_field
 
 if TYPE_CHECKING:
     from ..models.poll_detail_totals import PollDetailTotals
+    from ..models.poll_option import PollOption
 
 
 T = TypeVar("T", bound="PollDetail")
@@ -21,7 +22,8 @@ class PollDetail:
         channel_id (str):
         creator_pubkey (str):
         question (str):
-        options (str): JSON-encoded array of {id, text}
+        options (list[PollOption] | str): A poll's options as a list. A hub before 0.13 sends the same list JSON-encoded
+            as a string; read both (Wavvon-server#718).
         ends_at (int | None):
         max_choices (int):
         created_at (int):
@@ -33,7 +35,7 @@ class PollDetail:
     channel_id: str
     creator_pubkey: str
     question: str
-    options: str
+    options: list[PollOption] | str
     ends_at: int | None
     max_choices: int
     created_at: int
@@ -50,7 +52,17 @@ class PollDetail:
 
         question = self.question
 
-        options = self.options
+        options: list[dict[str, Any]] | str
+        if isinstance(self.options, list):
+            options = []
+            for componentsschemas_poll_options_type_0_item_data in self.options:
+                componentsschemas_poll_options_type_0_item = (
+                    componentsschemas_poll_options_type_0_item_data.to_dict()
+                )
+                options.append(componentsschemas_poll_options_type_0_item)
+
+        else:
+            options = self.options
 
         ends_at: int | None
         ends_at = self.ends_at
@@ -90,6 +102,7 @@ class PollDetail:
     @classmethod
     def from_dict(cls, src_dict: Mapping[str, Any]) -> Self:
         from ..models.poll_detail_totals import PollDetailTotals
+        from ..models.poll_option import PollOption
 
         d = dict(src_dict)
         id = d.pop("id")
@@ -100,7 +113,29 @@ class PollDetail:
 
         question = d.pop("question")
 
-        options = d.pop("options")
+        def _parse_options(data: object) -> list[PollOption] | str:
+            try:
+                if not isinstance(data, list):
+                    raise TypeError()
+                componentsschemas_poll_options_type_0 = []
+                _componentsschemas_poll_options_type_0 = data
+                for (
+                    componentsschemas_poll_options_type_0_item_data
+                ) in _componentsschemas_poll_options_type_0:
+                    componentsschemas_poll_options_type_0_item = PollOption.from_dict(
+                        componentsschemas_poll_options_type_0_item_data
+                    )
+
+                    componentsschemas_poll_options_type_0.append(
+                        componentsschemas_poll_options_type_0_item
+                    )
+
+                return componentsschemas_poll_options_type_0
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            return cast(list[PollOption] | str, data)
+
+        options = _parse_options(d.pop("options"))
 
         def _parse_ends_at(data: object) -> int | None:
             if data is None:

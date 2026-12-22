@@ -6,7 +6,6 @@ from typing import TYPE_CHECKING, Any, Self, TypeVar, cast
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
-from ..models.recovery_request_view_state import RecoveryRequestViewState
 from ..types import UNSET, Unset
 
 if TYPE_CHECKING:
@@ -24,7 +23,8 @@ class RecoveryRequestView:
     Attributes:
         request (RecoveryRequest): Signed by the new controller key (wire-format.md, `wavvon/recovery-request/v2`).
         request_hash (str):
-        state (RecoveryRequestViewState):
+        state (str): Known values: `open`, `cancelled`, `void`, `completed`, `expired`. A newer hub may add a value:
+            read an unknown one as not open.
         locked (bool): Every guardian is proven: nobody can cancel it any more.
         threshold (int):
         factor_count (int):
@@ -42,7 +42,7 @@ class RecoveryRequestView:
 
     request: RecoveryRequest
     request_hash: str
-    state: RecoveryRequestViewState
+    state: str
     locked: bool
     threshold: int
     factor_count: int
@@ -63,7 +63,7 @@ class RecoveryRequestView:
 
         request_hash = self.request_hash
 
-        state = self.state.value
+        state = self.state
 
         locked = self.locked
 
@@ -154,7 +154,7 @@ class RecoveryRequestView:
 
         request_hash = d.pop("request_hash")
 
-        state = RecoveryRequestViewState(d.pop("state"))
+        state = d.pop("state")
 
         locked = d.pop("locked")
 

@@ -5,9 +5,7 @@ import httpx
 
 from ... import errors
 from ...client import AuthenticatedClient, Client
-from ...models.list_admin_recovery_requests_response_200_item import (
-    ListAdminRecoveryRequestsResponse200Item,
-)
+from ...models.admin_recovery_item import AdminRecoveryItem
 from ...types import Response
 
 
@@ -23,14 +21,12 @@ def _get_kwargs() -> dict[str, Any]:
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Any | list[ListAdminRecoveryRequestsResponse200Item] | None:
+) -> Any | list[AdminRecoveryItem] | None:
     if response.status_code == 200:
         response_200 = []
         _response_200 = response.json()
         for response_200_item_data in _response_200:
-            response_200_item = ListAdminRecoveryRequestsResponse200Item.from_dict(
-                response_200_item_data
-            )
+            response_200_item = AdminRecoveryItem.from_dict(response_200_item_data)
 
             response_200.append(response_200_item)
 
@@ -48,7 +44,7 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Response[Any | list[ListAdminRecoveryRequestsResponse200Item]]:
+) -> Response[Any | list[AdminRecoveryItem]]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -60,7 +56,7 @@ def _build_response(
 def sync_detailed(
     *,
     client: AuthenticatedClient | Client,
-) -> Response[Any | list[ListAdminRecoveryRequestsResponse200Item]]:
+) -> Response[Any | list[AdminRecoveryItem]]:
     """Open requests this hub's admin is a guardian for
 
      Needs `identity.recovery.approve`.
@@ -70,7 +66,7 @@ def sync_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[Any | list[ListAdminRecoveryRequestsResponse200Item]]
+        Response[Any | list[AdminRecoveryItem]]
     """
 
     kwargs = _get_kwargs()
@@ -85,7 +81,7 @@ def sync_detailed(
 def sync(
     *,
     client: AuthenticatedClient | Client,
-) -> Any | list[ListAdminRecoveryRequestsResponse200Item] | None:
+) -> Any | list[AdminRecoveryItem] | None:
     """Open requests this hub's admin is a guardian for
 
      Needs `identity.recovery.approve`.
@@ -95,7 +91,7 @@ def sync(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Any | list[ListAdminRecoveryRequestsResponse200Item]
+        Any | list[AdminRecoveryItem]
     """
 
     return sync_detailed(
@@ -106,7 +102,7 @@ def sync(
 async def asyncio_detailed(
     *,
     client: AuthenticatedClient | Client,
-) -> Response[Any | list[ListAdminRecoveryRequestsResponse200Item]]:
+) -> Response[Any | list[AdminRecoveryItem]]:
     """Open requests this hub's admin is a guardian for
 
      Needs `identity.recovery.approve`.
@@ -116,7 +112,7 @@ async def asyncio_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[Any | list[ListAdminRecoveryRequestsResponse200Item]]
+        Response[Any | list[AdminRecoveryItem]]
     """
 
     kwargs = _get_kwargs()
@@ -129,7 +125,7 @@ async def asyncio_detailed(
 async def asyncio(
     *,
     client: AuthenticatedClient | Client,
-) -> Any | list[ListAdminRecoveryRequestsResponse200Item] | None:
+) -> Any | list[AdminRecoveryItem] | None:
     """Open requests this hub's admin is a guardian for
 
      Needs `identity.recovery.approve`.
@@ -139,7 +135,7 @@ async def asyncio(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Any | list[ListAdminRecoveryRequestsResponse200Item]
+        Any | list[AdminRecoveryItem]
     """
 
     return (
