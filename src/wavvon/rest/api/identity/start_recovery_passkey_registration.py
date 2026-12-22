@@ -6,8 +6,8 @@ import httpx
 
 from ... import errors
 from ...client import AuthenticatedClient, Client
-from ...models.start_recovery_passkey_registration_response_200 import (
-    StartRecoveryPasskeyRegistrationResponse200,
+from ...models.recovery_passkey_registration_start import (
+    RecoveryPasskeyRegistrationStart,
 )
 from ...types import Response
 
@@ -28,11 +28,9 @@ def _get_kwargs(
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Any | StartRecoveryPasskeyRegistrationResponse200 | None:
+) -> Any | RecoveryPasskeyRegistrationStart | None:
     if response.status_code == 200:
-        response_200 = StartRecoveryPasskeyRegistrationResponse200.from_dict(
-            response.json()
-        )
+        response_200 = RecoveryPasskeyRegistrationStart.from_dict(response.json())
 
         return response_200
 
@@ -52,7 +50,7 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Response[Any | StartRecoveryPasskeyRegistrationResponse200]:
+) -> Response[Any | RecoveryPasskeyRegistrationStart]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -65,7 +63,7 @@ def sync_detailed(
     pubkey: str,
     *,
     client: AuthenticatedClient | Client,
-) -> Response[Any | StartRecoveryPasskeyRegistrationResponse200]:
+) -> Response[Any | RecoveryPasskeyRegistrationStart]:
     """Begin a passkey registration
 
      Master device only. Returns a token and the page of this hub to open in a browser
@@ -80,7 +78,7 @@ def sync_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[Any | StartRecoveryPasskeyRegistrationResponse200]
+        Response[Any | RecoveryPasskeyRegistrationStart]
     """
 
     kwargs = _get_kwargs(
@@ -98,7 +96,7 @@ def sync(
     pubkey: str,
     *,
     client: AuthenticatedClient | Client,
-) -> Any | StartRecoveryPasskeyRegistrationResponse200 | None:
+) -> Any | RecoveryPasskeyRegistrationStart | None:
     """Begin a passkey registration
 
      Master device only. Returns a token and the page of this hub to open in a browser
@@ -113,7 +111,7 @@ def sync(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Any | StartRecoveryPasskeyRegistrationResponse200
+        Any | RecoveryPasskeyRegistrationStart
     """
 
     return sync_detailed(
@@ -126,7 +124,7 @@ async def asyncio_detailed(
     pubkey: str,
     *,
     client: AuthenticatedClient | Client,
-) -> Response[Any | StartRecoveryPasskeyRegistrationResponse200]:
+) -> Response[Any | RecoveryPasskeyRegistrationStart]:
     """Begin a passkey registration
 
      Master device only. Returns a token and the page of this hub to open in a browser
@@ -141,7 +139,7 @@ async def asyncio_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[Any | StartRecoveryPasskeyRegistrationResponse200]
+        Response[Any | RecoveryPasskeyRegistrationStart]
     """
 
     kwargs = _get_kwargs(
@@ -157,7 +155,7 @@ async def asyncio(
     pubkey: str,
     *,
     client: AuthenticatedClient | Client,
-) -> Any | StartRecoveryPasskeyRegistrationResponse200 | None:
+) -> Any | RecoveryPasskeyRegistrationStart | None:
     """Begin a passkey registration
 
      Master device only. Returns a token and the page of this hub to open in a browser
@@ -172,7 +170,7 @@ async def asyncio(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Any | StartRecoveryPasskeyRegistrationResponse200
+        Any | RecoveryPasskeyRegistrationStart
     """
 
     return (

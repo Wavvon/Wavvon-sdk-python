@@ -6,9 +6,6 @@ from typing import Any, Self, TypeVar
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
-from ..models.create_auth_challenge_response_200_scheme import (
-    CreateAuthChallengeResponse200Scheme,
-)
 from ..types import UNSET, Unset
 
 T = TypeVar("T", bound="CreateAuthChallengeResponse200")
@@ -19,20 +16,20 @@ class CreateAuthChallengeResponse200:
     """
     Attributes:
         challenge (str): 32 random bytes, lowercase hex (64 chars)
-        scheme (CreateAuthChallengeResponse200Scheme | Unset): tagged-v2 from a current hub or farm: the answer must be
-            bound to the server's public key (wire-format.md), and no other answer is accepted. tagged-v1 from an older one.
+        scheme (str | Unset): tagged-v2 from a current hub or farm: the answer must be bound to the server's public key
+            (wire-format.md), and no other answer is accepted. tagged-v1 from an older one.
+            Known values: `tagged-v2`, `tagged-v1`. A newer hub may add a value: read an unknown one as a scheme this client
+            cannot sign (refuse, never send a raw signature).
     """
 
     challenge: str
-    scheme: CreateAuthChallengeResponse200Scheme | Unset = UNSET
+    scheme: str | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
         challenge = self.challenge
 
-        scheme: str | Unset = UNSET
-        if not isinstance(self.scheme, Unset):
-            scheme = self.scheme.value
+        scheme = self.scheme
 
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
@@ -51,12 +48,7 @@ class CreateAuthChallengeResponse200:
         d = dict(src_dict)
         challenge = d.pop("challenge")
 
-        _scheme = d.pop("scheme", UNSET)
-        scheme: CreateAuthChallengeResponse200Scheme | Unset
-        if isinstance(_scheme, Unset):
-            scheme = UNSET
-        else:
-            scheme = CreateAuthChallengeResponse200Scheme(_scheme)
+        scheme = d.pop("scheme", UNSET)
 
         create_auth_challenge_response_200 = cls(
             challenge=challenge,

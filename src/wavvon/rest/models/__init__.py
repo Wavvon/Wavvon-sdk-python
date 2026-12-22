@@ -8,6 +8,10 @@ from .admin_app_added_by import AdminAppAddedBy
 from .admin_app_commands_item import AdminAppCommandsItem
 from .admin_app_role import AdminAppRole
 from .admin_app_roles_item import AdminAppRolesItem
+from .admin_recovery_decision import AdminRecoveryDecision
+from .admin_recovery_decision_decision import AdminRecoveryDecisionDecision
+from .admin_recovery_item import AdminRecoveryItem
+from .admin_recovery_item_decision import AdminRecoveryItemDecision
 from .admin_sticker import AdminSticker
 from .admin_sticker_state import AdminStickerState
 from .alliance_detail import AllianceDetail
@@ -69,7 +73,6 @@ from .cert_settings_cert_others import CertSettingsCertOthers
 from .cert_type import CertType
 from .certification import Certification
 from .challenge_prompt import ChallengePrompt
-from .challenge_prompt_mode import ChallengePromptMode
 from .challenge_result import ChallengeResult
 from .channel import Channel
 from .channel_ban import ChannelBan
@@ -100,7 +103,9 @@ from .create_admin_outgoing_webhook_body import CreateAdminOutgoingWebhookBody
 from .create_admin_webhook_body import CreateAdminWebhookBody
 from .create_alliance_body import CreateAllianceBody
 from .create_alliance_channel_body import CreateAllianceChannelBody
+from .create_alliance_channel_event_body import CreateAllianceChannelEventBody
 from .create_alliance_channel_message_body import CreateAllianceChannelMessageBody
+from .create_alliance_channel_poll_body import CreateAllianceChannelPollBody
 from .create_alliance_channel_post_body import CreateAllianceChannelPostBody
 from .create_alliance_channel_post_body_attachments_item import (
     CreateAllianceChannelPostBodyAttachmentsItem,
@@ -120,9 +125,6 @@ from .create_alliance_role_body import CreateAllianceRoleBody
 from .create_alliance_voice_grant_body import CreateAllianceVoiceGrantBody
 from .create_auth_challenge_body import CreateAuthChallengeBody
 from .create_auth_challenge_response_200 import CreateAuthChallengeResponse200
-from .create_auth_challenge_response_200_scheme import (
-    CreateAuthChallengeResponse200Scheme,
-)
 from .create_cert_type_body import CreateCertTypeBody
 from .create_channel_ban_body import CreateChannelBanBody
 from .create_channel_body import CreateChannelBody
@@ -145,6 +147,7 @@ from .create_federation_alliance_invite_body import CreateFederationAllianceInvi
 from .create_federation_alliance_member_body import CreateFederationAllianceMemberBody
 from .create_federation_badge_offer_body import CreateFederationBadgeOfferBody
 from .create_federation_dm_body import CreateFederationDmBody
+from .create_federation_event_body import CreateFederationEventBody
 from .create_federation_forum_channel_post_body import (
     CreateFederationForumChannelPostBody,
 )
@@ -157,6 +160,7 @@ from .create_federation_forum_channel_post_reply_body import (
 from .create_federation_forum_channel_reply_reaction_body import (
     CreateFederationForumChannelReplyReactionBody,
 )
+from .create_federation_poll_body import CreateFederationPollBody
 from .create_friend_body import CreateFriendBody
 from .create_hub_icon_body import CreateHubIconBody
 from .create_identity_designation_body import CreateIdentityDesignationBody
@@ -183,7 +187,6 @@ from .crest_policy import CrestPolicy
 from .crest_policy_policy import CrestPolicyPolicy
 from .decide_admin_recovery_body import DecideAdminRecoveryBody
 from .decide_admin_recovery_body_decision import DecideAdminRecoveryBodyDecision
-from .decide_admin_recovery_response_200 import DecideAdminRecoveryResponse200
 from .delete_admin_banlist_sources_body import DeleteAdminBanlistSourcesBody
 from .delete_federation_alliance_member_body import DeleteFederationAllianceMemberBody
 from .delete_federation_forum_channel_post_body import (
@@ -214,6 +217,7 @@ from .embed import Embed
 from .embed_field import EmbedField
 from .embed_footer import EmbedFooter
 from .emoji import Emoji
+from .ensure_alliance_channel_sticker_body import EnsureAllianceChannelStickerBody
 from .ensure_channel_sticker_body import EnsureChannelStickerBody
 from .event import Event
 from .event_detail import EventDetail
@@ -240,6 +244,10 @@ from .federated_recovery_approval_request_response_200 import (
 )
 from .federation_join_alliance_body import FederationJoinAllianceBody
 from .federation_join_alliance_response_200 import FederationJoinAllianceResponse200
+from .finish_recovery_passkey_lookup_body import FinishRecoveryPasskeyLookupBody
+from .finish_recovery_passkey_lookup_body_assertion import (
+    FinishRecoveryPasskeyLookupBodyAssertion,
+)
 from .finish_recovery_passkey_registration_body import (
     FinishRecoveryPasskeyRegistrationBody,
 )
@@ -264,16 +272,15 @@ from .get_held_crest_response_200 import GetHeldCrestResponse200
 from .get_moderation_history_response_200 import GetModerationHistoryResponse200
 from .get_push_vapid_key_response_200 import GetPushVapidKeyResponse200
 from .get_recovery_friends_response_200_item import GetRecoveryFriendsResponse200Item
-from .get_recovery_passkey_options_response_200 import (
-    GetRecoveryPasskeyOptionsResponse200,
-)
 from .get_recovery_passkey_registration_response_200 import (
     GetRecoveryPasskeyRegistrationResponse200,
 )
 from .get_sticker_pack_limits_response_200 import GetStickerPackLimitsResponse200
 from .grant_badge_body import GrantBadgeBody
 from .grant_program_badge_body import GrantProgramBadgeBody
+from .guardian_acceptance import GuardianAcceptance
 from .held_badge import HeldBadge
+from .hold_sticker_body import HoldStickerBody
 from .home_hub_list import HomeHubList
 from .hub_event import HubEvent
 from .hub_event_payload import HubEventPayload
@@ -283,7 +290,6 @@ from .hub_info import HubInfo
 from .hub_info_badges_item import HubInfoBadgesItem
 from .hub_info_cert_requirement import HubInfoCertRequirement
 from .hub_info_cert_requirement_others import HubInfoCertRequirementOthers
-from .hub_info_challenge_mode import HubInfoChallengeMode
 from .hub_info_message_disclosures_item import HubInfoMessageDisclosuresItem
 from .hub_info_message_disclosures_item_channels_item import (
     HubInfoMessageDisclosuresItemChannelsItem,
@@ -312,9 +318,6 @@ from .kick_user_body import KickUserBody
 from .landing import Landing
 from .leave_voice_body import LeaveVoiceBody
 from .link_preview import LinkPreview
-from .list_admin_recovery_requests_response_200_item import (
-    ListAdminRecoveryRequestsResponse200Item,
-)
 from .list_admin_reports_status import ListAdminReportsStatus
 from .list_admin_survey_responses_status import ListAdminSurveyResponsesStatus
 from .list_banlist_flags_status import ListBanlistFlagsStatus
@@ -325,16 +328,12 @@ from .list_identity_dm_blocks_response_200 import ListIdentityDmBlocksResponse20
 from .list_me_events_response_410 import ListMeEventsResponse410
 from .list_me_events_response_410_type import ListMeEventsResponse410Type
 from .list_permissions_response_200 import ListPermissionsResponse200
-from .list_recovery_passkeys_response_200_item import (
-    ListRecoveryPasskeysResponse200Item,
-)
 from .list_stored_stickers_sort import ListStoredStickersSort
 from .list_stored_stickers_state import ListStoredStickersState
 from .list_voice_participants_response_200 import ListVoiceParticipantsResponse200
 from .list_voice_pins_response_200 import ListVoicePinsResponse200
 from .lobby_pow_result import LobbyPowResult
 from .lobby_status import LobbyStatus
-from .lobby_status_status import LobbyStatusStatus
 from .lobby_welcome import LobbyWelcome
 from .lockdown_settings import LockdownSettings
 from .lockdown_view import LockdownView
@@ -348,7 +347,6 @@ from .me_info_approval_status import MeInfoApprovalStatus
 from .me_info_favorite_hubs_item import MeInfoFavoriteHubsItem
 from .member_admin_info import MemberAdminInfo
 from .member_exit import MemberExit
-from .member_exit_kind import MemberExitKind
 from .message import Message
 from .message_component import MessageComponent
 from .message_component_type import MessageComponentType
@@ -362,7 +360,7 @@ from .notification import Notification
 from .notification_kind import NotificationKind
 from .outgoing_webhook import OutgoingWebhook
 from .pairing_status import PairingStatus
-from .pairing_status_state import PairingStatusState
+from .passkey_credential import PasskeyCredential
 from .patch_admin_settings_challenge_body import PatchAdminSettingsChallengeBody
 from .patch_admin_settings_challenge_body_challenge_mode import (
     PatchAdminSettingsChallengeBodyChallengeMode,
@@ -414,26 +412,26 @@ from .reaction import Reaction
 from .recovery_cancel import RecoveryCancel
 from .recovery_cancel_answer import RecoveryCancelAnswer
 from .recovery_cancel_answer_outcome import RecoveryCancelAnswerOutcome
+from .recovery_factor import RecoveryFactor
+from .recovery_friend_row import RecoveryFriendRow
 from .recovery_friends_body import RecoveryFriendsBody
 from .recovery_friends_body_friends_item import RecoveryFriendsBodyFriendsItem
-from .recovery_friends_body_friends_item_acceptance import (
-    RecoveryFriendsBodyFriendsItemAcceptance,
-)
 from .recovery_guardians import RecoveryGuardians
-from .recovery_guardians_friends_item import RecoveryGuardiansFriendsItem
-from .recovery_guardians_passkeys_item import RecoveryGuardiansPasskeysItem
-from .recovery_guardians_policy_type_0 import RecoveryGuardiansPolicyType0
 from .recovery_lookup_hit import RecoveryLookupHit
+from .recovery_passkey_here import RecoveryPasskeyHere
+from .recovery_passkey_lookup import RecoveryPasskeyLookup
+from .recovery_passkey_lookup_start import RecoveryPasskeyLookupStart
+from .recovery_passkey_options import RecoveryPasskeyOptions
+from .recovery_passkey_options_allow_credentials_item import (
+    RecoveryPasskeyOptionsAllowCredentialsItem,
+)
+from .recovery_passkey_registration_start import RecoveryPasskeyRegistrationStart
 from .recovery_policy import RecoveryPolicy
-from .recovery_policy_factors_item import RecoveryPolicyFactorsItem
-from .recovery_policy_factors_item_kind import RecoveryPolicyFactorsItemKind
 from .recovery_policy_home_hubs_item import RecoveryPolicyHomeHubsItem
 from .recovery_request import RecoveryRequest
 from .recovery_request_view import RecoveryRequestView
-from .recovery_request_view_state import RecoveryRequestViewState
 from .recovery_totp_enrolment import RecoveryTotpEnrolment
 from .recovery_totp_status import RecoveryTotpStatus
-from .recovery_totp_status_state import RecoveryTotpStatusState
 from .recovery_vouch import RecoveryVouch
 from .reindex_admin_search_response_202 import ReindexAdminSearchResponse202
 from .reindex_admin_search_response_202_status import (
@@ -460,9 +458,13 @@ from .role_summary import RoleSummary
 from .rotate_admin_outgoing_webhook_secret_response_200 import (
     RotateAdminOutgoingWebhookSecretResponse200,
 )
+from .rsvp_alliance_channel_event_body import RsvpAllianceChannelEventBody
+from .rsvp_alliance_channel_event_body_status import RsvpAllianceChannelEventBodyStatus
 from .rsvp_counts import RsvpCounts
 from .rsvp_event_body import RsvpEventBody
 from .rsvp_event_body_status import RsvpEventBodyStatus
+from .rsvp_federation_event_body import RsvpFederationEventBody
+from .rsvp_federation_event_body_status import RsvpFederationEventBodyStatus
 from .search_result import SearchResult
 from .select_option import SelectOption
 from .set_admin_application_body import SetAdminApplicationBody
@@ -490,9 +492,6 @@ from .sign_admin_directory_listing_body import SignAdminDirectoryListingBody
 from .signed_prefs_blob import SignedPrefsBlob
 from .soundboard_clip import SoundboardClip
 from .soundboard_settings import SoundboardSettings
-from .start_recovery_passkey_registration_response_200 import (
-    StartRecoveryPasskeyRegistrationResponse200,
-)
 from .sticker import Sticker
 from .sticker_budget import StickerBudget
 from .sticker_pack import StickerPack
@@ -557,15 +556,17 @@ from .update_role_category_body import UpdateRoleCategoryBody
 from .update_soundboard_settings_body import UpdateSoundboardSettingsBody
 from .update_soundboard_sound_body import UpdateSoundboardSoundBody
 from .update_tag_body import UpdateTagBody
+from .upload_alliance_channel_file_body import UploadAllianceChannelFileBody
 from .upload_channel_file_body import UploadChannelFileBody
 from .user_info import UserInfo
 from .user_profile import UserProfile
 from .verify_auth_body import VerifyAuthBody
 from .verify_auth_response_200 import VerifyAuthResponse200
-from .verify_auth_response_200_scope import VerifyAuthResponse200Scope
 from .verify_challenge_body import VerifyChallengeBody
 from .voice_mute import VoiceMute
 from .voice_participant import VoiceParticipant
+from .vote_alliance_channel_poll_body import VoteAllianceChannelPollBody
+from .vote_federation_poll_body import VoteFederationPollBody
 from .vote_poll_body import VotePollBody
 from .webhook import Webhook
 from .webhook_delivery import WebhookDelivery
@@ -600,6 +601,10 @@ __all__ = (
     "AdminAppCommandsItem",
     "AdminAppRole",
     "AdminAppRolesItem",
+    "AdminRecoveryDecision",
+    "AdminRecoveryDecisionDecision",
+    "AdminRecoveryItem",
+    "AdminRecoveryItemDecision",
     "AdminSticker",
     "AdminStickerState",
     "AllianceDetail",
@@ -661,7 +666,6 @@ __all__ = (
     "CertType",
     "Certification",
     "ChallengePrompt",
-    "ChallengePromptMode",
     "ChallengeResult",
     "Channel",
     "ChannelBan",
@@ -690,7 +694,9 @@ __all__ = (
     "CreateAdminWebhookBody",
     "CreateAllianceBody",
     "CreateAllianceChannelBody",
+    "CreateAllianceChannelEventBody",
     "CreateAllianceChannelMessageBody",
+    "CreateAllianceChannelPollBody",
     "CreateAllianceChannelPostBody",
     "CreateAllianceChannelPostBodyAttachmentsItem",
     "CreateAllianceChannelPostReactionBody",
@@ -702,7 +708,6 @@ __all__ = (
     "CreateAllianceVoiceGrantBody",
     "CreateAuthChallengeBody",
     "CreateAuthChallengeResponse200",
-    "CreateAuthChallengeResponse200Scheme",
     "CreateCertTypeBody",
     "CreateChannelBanBody",
     "CreateChannelBody",
@@ -725,10 +730,12 @@ __all__ = (
     "CreateFederationAllianceMemberBody",
     "CreateFederationBadgeOfferBody",
     "CreateFederationDmBody",
+    "CreateFederationEventBody",
     "CreateFederationForumChannelPostBody",
     "CreateFederationForumChannelPostReactionBody",
     "CreateFederationForumChannelPostReplyBody",
     "CreateFederationForumChannelReplyReactionBody",
+    "CreateFederationPollBody",
     "CreateFriendBody",
     "CreateHubIconBody",
     "CreateIdentityDesignationBody",
@@ -755,7 +762,6 @@ __all__ = (
     "CrestPolicyPolicy",
     "DecideAdminRecoveryBody",
     "DecideAdminRecoveryBodyDecision",
-    "DecideAdminRecoveryResponse200",
     "DeleteAdminBanlistSourcesBody",
     "DeleteFederationAllianceMemberBody",
     "DeleteFederationForumChannelPostBody",
@@ -778,6 +784,7 @@ __all__ = (
     "EmbedField",
     "EmbedFooter",
     "Emoji",
+    "EnsureAllianceChannelStickerBody",
     "EnsureChannelStickerBody",
     "Event",
     "EventDetail",
@@ -800,6 +807,8 @@ __all__ = (
     "FederatedRecoveryApprovalRequestResponse200",
     "FederationJoinAllianceBody",
     "FederationJoinAllianceResponse200",
+    "FinishRecoveryPasskeyLookupBody",
+    "FinishRecoveryPasskeyLookupBodyAssertion",
     "FinishRecoveryPasskeyRegistrationBody",
     "FinishRecoveryPasskeyRegistrationResponse200",
     "ForumTag",
@@ -814,12 +823,13 @@ __all__ = (
     "GetModerationHistoryResponse200",
     "GetPushVapidKeyResponse200",
     "GetRecoveryFriendsResponse200Item",
-    "GetRecoveryPasskeyOptionsResponse200",
     "GetRecoveryPasskeyRegistrationResponse200",
     "GetStickerPackLimitsResponse200",
     "GrantBadgeBody",
     "GrantProgramBadgeBody",
+    "GuardianAcceptance",
     "HeldBadge",
+    "HoldStickerBody",
     "HomeHubList",
     "HubEvent",
     "HubEventPayload",
@@ -829,7 +839,6 @@ __all__ = (
     "HubInfoBadgesItem",
     "HubInfoCertRequirement",
     "HubInfoCertRequirementOthers",
-    "HubInfoChallengeMode",
     "HubInfoMessageDisclosuresItem",
     "HubInfoMessageDisclosuresItemChannelsItem",
     "HubInfoRotation",
@@ -856,7 +865,6 @@ __all__ = (
     "Landing",
     "LeaveVoiceBody",
     "LinkPreview",
-    "ListAdminRecoveryRequestsResponse200Item",
     "ListAdminReportsStatus",
     "ListAdminSurveyResponsesStatus",
     "ListBanlistFlagsStatus",
@@ -865,14 +873,12 @@ __all__ = (
     "ListMeEventsResponse410",
     "ListMeEventsResponse410Type",
     "ListPermissionsResponse200",
-    "ListRecoveryPasskeysResponse200Item",
     "ListStoredStickersSort",
     "ListStoredStickersState",
     "ListVoiceParticipantsResponse200",
     "ListVoicePinsResponse200",
     "LobbyPowResult",
     "LobbyStatus",
-    "LobbyStatusStatus",
     "LobbyWelcome",
     "LockdownSettings",
     "LockdownView",
@@ -886,7 +892,6 @@ __all__ = (
     "MeInfoFavoriteHubsItem",
     "MemberAdminInfo",
     "MemberExit",
-    "MemberExitKind",
     "Message",
     "MessageComponent",
     "MessageComponentType",
@@ -900,7 +905,7 @@ __all__ = (
     "NotificationKind",
     "OutgoingWebhook",
     "PairingStatus",
-    "PairingStatusState",
+    "PasskeyCredential",
     "PatchAdminSettingsChallengeBody",
     "PatchAdminSettingsChallengeBodyChallengeMode",
     "PatchAdminSettingsLobbyBody",
@@ -944,24 +949,24 @@ __all__ = (
     "RecoveryCancel",
     "RecoveryCancelAnswer",
     "RecoveryCancelAnswerOutcome",
+    "RecoveryFactor",
+    "RecoveryFriendRow",
     "RecoveryFriendsBody",
     "RecoveryFriendsBodyFriendsItem",
-    "RecoveryFriendsBodyFriendsItemAcceptance",
     "RecoveryGuardians",
-    "RecoveryGuardiansFriendsItem",
-    "RecoveryGuardiansPasskeysItem",
-    "RecoveryGuardiansPolicyType0",
     "RecoveryLookupHit",
+    "RecoveryPasskeyHere",
+    "RecoveryPasskeyLookup",
+    "RecoveryPasskeyLookupStart",
+    "RecoveryPasskeyOptions",
+    "RecoveryPasskeyOptionsAllowCredentialsItem",
+    "RecoveryPasskeyRegistrationStart",
     "RecoveryPolicy",
-    "RecoveryPolicyFactorsItem",
-    "RecoveryPolicyFactorsItemKind",
     "RecoveryPolicyHomeHubsItem",
     "RecoveryRequest",
     "RecoveryRequestView",
-    "RecoveryRequestViewState",
     "RecoveryTotpEnrolment",
     "RecoveryTotpStatus",
-    "RecoveryTotpStatusState",
     "RecoveryVouch",
     "ReindexAdminSearchResponse202",
     "ReindexAdminSearchResponse202Status",
@@ -984,9 +989,13 @@ __all__ = (
     "RolePermissions",
     "RoleSummary",
     "RotateAdminOutgoingWebhookSecretResponse200",
+    "RsvpAllianceChannelEventBody",
+    "RsvpAllianceChannelEventBodyStatus",
     "RsvpCounts",
     "RsvpEventBody",
     "RsvpEventBodyStatus",
+    "RsvpFederationEventBody",
+    "RsvpFederationEventBodyStatus",
     "SearchResult",
     "SelectOption",
     "SetAdminApplicationBody",
@@ -1010,7 +1019,6 @@ __all__ = (
     "SignedPrefsBlob",
     "SoundboardClip",
     "SoundboardSettings",
-    "StartRecoveryPasskeyRegistrationResponse200",
     "Sticker",
     "StickerBudget",
     "StickerPack",
@@ -1067,15 +1075,17 @@ __all__ = (
     "UpdateSoundboardSettingsBody",
     "UpdateSoundboardSoundBody",
     "UpdateTagBody",
+    "UploadAllianceChannelFileBody",
     "UploadChannelFileBody",
     "UserInfo",
     "UserProfile",
     "VerifyAuthBody",
     "VerifyAuthResponse200",
-    "VerifyAuthResponse200Scope",
     "VerifyChallengeBody",
     "VoiceMute",
     "VoiceParticipant",
+    "VoteAllianceChannelPollBody",
+    "VoteFederationPollBody",
     "VotePollBody",
     "Webhook",
     "WebhookDelivery",

@@ -55,6 +55,8 @@ class HubSettings:
         landing (Landing | Unset): How the invite landing looks (hubs advertising `hub.landing`). Each field is omitted
             when unset.
         attachments_usage (AttachmentsUsage | Unset): Disk used by attachment blobs.
+        recovery_admin_text (None | str | Unset): How the admins decide when a recovery names them as guardian, shown to
+            users in the setup wizard. Capability `recovery.admin.guardiantext`.
     """
 
     require_approval: bool
@@ -87,6 +89,7 @@ class HubSettings:
     stream_limits: StreamLimits | Unset = UNSET
     landing: Landing | Unset = UNSET
     attachments_usage: AttachmentsUsage | Unset = UNSET
+    recovery_admin_text: None | str | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -170,6 +173,12 @@ class HubSettings:
         if not isinstance(self.attachments_usage, Unset):
             attachments_usage = self.attachments_usage.to_dict()
 
+        recovery_admin_text: None | str | Unset
+        if isinstance(self.recovery_admin_text, Unset):
+            recovery_admin_text = UNSET
+        else:
+            recovery_admin_text = self.recovery_admin_text
+
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
@@ -232,6 +241,8 @@ class HubSettings:
             field_dict["landing"] = landing
         if attachments_usage is not UNSET:
             field_dict["attachments_usage"] = attachments_usage
+        if recovery_admin_text is not UNSET:
+            field_dict["recovery_admin_text"] = recovery_admin_text
 
         return field_dict
 
@@ -345,6 +356,17 @@ class HubSettings:
         else:
             attachments_usage = AttachmentsUsage.from_dict(_attachments_usage)
 
+        def _parse_recovery_admin_text(data: object) -> None | str | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(None | str | Unset, data)
+
+        recovery_admin_text = _parse_recovery_admin_text(
+            d.pop("recovery_admin_text", UNSET)
+        )
+
         hub_settings = cls(
             require_approval=require_approval,
             invite_only=invite_only,
@@ -376,6 +398,7 @@ class HubSettings:
             stream_limits=stream_limits,
             landing=landing,
             attachments_usage=attachments_usage,
+            recovery_admin_text=recovery_admin_text,
         )
 
         hub_settings.additional_properties = d

@@ -6,8 +6,8 @@ import httpx
 
 from ... import errors
 from ...client import AuthenticatedClient, Client
+from ...models.admin_recovery_decision import AdminRecoveryDecision
 from ...models.decide_admin_recovery_body import DecideAdminRecoveryBody
-from ...models.decide_admin_recovery_response_200 import DecideAdminRecoveryResponse200
 from ...types import Response
 
 
@@ -35,9 +35,9 @@ def _get_kwargs(
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Any | DecideAdminRecoveryResponse200 | None:
+) -> AdminRecoveryDecision | Any | None:
     if response.status_code == 200:
-        response_200 = DecideAdminRecoveryResponse200.from_dict(response.json())
+        response_200 = AdminRecoveryDecision.from_dict(response.json())
 
         return response_200
 
@@ -65,7 +65,7 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Response[Any | DecideAdminRecoveryResponse200]:
+) -> Response[AdminRecoveryDecision | Any]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -79,7 +79,7 @@ def sync_detailed(
     *,
     client: AuthenticatedClient | Client,
     body: DecideAdminRecoveryBody,
-) -> Response[Any | DecideAdminRecoveryResponse200]:
+) -> Response[AdminRecoveryDecision | Any]:
     """Approve or decline as an admin guardian
 
      Needs `identity.recovery.approve`. An approval is a hub-signed attestation kept here and forwarded
@@ -94,7 +94,7 @@ def sync_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[Any | DecideAdminRecoveryResponse200]
+        Response[AdminRecoveryDecision | Any]
     """
 
     kwargs = _get_kwargs(
@@ -114,7 +114,7 @@ def sync(
     *,
     client: AuthenticatedClient | Client,
     body: DecideAdminRecoveryBody,
-) -> Any | DecideAdminRecoveryResponse200 | None:
+) -> AdminRecoveryDecision | Any | None:
     """Approve or decline as an admin guardian
 
      Needs `identity.recovery.approve`. An approval is a hub-signed attestation kept here and forwarded
@@ -129,7 +129,7 @@ def sync(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Any | DecideAdminRecoveryResponse200
+        AdminRecoveryDecision | Any
     """
 
     return sync_detailed(
@@ -144,7 +144,7 @@ async def asyncio_detailed(
     *,
     client: AuthenticatedClient | Client,
     body: DecideAdminRecoveryBody,
-) -> Response[Any | DecideAdminRecoveryResponse200]:
+) -> Response[AdminRecoveryDecision | Any]:
     """Approve or decline as an admin guardian
 
      Needs `identity.recovery.approve`. An approval is a hub-signed attestation kept here and forwarded
@@ -159,7 +159,7 @@ async def asyncio_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[Any | DecideAdminRecoveryResponse200]
+        Response[AdminRecoveryDecision | Any]
     """
 
     kwargs = _get_kwargs(
@@ -177,7 +177,7 @@ async def asyncio(
     *,
     client: AuthenticatedClient | Client,
     body: DecideAdminRecoveryBody,
-) -> Any | DecideAdminRecoveryResponse200 | None:
+) -> AdminRecoveryDecision | Any | None:
     """Approve or decline as an admin guardian
 
      Needs `identity.recovery.approve`. An approval is a hub-signed attestation kept here and forwarded
@@ -192,7 +192,7 @@ async def asyncio(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Any | DecideAdminRecoveryResponse200
+        AdminRecoveryDecision | Any
     """
 
     return (

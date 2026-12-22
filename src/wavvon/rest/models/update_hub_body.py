@@ -56,6 +56,8 @@ class UpdateHubBody:
             are evicted; a send is never refused.
         stickers_per_pack (int | Unset): 1 to 500, default 60
         sticker_packs_per_hub (int | Unset): 1 to 200, default 20
+        recovery_admin_text (str | Unset): How the admins decide as a recovery guardian, at most 1000 characters; empty
+            clears it. Capability `recovery.admin.guardiantext`.
         stickers_orphan_gc_days (int | Unset): 1 to 365, default 30
         stickers_export (bool | Unset): Default true. Off: GET /federation/stickers/{sha256} answers 403.
     """
@@ -89,6 +91,7 @@ class UpdateHubBody:
     stickers_copies_cap_bytes: int | Unset = UNSET
     stickers_per_pack: int | Unset = UNSET
     sticker_packs_per_hub: int | Unset = UNSET
+    recovery_admin_text: str | Unset = UNSET
     stickers_orphan_gc_days: int | Unset = UNSET
     stickers_export: bool | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
@@ -172,6 +175,8 @@ class UpdateHubBody:
 
         sticker_packs_per_hub = self.sticker_packs_per_hub
 
+        recovery_admin_text = self.recovery_admin_text
+
         stickers_orphan_gc_days = self.stickers_orphan_gc_days
 
         stickers_export = self.stickers_export
@@ -237,6 +242,8 @@ class UpdateHubBody:
             field_dict["stickers_per_pack"] = stickers_per_pack
         if sticker_packs_per_hub is not UNSET:
             field_dict["sticker_packs_per_hub"] = sticker_packs_per_hub
+        if recovery_admin_text is not UNSET:
+            field_dict["recovery_admin_text"] = recovery_admin_text
         if stickers_orphan_gc_days is not UNSET:
             field_dict["stickers_orphan_gc_days"] = stickers_orphan_gc_days
         if stickers_export is not UNSET:
@@ -351,6 +358,8 @@ class UpdateHubBody:
 
         sticker_packs_per_hub = d.pop("sticker_packs_per_hub", UNSET)
 
+        recovery_admin_text = d.pop("recovery_admin_text", UNSET)
+
         stickers_orphan_gc_days = d.pop("stickers_orphan_gc_days", UNSET)
 
         stickers_export = d.pop("stickers_export", UNSET)
@@ -385,6 +394,7 @@ class UpdateHubBody:
             stickers_copies_cap_bytes=stickers_copies_cap_bytes,
             stickers_per_pack=stickers_per_pack,
             sticker_packs_per_hub=sticker_packs_per_hub,
+            recovery_admin_text=recovery_admin_text,
             stickers_orphan_gc_days=stickers_orphan_gc_days,
             stickers_export=stickers_export,
         )

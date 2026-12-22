@@ -21,12 +21,15 @@ class CreateAllianceChannelMessageBody:
     Attributes:
         content (str):
         attachment_ids (list[str] | Unset):
+        sticker_id (str | Unset): A sticker the owning hub holds, from `POST
+            /alliances/{alliance_id}/channels/{channel_id}/stickers` (`alliance.stickers`).
         reply_to (str | Unset):
         game (GameLaunchCard | Unset):
     """
 
     content: str
     attachment_ids: list[str] | Unset = UNSET
+    sticker_id: str | Unset = UNSET
     reply_to: str | Unset = UNSET
     game: GameLaunchCard | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
@@ -37,6 +40,8 @@ class CreateAllianceChannelMessageBody:
         attachment_ids: list[str] | Unset = UNSET
         if not isinstance(self.attachment_ids, Unset):
             attachment_ids = self.attachment_ids
+
+        sticker_id = self.sticker_id
 
         reply_to = self.reply_to
 
@@ -53,6 +58,8 @@ class CreateAllianceChannelMessageBody:
         )
         if attachment_ids is not UNSET:
             field_dict["attachment_ids"] = attachment_ids
+        if sticker_id is not UNSET:
+            field_dict["sticker_id"] = sticker_id
         if reply_to is not UNSET:
             field_dict["reply_to"] = reply_to
         if game is not UNSET:
@@ -69,6 +76,8 @@ class CreateAllianceChannelMessageBody:
 
         attachment_ids = cast(list[str], d.pop("attachment_ids", UNSET))
 
+        sticker_id = d.pop("sticker_id", UNSET)
+
         reply_to = d.pop("reply_to", UNSET)
 
         _game = d.pop("game", UNSET)
@@ -81,6 +90,7 @@ class CreateAllianceChannelMessageBody:
         create_alliance_channel_message_body = cls(
             content=content,
             attachment_ids=attachment_ids,
+            sticker_id=sticker_id,
             reply_to=reply_to,
             game=game,
         )

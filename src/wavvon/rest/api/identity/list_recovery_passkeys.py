@@ -6,9 +6,7 @@ import httpx
 
 from ... import errors
 from ...client import AuthenticatedClient, Client
-from ...models.list_recovery_passkeys_response_200_item import (
-    ListRecoveryPasskeysResponse200Item,
-)
+from ...models.recovery_passkey_here import RecoveryPasskeyHere
 from ...types import Response
 
 
@@ -28,14 +26,12 @@ def _get_kwargs(
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Any | list[ListRecoveryPasskeysResponse200Item] | None:
+) -> Any | list[RecoveryPasskeyHere] | None:
     if response.status_code == 200:
         response_200 = []
         _response_200 = response.json()
         for response_200_item_data in _response_200:
-            response_200_item = ListRecoveryPasskeysResponse200Item.from_dict(
-                response_200_item_data
-            )
+            response_200_item = RecoveryPasskeyHere.from_dict(response_200_item_data)
 
             response_200.append(response_200_item)
 
@@ -53,7 +49,7 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Response[Any | list[ListRecoveryPasskeysResponse200Item]]:
+) -> Response[Any | list[RecoveryPasskeyHere]]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -66,7 +62,7 @@ def sync_detailed(
     pubkey: str,
     *,
     client: AuthenticatedClient | Client,
-) -> Response[Any | list[ListRecoveryPasskeysResponse200Item]]:
+) -> Response[Any | list[RecoveryPasskeyHere]]:
     """Passkey credentials registered at this hub
 
      Master device only.
@@ -79,7 +75,7 @@ def sync_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[Any | list[ListRecoveryPasskeysResponse200Item]]
+        Response[Any | list[RecoveryPasskeyHere]]
     """
 
     kwargs = _get_kwargs(
@@ -97,7 +93,7 @@ def sync(
     pubkey: str,
     *,
     client: AuthenticatedClient | Client,
-) -> Any | list[ListRecoveryPasskeysResponse200Item] | None:
+) -> Any | list[RecoveryPasskeyHere] | None:
     """Passkey credentials registered at this hub
 
      Master device only.
@@ -110,7 +106,7 @@ def sync(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Any | list[ListRecoveryPasskeysResponse200Item]
+        Any | list[RecoveryPasskeyHere]
     """
 
     return sync_detailed(
@@ -123,7 +119,7 @@ async def asyncio_detailed(
     pubkey: str,
     *,
     client: AuthenticatedClient | Client,
-) -> Response[Any | list[ListRecoveryPasskeysResponse200Item]]:
+) -> Response[Any | list[RecoveryPasskeyHere]]:
     """Passkey credentials registered at this hub
 
      Master device only.
@@ -136,7 +132,7 @@ async def asyncio_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[Any | list[ListRecoveryPasskeysResponse200Item]]
+        Response[Any | list[RecoveryPasskeyHere]]
     """
 
     kwargs = _get_kwargs(
@@ -152,7 +148,7 @@ async def asyncio(
     pubkey: str,
     *,
     client: AuthenticatedClient | Client,
-) -> Any | list[ListRecoveryPasskeysResponse200Item] | None:
+) -> Any | list[RecoveryPasskeyHere] | None:
     """Passkey credentials registered at this hub
 
      Master device only.
@@ -165,7 +161,7 @@ async def asyncio(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Any | list[ListRecoveryPasskeysResponse200Item]
+        Any | list[RecoveryPasskeyHere]
     """
 
     return (

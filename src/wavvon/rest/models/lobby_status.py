@@ -6,8 +6,6 @@ from typing import Any, Self, TypeVar, cast
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
-from ..models.lobby_status_status import LobbyStatusStatus
-
 T = TypeVar("T", bound="LobbyStatus")
 
 
@@ -15,16 +13,17 @@ T = TypeVar("T", bound="LobbyStatus")
 class LobbyStatus:
     """
     Attributes:
-        status (LobbyStatusStatus): `lobby` while the session is confined to the lobby and the level is unmet; `member`
-            otherwise. It follows the session's scope: asking with the level met (or the floor lowered) releases a confined
-            session, so a client never sees `member` while member routes still answer 403 `lobby_scope_confined`.
+        status (str): `lobby` while the session is confined to the lobby and the level is unmet; `member` otherwise. It
+            follows the session's scope: asking with the level met (or the floor lowered) releases a confined session, so a
+            client never sees `member` while member routes still answer 403 `lobby_scope_confined`. Known values: `lobby`,
+            `member`. A newer hub may add a value: read an unknown one as not yet a member.
         required_level (int):
         current_level (int):
         entered_at (int | None):
         welcome_md (None | str):
     """
 
-    status: LobbyStatusStatus
+    status: str
     required_level: int
     current_level: int
     entered_at: int | None
@@ -32,7 +31,7 @@ class LobbyStatus:
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
-        status = self.status.value
+        status = self.status
 
         required_level = self.required_level
 
@@ -61,7 +60,7 @@ class LobbyStatus:
     @classmethod
     def from_dict(cls, src_dict: Mapping[str, Any]) -> Self:
         d = dict(src_dict)
-        status = LobbyStatusStatus(d.pop("status"))
+        status = d.pop("status")
 
         required_level = d.pop("required_level")
 

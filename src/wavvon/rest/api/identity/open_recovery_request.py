@@ -90,8 +90,9 @@ def sync_detailed(
     key. The hub announces the request to the other home hubs before it starts its clock. **404**
     without a policy, **409** when the request was made against another head, policy or home hub list,
     **400** for a bad signature, a clock more than ten minutes off, a controller key the identity
-    already used, or `running_hub` not this hub, **429** at three open requests. A cancel that arrived
-    first makes the request `cancelled` from the start.
+    already used, or `running_hub` not this hub, **409** when three requests that passed a proof are
+    open (unproven requests hold no place), **429** from the per-IP limiter. A cancel that arrived first
+    makes the request `cancelled` from the start.
 
     Args:
         pubkey (str):
@@ -130,8 +131,9 @@ def sync(
     key. The hub announces the request to the other home hubs before it starts its clock. **404**
     without a policy, **409** when the request was made against another head, policy or home hub list,
     **400** for a bad signature, a clock more than ten minutes off, a controller key the identity
-    already used, or `running_hub` not this hub, **429** at three open requests. A cancel that arrived
-    first makes the request `cancelled` from the start.
+    already used, or `running_hub` not this hub, **409** when three requests that passed a proof are
+    open (unproven requests hold no place), **429** from the per-IP limiter. A cancel that arrived first
+    makes the request `cancelled` from the start.
 
     Args:
         pubkey (str):
@@ -165,8 +167,9 @@ async def asyncio_detailed(
     key. The hub announces the request to the other home hubs before it starts its clock. **404**
     without a policy, **409** when the request was made against another head, policy or home hub list,
     **400** for a bad signature, a clock more than ten minutes off, a controller key the identity
-    already used, or `running_hub` not this hub, **429** at three open requests. A cancel that arrived
-    first makes the request `cancelled` from the start.
+    already used, or `running_hub` not this hub, **409** when three requests that passed a proof are
+    open (unproven requests hold no place), **429** from the per-IP limiter. A cancel that arrived first
+    makes the request `cancelled` from the start.
 
     Args:
         pubkey (str):
@@ -203,8 +206,9 @@ async def asyncio(
     key. The hub announces the request to the other home hubs before it starts its clock. **404**
     without a policy, **409** when the request was made against another head, policy or home hub list,
     **400** for a bad signature, a clock more than ten minutes off, a controller key the identity
-    already used, or `running_hub` not this hub, **429** at three open requests. A cancel that arrived
-    first makes the request `cancelled` from the start.
+    already used, or `running_hub` not this hub, **409** when three requests that passed a proof are
+    open (unproven requests hold no place), **429** from the per-IP limiter. A cancel that arrived first
+    makes the request `cancelled` from the start.
 
     Args:
         pubkey (str):

@@ -6,27 +6,62 @@ from typing import Any, Self, TypeVar
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
-T = TypeVar("T", bound="RecoveryGuardiansPolicyType0")
+from ..types import UNSET, Unset
+
+T = TypeVar("T", bound="HoldStickerBody")
 
 
 @_attrs_define
-class RecoveryGuardiansPolicyType0:
+class HoldStickerBody:
+    """
+    Attributes:
+        sha256 (str):
+        origin_hub_url (str):
+        name (str | Unset): Cut to 32 characters by the hub.
+    """
+
+    sha256: str
+    origin_hub_url: str
+    name: str | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
+        sha256 = self.sha256
+
+        origin_hub_url = self.origin_hub_url
+
+        name = self.name
 
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
+        field_dict.update(
+            {
+                "sha256": sha256,
+                "origin_hub_url": origin_hub_url,
+            }
+        )
+        if name is not UNSET:
+            field_dict["name"] = name
 
         return field_dict
 
     @classmethod
     def from_dict(cls, src_dict: Mapping[str, Any]) -> Self:
         d = dict(src_dict)
-        recovery_guardians_policy_type_0 = cls()
+        sha256 = d.pop("sha256")
 
-        recovery_guardians_policy_type_0.additional_properties = d
-        return recovery_guardians_policy_type_0
+        origin_hub_url = d.pop("origin_hub_url")
+
+        name = d.pop("name", UNSET)
+
+        hold_sticker_body = cls(
+            sha256=sha256,
+            origin_hub_url=origin_hub_url,
+            name=name,
+        )
+
+        hold_sticker_body.additional_properties = d
+        return hold_sticker_body
 
     @property
     def additional_keys(self) -> list[str]:

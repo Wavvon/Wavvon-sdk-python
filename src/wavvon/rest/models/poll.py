@@ -1,10 +1,14 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import Any, Self, TypeVar, cast
+from typing import TYPE_CHECKING, Any, Self, TypeVar, cast
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
+
+if TYPE_CHECKING:
+    from ..models.poll_option import PollOption
+
 
 T = TypeVar("T", bound="Poll")
 
@@ -17,7 +21,8 @@ class Poll:
         channel_id (str):
         creator_pubkey (str):
         question (str):
-        options (str): JSON-encoded array of {id, text}
+        options (list[PollOption] | str): The options as a list. A hub before 0.13 sends the same list JSON-encoded as a
+            string; read both (Wavvon-server#718).
         ends_at (int | None):
         max_choices (int):
         created_at (int):
@@ -27,7 +32,7 @@ class Poll:
     channel_id: str
     creator_pubkey: str
     question: str
-    options: str
+    options: list[PollOption] | str
     ends_at: int | None
     max_choices: int
     created_at: int
@@ -42,7 +47,15 @@ class Poll:
 
         question = self.question
 
-        options = self.options
+        options: list[dict[str, Any]] | str
+        if isinstance(self.options, list):
+            options = []
+            for options_type_0_item_data in self.options:
+                options_type_0_item = options_type_0_item_data.to_dict()
+                options.append(options_type_0_item)
+
+        else:
+            options = self.options
 
         ends_at: int | None
         ends_at = self.ends_at
@@ -70,6 +83,8 @@ class Poll:
 
     @classmethod
     def from_dict(cls, src_dict: Mapping[str, Any]) -> Self:
+        from ..models.poll_option import PollOption
+
         d = dict(src_dict)
         id = d.pop("id")
 
@@ -79,7 +94,23 @@ class Poll:
 
         question = d.pop("question")
 
-        options = d.pop("options")
+        def _parse_options(data: object) -> list[PollOption] | str:
+            try:
+                if not isinstance(data, list):
+                    raise TypeError()
+                options_type_0 = []
+                _options_type_0 = data
+                for options_type_0_item_data in _options_type_0:
+                    options_type_0_item = PollOption.from_dict(options_type_0_item_data)
+
+                    options_type_0.append(options_type_0_item)
+
+                return options_type_0
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            return cast(list[PollOption] | str, data)
+
+        options = _parse_options(d.pop("options"))
 
         def _parse_ends_at(data: object) -> int | None:
             if data is None:

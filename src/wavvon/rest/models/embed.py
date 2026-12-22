@@ -18,7 +18,8 @@ T = TypeVar("T", bound="Embed")
 
 @_attrs_define
 class Embed:
-    """
+    """Every field is optional: an embed carries what its author gave it.
+
     Attributes:
         title (str | Unset):
         url (str | Unset):

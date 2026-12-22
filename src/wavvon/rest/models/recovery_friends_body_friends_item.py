@@ -9,9 +9,7 @@ from attrs import field as _attrs_field
 from ..types import UNSET, Unset
 
 if TYPE_CHECKING:
-    from ..models.recovery_friends_body_friends_item_acceptance import (
-        RecoveryFriendsBodyFriendsItemAcceptance,
-    )
+    from ..models.guardian_acceptance import GuardianAcceptance
 
 
 T = TypeVar("T", bound="RecoveryFriendsBodyFriendsItem")
@@ -23,13 +21,14 @@ class RecoveryFriendsBodyFriendsItem:
     Attributes:
         friend_id (str):
         salt (str):
-        acceptance (RecoveryFriendsBodyFriendsItemAcceptance):
+        acceptance (GuardianAcceptance): A friend's consent to be a recovery guardian, signed by one of their devices
+            (wire-format.md, `wavvon/guardian-acceptance/v1`), with the cert and chain a peer checks.
         friend_hubs (list[str] | Unset):
     """
 
     friend_id: str
     salt: str
-    acceptance: RecoveryFriendsBodyFriendsItemAcceptance
+    acceptance: GuardianAcceptance
     friend_hubs: list[str] | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
@@ -60,18 +59,14 @@ class RecoveryFriendsBodyFriendsItem:
 
     @classmethod
     def from_dict(cls, src_dict: Mapping[str, Any]) -> Self:
-        from ..models.recovery_friends_body_friends_item_acceptance import (
-            RecoveryFriendsBodyFriendsItemAcceptance,
-        )
+        from ..models.guardian_acceptance import GuardianAcceptance
 
         d = dict(src_dict)
         friend_id = d.pop("friend_id")
 
         salt = d.pop("salt")
 
-        acceptance = RecoveryFriendsBodyFriendsItemAcceptance.from_dict(
-            d.pop("acceptance")
-        )
+        acceptance = GuardianAcceptance.from_dict(d.pop("acceptance"))
 
         friend_hubs = cast(list[str], d.pop("friend_hubs", UNSET))
 
