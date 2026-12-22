@@ -21,8 +21,8 @@ class Poll:
         channel_id (str):
         creator_pubkey (str):
         question (str):
-        options (list[PollOption] | str): The options as a list. A hub before 0.13 sends the same list JSON-encoded as a
-            string; read both (Wavvon-server#718).
+        options (list[PollOption] | str): A poll's options as a list. A hub before 0.13 sends the same list JSON-encoded
+            as a string; read both (Wavvon-server#718).
         ends_at (int | None):
         max_choices (int):
         created_at (int):
@@ -50,9 +50,11 @@ class Poll:
         options: list[dict[str, Any]] | str
         if isinstance(self.options, list):
             options = []
-            for options_type_0_item_data in self.options:
-                options_type_0_item = options_type_0_item_data.to_dict()
-                options.append(options_type_0_item)
+            for componentsschemas_poll_options_type_0_item_data in self.options:
+                componentsschemas_poll_options_type_0_item = (
+                    componentsschemas_poll_options_type_0_item_data.to_dict()
+                )
+                options.append(componentsschemas_poll_options_type_0_item)
 
         else:
             options = self.options
@@ -98,14 +100,20 @@ class Poll:
             try:
                 if not isinstance(data, list):
                     raise TypeError()
-                options_type_0 = []
-                _options_type_0 = data
-                for options_type_0_item_data in _options_type_0:
-                    options_type_0_item = PollOption.from_dict(options_type_0_item_data)
+                componentsschemas_poll_options_type_0 = []
+                _componentsschemas_poll_options_type_0 = data
+                for (
+                    componentsschemas_poll_options_type_0_item_data
+                ) in _componentsschemas_poll_options_type_0:
+                    componentsschemas_poll_options_type_0_item = PollOption.from_dict(
+                        componentsschemas_poll_options_type_0_item_data
+                    )
 
-                    options_type_0.append(options_type_0_item)
+                    componentsschemas_poll_options_type_0.append(
+                        componentsschemas_poll_options_type_0_item
+                    )
 
-                return options_type_0
+                return componentsschemas_poll_options_type_0
             except (TypeError, ValueError, AttributeError, KeyError):
                 pass
             return cast(list[PollOption] | str, data)

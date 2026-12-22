@@ -18,7 +18,7 @@ class PasskeyCredential:
         rp_id (str):
         credential_id_hex (str):
         alg (int): COSE algorithm: -7 (ES256), -8 (EdDSA) or -257 (RS256).
-        public_key_hex (str): SubjectPublicKeyInfo DER
+        public_key_hex (str): SubjectPublicKeyInfo DER, hex.
     """
 
     hub_pubkey: str
