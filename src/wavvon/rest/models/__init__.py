@@ -90,6 +90,7 @@ from .control_record_evidence_type_0 import ControlRecordEvidenceType0
 from .control_record_kind import ControlRecordKind
 from .controller_candidate import ControllerCandidate
 from .conversation import Conversation
+from .conversation_member_names import ConversationMemberNames
 from .copy_recovery_totp_body import CopyRecoveryTotpBody
 from .create_admin_banlist_override_body import CreateAdminBanlistOverrideBody
 from .create_admin_banlist_override_body_override_type import (
@@ -414,6 +415,7 @@ from .reaction import Reaction
 from .recovery_cancel import RecoveryCancel
 from .recovery_cancel_answer import RecoveryCancelAnswer
 from .recovery_cancel_answer_outcome import RecoveryCancelAnswerOutcome
+from .recovery_earlier import RecoveryEarlier
 from .recovery_factor import RecoveryFactor
 from .recovery_friend_row import RecoveryFriendRow
 from .recovery_friends_body import RecoveryFriendsBody
@@ -685,6 +687,7 @@ __all__ = (
     "ControlRecordKind",
     "ControllerCandidate",
     "Conversation",
+    "ConversationMemberNames",
     "CopyRecoveryTotpBody",
     "CreateAdminBanlistOverrideBody",
     "CreateAdminBanlistOverrideBodyOverrideType",
@@ -953,6 +956,7 @@ __all__ = (
     "RecoveryCancel",
     "RecoveryCancelAnswer",
     "RecoveryCancelAnswerOutcome",
+    "RecoveryEarlier",
     "RecoveryFactor",
     "RecoveryFriendRow",
     "RecoveryFriendsBody",

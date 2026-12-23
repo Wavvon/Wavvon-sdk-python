@@ -64,10 +64,10 @@ def sync_detailed(
     """Publish a controller-signed home-hub list
 
      Unauthenticated on purpose: a client publishes the same designation to every hub in the list it just
-    signed, and holds a session with at most one of them. The signature is what makes it safe — you can
-    only write your own designation, one row per identity, and only forward (`sequence` must exceed the
-    stored one). It is verified against the control chain this hub holds (**409** when it holds none). A
-    hub never lists itself: every entry is the user's own choice.
+    signed, and holds a session with at most one of them. The list has at most 16 hubs. The signature is
+    what makes it safe — you can only write your own designation, one row per identity, and only forward
+    (`sequence` must exceed the stored one). It is verified against the control chain this hub holds
+    (**409** when it holds none). A hub never lists itself: every entry is the user's own choice.
 
     **403** when this hub has never met the identity: no member carries it. Such a row could never be
     read — the lookup starts from a member — so it was only ever a way for a stranger to leave rows
@@ -106,10 +106,10 @@ async def asyncio_detailed(
     """Publish a controller-signed home-hub list
 
      Unauthenticated on purpose: a client publishes the same designation to every hub in the list it just
-    signed, and holds a session with at most one of them. The signature is what makes it safe — you can
-    only write your own designation, one row per identity, and only forward (`sequence` must exceed the
-    stored one). It is verified against the control chain this hub holds (**409** when it holds none). A
-    hub never lists itself: every entry is the user's own choice.
+    signed, and holds a session with at most one of them. The list has at most 16 hubs. The signature is
+    what makes it safe — you can only write your own designation, one row per identity, and only forward
+    (`sequence` must exceed the stored one). It is verified against the control chain this hub holds
+    (**409** when it holds none). A hub never lists itself: every entry is the user's own choice.
 
     **403** when this hub has never met the identity: no member carries it. Such a row could never be
     read — the lookup starts from a member — so it was only ever a way for a stranger to leave rows

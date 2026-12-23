@@ -77,7 +77,8 @@ def sync_detailed(
      Signed by the head's controller key: only the master cancels. Any home hub takes it and forwards it
     to the others, the running hub included. A cancel for a request this hub has not heard of yet is
     kept, so the request is born cancelled. **409** when the request is locked (every guardian proven):
-    "This recovery used all your guardians and cannot be cancelled."
+    "This recovery used all your guardians and cannot be cancelled." Also **409** for a request that
+    starts from a policy replaced since, which needs every guardian.
 
     Args:
         pubkey (str):
@@ -114,7 +115,8 @@ def sync(
      Signed by the head's controller key: only the master cancels. Any home hub takes it and forwards it
     to the others, the running hub included. A cancel for a request this hub has not heard of yet is
     kept, so the request is born cancelled. **409** when the request is locked (every guardian proven):
-    "This recovery used all your guardians and cannot be cancelled."
+    "This recovery used all your guardians and cannot be cancelled." Also **409** for a request that
+    starts from a policy replaced since, which needs every guardian.
 
     Args:
         pubkey (str):
@@ -146,7 +148,8 @@ async def asyncio_detailed(
      Signed by the head's controller key: only the master cancels. Any home hub takes it and forwards it
     to the others, the running hub included. A cancel for a request this hub has not heard of yet is
     kept, so the request is born cancelled. **409** when the request is locked (every guardian proven):
-    "This recovery used all your guardians and cannot be cancelled."
+    "This recovery used all your guardians and cannot be cancelled." Also **409** for a request that
+    starts from a policy replaced since, which needs every guardian.
 
     Args:
         pubkey (str):
@@ -181,7 +184,8 @@ async def asyncio(
      Signed by the head's controller key: only the master cancels. Any home hub takes it and forwards it
     to the others, the running hub included. A cancel for a request this hub has not heard of yet is
     kept, so the request is born cancelled. **409** when the request is locked (every guardian proven):
-    "This recovery used all your guardians and cannot be cancelled."
+    "This recovery used all your guardians and cannot be cancelled." Also **409** for a request that
+    starts from a policy replaced since, which needs every guardian.
 
     Args:
         pubkey (str):

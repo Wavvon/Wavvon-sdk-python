@@ -47,6 +47,10 @@ def _parse_response(
         response_400 = cast(Any, None)
         return response_400
 
+    if response.status_code == 403:
+        response_403 = cast(Any, None)
+        return response_403
+
     if response.status_code == 404:
         response_404 = cast(Any, None)
         return response_404
@@ -85,9 +89,10 @@ def sync_detailed(
 ) -> Response[Any | RecoveryRequestView]:
     """Prove an authenticator factor with a code
 
-     Sent to the hub running the request. A good code becomes an attestation signed with the hub key,
-    stored and forwarded like any proof. A time step that was used is refused; five wrong codes for one
-    request and factor close it (**429**).
+     Sent to the hub running the request, signed by the request's new controller key (wire-format.md,
+    "Authenticator code"). A good code becomes an attestation signed with the hub key, stored and
+    forwarded like any proof. A time step that was used is refused; five wrong codes for one request and
+    factor close it (**429**).
 
     Args:
         pubkey (str):
@@ -124,9 +129,10 @@ def sync(
 ) -> Any | RecoveryRequestView | None:
     """Prove an authenticator factor with a code
 
-     Sent to the hub running the request. A good code becomes an attestation signed with the hub key,
-    stored and forwarded like any proof. A time step that was used is refused; five wrong codes for one
-    request and factor close it (**429**).
+     Sent to the hub running the request, signed by the request's new controller key (wire-format.md,
+    "Authenticator code"). A good code becomes an attestation signed with the hub key, stored and
+    forwarded like any proof. A time step that was used is refused; five wrong codes for one request and
+    factor close it (**429**).
 
     Args:
         pubkey (str):
@@ -158,9 +164,10 @@ async def asyncio_detailed(
 ) -> Response[Any | RecoveryRequestView]:
     """Prove an authenticator factor with a code
 
-     Sent to the hub running the request. A good code becomes an attestation signed with the hub key,
-    stored and forwarded like any proof. A time step that was used is refused; five wrong codes for one
-    request and factor close it (**429**).
+     Sent to the hub running the request, signed by the request's new controller key (wire-format.md,
+    "Authenticator code"). A good code becomes an attestation signed with the hub key, stored and
+    forwarded like any proof. A time step that was used is refused; five wrong codes for one request and
+    factor close it (**429**).
 
     Args:
         pubkey (str):
@@ -195,9 +202,10 @@ async def asyncio(
 ) -> Any | RecoveryRequestView | None:
     """Prove an authenticator factor with a code
 
-     Sent to the hub running the request. A good code becomes an attestation signed with the hub key,
-    stored and forwarded like any proof. A time step that was used is refused; five wrong codes for one
-    request and factor close it (**429**).
+     Sent to the hub running the request, signed by the request's new controller key (wire-format.md,
+    "Authenticator code"). A good code becomes an attestation signed with the hub key, stored and
+    forwarded like any proof. A time step that was used is refused; five wrong codes for one request and
+    factor close it (**429**).
 
     Args:
         pubkey (str):

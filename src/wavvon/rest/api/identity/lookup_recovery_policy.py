@@ -71,7 +71,8 @@ def sync_detailed(
     """Find identities by the public key of their recovery phrase
 
      For a device that holds only the words (identity-recovery-flow.md §1, step 1). The policy is public
-    already. Capability `recovery.guardians`.
+    already. It also finds an identity by a policy a recovery may still start from (`GET
+    /identity/{pubkey}/recovery/earlier`). Capability `recovery.guardians`.
 
     Args:
         phrase_pubkey (str):
@@ -103,7 +104,8 @@ def sync(
     """Find identities by the public key of their recovery phrase
 
      For a device that holds only the words (identity-recovery-flow.md §1, step 1). The policy is public
-    already. Capability `recovery.guardians`.
+    already. It also finds an identity by a policy a recovery may still start from (`GET
+    /identity/{pubkey}/recovery/earlier`). Capability `recovery.guardians`.
 
     Args:
         phrase_pubkey (str):
@@ -130,7 +132,8 @@ async def asyncio_detailed(
     """Find identities by the public key of their recovery phrase
 
      For a device that holds only the words (identity-recovery-flow.md §1, step 1). The policy is public
-    already. Capability `recovery.guardians`.
+    already. It also finds an identity by a policy a recovery may still start from (`GET
+    /identity/{pubkey}/recovery/earlier`). Capability `recovery.guardians`.
 
     Args:
         phrase_pubkey (str):
@@ -160,7 +163,8 @@ async def asyncio(
     """Find identities by the public key of their recovery phrase
 
      For a device that holds only the words (identity-recovery-flow.md §1, step 1). The policy is public
-    already. Capability `recovery.guardians`.
+    already. It also finds an identity by a policy a recovery may still start from (`GET
+    /identity/{pubkey}/recovery/earlier`). Capability `recovery.guardians`.
 
     Args:
         phrase_pubkey (str):

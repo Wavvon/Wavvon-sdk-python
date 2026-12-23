@@ -11,6 +11,11 @@ T = TypeVar("T", bound="CreateConversationBodyMemberHubs")
 
 @_attrs_define
 class CreateConversationBodyMemberHubs:
+    """Member key to the URL of the hub where they were met. For a conversation that already exists it only fills in a
+    missing address.
+
+    """
+
     additional_properties: dict[str, str] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
