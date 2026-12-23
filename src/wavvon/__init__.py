@@ -37,7 +37,7 @@ from .control import (
     control_record_hash,
     control_record_signing_bytes,
     fork_winner,
-    longest_chain,
+    preferred_chain,
     verify_control_chain,
 )
 from .devices import (
@@ -275,11 +275,11 @@ __all__ = [
     "identity_from_seed",
     "is_transient_status",
     "load_identity",
-    "longest_chain",
     "ok",
     "outgoing_webhook_signing_key",
     "paginate",
     "parse_frame",
+    "preferred_chain",
     "to_asgi",
     "verify_control_chain",
     "verify_dispatch",

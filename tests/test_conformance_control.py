@@ -27,6 +27,7 @@ from wavvon.control import (
     control_record_hash,
     control_record_signing_bytes,
     fork_winner,
+    preferred_chain,
     verify_control_chain,
 )
 from wavvon.errors import ControlChainError, ControlRollbackError, IdentityConflictError
@@ -174,7 +175,7 @@ def vector_chains(f: dict[str, Any]) -> list[ControlChain]:
     return [verify_control_chain(records[0]["identity_id"], records[:n]) for n in range(1, 4)]
 
 
-@pytest.mark.parametrize("name", ["control_genesis", "control_transfer", "control_recovery"])
+@pytest.mark.parametrize("name", ["control_genesis", "control_transfer", "control_transfer_fork", "control_recovery"])
 def test_control_records(file: dict[str, Any], name: str) -> None:  # noqa: F811
     v = vector(file, name)
     r = vector_record(file, name)
@@ -320,3 +321,34 @@ def test_fork(file: dict[str, Any]) -> None:  # noqa: F811
         compare_chains(base, forked)
     assert fork_winner(base.records[1], other) is ForkOutcome.CONFLICT
     assert ControlPin.of(base).check(forked) is PinVerdict.FORK
+
+
+def test_a_recovery_wins_over_a_transfer_with_a_lower_hash(file: dict[str, Any]) -> None:  # noqa: F811
+    chains = vector_chains(file)
+    full = chains[2]
+    recovery = full.records[2]
+    fork = vector_record(file, "control_transfer_fork")
+    assert control_record_hash(fork) < full.head_hash
+    assert vector(file, "control_transfer_fork")["winner"] == "control_recovery"
+    assert fork_winner(recovery, fork) is ForkOutcome.KEEP_FIRST
+    assert fork_winner(fork, recovery) is ForkOutcome.KEEP_SECOND
+    transferred = verify_control_chain(full.identity_id, [*chains[1].records, fork])
+    assert preferred_chain([transferred, full]) is full
+    assert preferred_chain([full, transferred]) is full
+    assert ControlPin(full.identity_id, 3, control_record_hash(fork)).check(full) is PinVerdict.FORK
+
+
+def test_a_recovery_needs_a_policy_the_chain_carries(file: dict[str, Any]) -> None:  # noqa: F811
+    def sign(record: dict[str, Any], key: str) -> None:
+        seed = bytes.fromhex(vector(file, key)["inputs"]["seed"])
+        record["signature"] = (
+            Ed25519PrivateKey.from_private_bytes(seed).sign(control_record_signing_bytes(record)).hex()
+        )
+
+    genesis, bare, recovery = copy.deepcopy(vector_chains(file)[2].records)
+    bare["carried_records"] = []
+    sign(bare, "controller_pubkey")
+    recovery["prev_hash"] = control_record_hash(bare)
+    sign(recovery, "new_key_pubkey")
+    with pytest.raises(ControlChainError, match="does not carry that policy"):
+        verify_control_chain(genesis["identity_id"], [genesis, bare, recovery])

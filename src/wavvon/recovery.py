@@ -362,6 +362,8 @@ def _verify_evidence(e: Mapping[str, Any], record: Mapping[str, Any], prev: Cont
     if sorted(record["carried_records"]) != sorted([req["home_hubs_hash"], policy_hash]):
         raise ControlChainError("a recovery carries exactly the home hub list and the policy it used")
     validate_recovery_policy(policy)
+    if not prev.anchors_policy(policy_hash):
+        raise ControlChainError("the record it extends does not carry that policy")
     if not prev.signed_record_is_live(
         policy["control_seq"], recovery_policy_signing_bytes(policy), policy["signature"]
     ):
