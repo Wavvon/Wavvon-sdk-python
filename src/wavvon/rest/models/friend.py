@@ -15,7 +15,8 @@ class Friend:
     Attributes:
         public_key (str):
         display_name (None | str):
-        hub_url (None | str):
+        hub_url (None | str): Where the person can be reached, when known: for a request received from another hub, the
+            home hub it came from.
         since (int):
     """
 

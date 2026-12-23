@@ -160,6 +160,8 @@ from .create_federation_forum_channel_post_reply_body import (
 from .create_federation_forum_channel_reply_reaction_body import (
     CreateFederationForumChannelReplyReactionBody,
 )
+from .create_federation_friend_op_body import CreateFederationFriendOpBody
+from .create_federation_friend_op_body_kind import CreateFederationFriendOpBodyKind
 from .create_federation_poll_body import CreateFederationPollBody
 from .create_friend_body import CreateFriendBody
 from .create_hub_icon_body import CreateHubIconBody
@@ -735,6 +737,8 @@ __all__ = (
     "CreateFederationForumChannelPostReactionBody",
     "CreateFederationForumChannelPostReplyBody",
     "CreateFederationForumChannelReplyReactionBody",
+    "CreateFederationFriendOpBody",
+    "CreateFederationFriendOpBodyKind",
     "CreateFederationPollBody",
     "CreateFriendBody",
     "CreateHubIconBody",
