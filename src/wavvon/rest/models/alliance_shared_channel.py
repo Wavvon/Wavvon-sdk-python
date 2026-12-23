@@ -6,6 +6,8 @@ from typing import Any, Self, TypeVar, cast
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
+from ..types import UNSET, Unset
+
 T = TypeVar("T", bound="AllianceSharedChannel")
 
 
@@ -20,6 +22,9 @@ class AllianceSharedChannel:
         channel_type (str): `text`, `voice`, `forum`, `banner` or `spawner`.
         parent_id (None | str):
         is_category (bool):
+        unreachable (bool | Unset): True when the owning hub did not answer: the entry is the last list it gave, and the
+            channel cannot be used until it answers again (a relayed call for it answers 502 `alliance_owner_unreachable`).
+            Absent means false; hubs before 0.13 never send it (Wavvon-server#729).
     """
 
     channel_id: str
@@ -29,6 +34,7 @@ class AllianceSharedChannel:
     channel_type: str
     parent_id: None | str
     is_category: bool
+    unreachable: bool | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -47,6 +53,8 @@ class AllianceSharedChannel:
 
         is_category = self.is_category
 
+        unreachable = self.unreachable
+
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
@@ -60,6 +68,8 @@ class AllianceSharedChannel:
                 "is_category": is_category,
             }
         )
+        if unreachable is not UNSET:
+            field_dict["unreachable"] = unreachable
 
         return field_dict
 
@@ -85,6 +95,8 @@ class AllianceSharedChannel:
 
         is_category = d.pop("is_category")
 
+        unreachable = d.pop("unreachable", UNSET)
+
         alliance_shared_channel = cls(
             channel_id=channel_id,
             channel_name=channel_name,
@@ -93,6 +105,7 @@ class AllianceSharedChannel:
             channel_type=channel_type,
             parent_id=parent_id,
             is_category=is_category,
+            unreachable=unreachable,
         )
 
         alliance_shared_channel.additional_properties = d
