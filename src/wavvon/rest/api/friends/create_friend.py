@@ -34,6 +34,9 @@ def _parse_response(
     if response.status_code == 201:
         return None
 
+    if response.status_code == 422:
+        return None
+
     if client.raise_on_unexpected_status:
         raise errors.UnexpectedStatus(response.status_code, response.content)
     else:
@@ -57,6 +60,12 @@ def sync_detailed(
     body: CreateFriendBody,
 ) -> Response[Any]:
     """Send a friend request
+
+     Stored here as pending and queued to the home hubs of both people (`POST /federation/friends`): the
+    recipient sees it on their own home hubs. Asking someone whose request to you is pending accepts it.
+    When this hub holds no home hub list for the person and no `hub_url` is given, the request stays on
+    this hub. Asking again refreshes the stored `hub_url` and name. Hubs before 0.13 record a request
+    with a `hub_url` as accepted at once, on the sender's side only (Wavvon-server#733).
 
     Args:
         body (CreateFriendBody):
@@ -86,6 +95,12 @@ async def asyncio_detailed(
     body: CreateFriendBody,
 ) -> Response[Any]:
     """Send a friend request
+
+     Stored here as pending and queued to the home hubs of both people (`POST /federation/friends`): the
+    recipient sees it on their own home hubs. Asking someone whose request to you is pending accepts it.
+    When this hub holds no home hub list for the person and no `hub_url` is given, the request stays on
+    this hub. Asking again refreshes the stored `hub_url` and name. Hubs before 0.13 record a request
+    with a `hub_url` as accepted at once, on the sender's side only (Wavvon-server#733).
 
     Args:
         body (CreateFriendBody):
