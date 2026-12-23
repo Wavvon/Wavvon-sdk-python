@@ -15,10 +15,12 @@ class SubmitRecoveryTotpCodeBody:
     Attributes:
         factor_id (str):
         code (str):
+        signature (str): Hex Ed25519 signature by the request's new controller key.
     """
 
     factor_id: str
     code: str
+    signature: str
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -26,12 +28,15 @@ class SubmitRecoveryTotpCodeBody:
 
         code = self.code
 
+        signature = self.signature
+
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
             {
                 "factor_id": factor_id,
                 "code": code,
+                "signature": signature,
             }
         )
 
@@ -44,9 +49,12 @@ class SubmitRecoveryTotpCodeBody:
 
         code = d.pop("code")
 
+        signature = d.pop("signature")
+
         submit_recovery_totp_code_body = cls(
             factor_id=factor_id,
             code=code,
+            signature=signature,
         )
 
         submit_recovery_totp_code_body.additional_properties = d

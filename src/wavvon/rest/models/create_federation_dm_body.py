@@ -27,6 +27,8 @@ class CreateFederationDmBody:
         sender (str):
         members (list[str]):
         created_at (int):
+        sender_name (str | Unset): The sender's name on the sending hub, shown where the sender has none on the
+            receiving one. A claim of the sending hub, not signed by the sender.
         content (str | Unset):
         attachments (list[Attachment] | Unset):
         signature (str | Unset):
@@ -45,6 +47,7 @@ class CreateFederationDmBody:
     sender: str
     members: list[str]
     created_at: int
+    sender_name: str | Unset = UNSET
     content: str | Unset = UNSET
     attachments: list[Attachment] | Unset = UNSET
     signature: str | Unset = UNSET
@@ -66,6 +69,8 @@ class CreateFederationDmBody:
         members = self.members
 
         created_at = self.created_at
+
+        sender_name = self.sender_name
 
         content = self.content
 
@@ -102,6 +107,8 @@ class CreateFederationDmBody:
                 "created_at": created_at,
             }
         )
+        if sender_name is not UNSET:
+            field_dict["sender_name"] = sender_name
         if content is not UNSET:
             field_dict["content"] = content
         if attachments is not UNSET:
@@ -137,6 +144,8 @@ class CreateFederationDmBody:
         members = cast(list[str], d.pop("members"))
 
         created_at = d.pop("created_at")
+
+        sender_name = d.pop("sender_name", UNSET)
 
         content = d.pop("content", UNSET)
 
@@ -176,6 +185,7 @@ class CreateFederationDmBody:
             sender=sender,
             members=members,
             created_at=created_at,
+            sender_name=sender_name,
             content=content,
             attachments=attachments,
             signature=signature,

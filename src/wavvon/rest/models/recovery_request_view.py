@@ -26,12 +26,14 @@ class RecoveryRequestView:
         state (str): Known values: `open`, `cancelled`, `void`, `completed`, `expired`. A newer hub may add a value:
             read an unknown one as not open.
         locked (bool): Every guardian is proven: nobody can cancel it any more.
-        threshold (int):
+        threshold (int): How many guardians this request needs: the policy's K, or all of them when `earlier`.
         factor_count (int):
         wait_seconds (int):
         proven_factor_ids (list[str]):
         webauthn_challenge (str): SHA-256 of the request signing bytes, lowercase hex: the challenge a passkey ceremony
             signs.
+        earlier (bool | Unset): The request starts from a policy that was replaced since (capability
+            `recovery.anchored`): every guardian is needed. Absent on older hubs.
         clock_started_at (int | None | Unset): Null until the running hub has announced the request.
         wait_ends_at (int | None | Unset):
         expires_at (int | None | Unset): Fourteen days after the wait ends.
@@ -49,6 +51,7 @@ class RecoveryRequestView:
     wait_seconds: int
     proven_factor_ids: list[str]
     webauthn_challenge: str
+    earlier: bool | Unset = UNSET
     clock_started_at: int | None | Unset = UNSET
     wait_ends_at: int | None | Unset = UNSET
     expires_at: int | None | Unset = UNSET
@@ -76,6 +79,8 @@ class RecoveryRequestView:
         proven_factor_ids = self.proven_factor_ids
 
         webauthn_challenge = self.webauthn_challenge
+
+        earlier = self.earlier
 
         clock_started_at: int | None | Unset
         if isinstance(self.clock_started_at, Unset):
@@ -130,6 +135,8 @@ class RecoveryRequestView:
                 "webauthn_challenge": webauthn_challenge,
             }
         )
+        if earlier is not UNSET:
+            field_dict["earlier"] = earlier
         if clock_started_at is not UNSET:
             field_dict["clock_started_at"] = clock_started_at
         if wait_ends_at is not UNSET:
@@ -167,6 +174,8 @@ class RecoveryRequestView:
         proven_factor_ids = cast(list[str], d.pop("proven_factor_ids"))
 
         webauthn_challenge = d.pop("webauthn_challenge")
+
+        earlier = d.pop("earlier", UNSET)
 
         def _parse_clock_started_at(data: object) -> int | None | Unset:
             if data is None:
@@ -244,6 +253,7 @@ class RecoveryRequestView:
             wait_seconds=wait_seconds,
             proven_factor_ids=proven_factor_ids,
             webauthn_challenge=webauthn_challenge,
+            earlier=earlier,
             clock_started_at=clock_started_at,
             wait_ends_at=wait_ends_at,
             expires_at=expires_at,

@@ -125,9 +125,9 @@ class ForkOutcome(Enum):
 
 
 def fork_winner(a: Mapping[str, Any], b: Mapping[str, Any]) -> ForkOutcome:
-    """The fork rule (identity-control.md section 6): when either record is a
-    recovery the lower record hash wins everywhere; two transfers are an
-    identity conflict. Both must extend the same head."""
+    """The fork rule (identity-control.md section 6): a recovery wins over a
+    transfer, the lower record hash decides between two recoveries, and two
+    transfers are an identity conflict. Both must extend the same head."""
     if (a["identity_id"], a["sequence"], a.get("prev_hash") or "") != (
         b["identity_id"],
         b["sequence"],
@@ -139,6 +139,8 @@ def fork_winner(a: Mapping[str, Any], b: Mapping[str, Any]) -> ForkOutcome:
         return ForkOutcome.SAME
     if a["kind"] != ControlKind.RECOVERY and b["kind"] != ControlKind.RECOVERY:
         return ForkOutcome.CONFLICT
+    if a["kind"] != b["kind"]:
+        return ForkOutcome.KEEP_FIRST if a["kind"] == ControlKind.RECOVERY else ForkOutcome.KEEP_SECOND
     return ForkOutcome.KEEP_FIRST if ha < hb else ForkOutcome.KEEP_SECOND
 
 
@@ -213,6 +215,11 @@ class ControlChain:
     def is_live_subkey(self, control_seq: int, subkey: str) -> bool:
         """The era rule for a device subkey."""
         return control_seq == self.sequence or subkey in self._records[-1]["carried_subkeys"]
+
+    def anchors_policy(self, policy_hash: str) -> bool:
+        """Whether the head carries this recovery policy: only then can a
+        recovery that extends it use it."""
+        return policy_hash in self._records[-1]["carried_records"]
 
     def signed_record_is_live(self, control_seq: int, signing_bytes: bytes, signature_hex: Any) -> bool:
         """A record signed by the controller of `control_seq` that is live at the head."""
@@ -335,10 +342,13 @@ class ControlPin:
 
     def check(self, chain: ControlChain, hub_url: str = "") -> PinVerdict:
         """How a verified chain relates to the pin. A chain below it is a
-        ControlRollbackError."""
+        ControlRollbackError, unless it holds a recovery: that one may have
+        replaced a longer branch, so it is a FORK."""
         if chain.identity_id != self.identity_id:
             raise ControlChainError("chain is for another identity")
         if chain.sequence < self.sequence:
+            if chain.last_recovery:
+                return PinVerdict.FORK
             raise ControlRollbackError(self.identity_id, self.sequence, chain.sequence, hub_url)
         if chain.hash_at(self.sequence) != self.head_hash:
             return PinVerdict.FORK
@@ -358,7 +368,7 @@ class ChainVerdict(StrEnum):
     ADVANCES = "advances"
     """The fetched chain extends the known one."""
     REPLACED = "replaced"
-    """The fetched chain forks off and wins (a recovery with the lower record hash)."""
+    """The fetched chain forks off and wins (it is a recovery), whatever its length."""
     LOSES = "loses"
     """The fetched chain forks off and loses; the known one stays."""
 
@@ -394,11 +404,20 @@ def compare_chains(known: ControlChain, fetched: ControlChain, hub_url: str = ""
     return ChainComparison(ChainVerdict.SAME)
 
 
-def longest_chain(chains: Sequence[ControlChain]) -> ControlChain | None:
-    """The longest of several verified chains; ties keep the first."""
+def preferred_chain(chains: Sequence[ControlChain]) -> ControlChain | None:
+    """Which of several verified chains of one identity to act under: the
+    longest where none forks, else what fork_winner says where two part,
+    whatever their length. On a conflict the first stays."""
     best: ControlChain | None = None
     for c in chains:
-        if best is None or c.sequence > best.sequence:
+        if best is None:
+            best = c
+            continue
+        try:
+            verdict = compare_chains(best, c).verdict
+        except (ControlRollbackError, IdentityConflictError):
+            continue
+        if verdict in (ChainVerdict.ADVANCES, ChainVerdict.REPLACED):
             best = c
     return best
 

@@ -75,12 +75,15 @@ def sync_detailed(
 ) -> Response[Any]:
     """Store a controller-signed recovery policy
 
-     Unauthenticated like every personal-axis write: the signature is the proof. A higher `sequence`
-    replaces the stored policy and voids every open request. **422** when the policy breaks the rules
-    (fewer than 2 guardians, K outside 2..guardians, a wait under a day, or a single home hub able to
-    reach K alone). **400** when the signature is not a live controller's. **409** when the home hubs
-    are not the stored home hub list, the sequence does not exceed the stored one, or a locked request
-    is running. **403** when this hub is not a home hub in the policy.
+     Unauthenticated like every personal-axis write: the signature is the proof. The head of the control
+    chain must carry the policy's hash (capability `recovery.anchored`), so a client first posts a
+    transfer to a new controller key that carries it. A higher `sequence` replaces the stored policy;
+    open requests go on against the policy they name and then need every guardian. **422** when the
+    policy breaks the rules (fewer than 2 guardians, K outside 2..guardians, a wait under a day or over
+    90, or a single home hub able to reach K alone) or the chain does not carry it. **400** when the
+    signature is not a live controller's. **409** when the home hubs are not the stored home hub list,
+    the sequence does not exceed the stored one, or a locked request is running. **403** when this hub
+    is not a home hub in the policy.
 
     Args:
         pubkey (str):
@@ -115,12 +118,15 @@ async def asyncio_detailed(
 ) -> Response[Any]:
     """Store a controller-signed recovery policy
 
-     Unauthenticated like every personal-axis write: the signature is the proof. A higher `sequence`
-    replaces the stored policy and voids every open request. **422** when the policy breaks the rules
-    (fewer than 2 guardians, K outside 2..guardians, a wait under a day, or a single home hub able to
-    reach K alone). **400** when the signature is not a live controller's. **409** when the home hubs
-    are not the stored home hub list, the sequence does not exceed the stored one, or a locked request
-    is running. **403** when this hub is not a home hub in the policy.
+     Unauthenticated like every personal-axis write: the signature is the proof. The head of the control
+    chain must carry the policy's hash (capability `recovery.anchored`), so a client first posts a
+    transfer to a new controller key that carries it. A higher `sequence` replaces the stored policy;
+    open requests go on against the policy they name and then need every guardian. **422** when the
+    policy breaks the rules (fewer than 2 guardians, K outside 2..guardians, a wait under a day or over
+    90, or a single home hub able to reach K alone) or the chain does not carry it. **400** when the
+    signature is not a live controller's. **409** when the home hubs are not the stored home hub list,
+    the sequence does not exceed the stored one, or a locked request is running. **403** when this hub
+    is not a home hub in the policy.
 
     Args:
         pubkey (str):
