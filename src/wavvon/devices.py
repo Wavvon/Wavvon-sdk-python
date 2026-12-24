@@ -897,7 +897,12 @@ class Devices:
         out.detached = [d for i, d in detached.items() if i not in out.retired]
 
         self._pin_devices(out)
-        self._cache[identity_id] = (time.monotonic(), out.copy())
+        # An empty list is about to change: someone who has just chosen a home
+        # hub publishes the first device there.
+        if out.devices:
+            self._cache[identity_id] = (time.monotonic(), out.copy())
+        else:
+            self._cache.pop(identity_id, None)
         if identity_id == self.own_identity():
             await self._own_housekeeping(out)
         return out
