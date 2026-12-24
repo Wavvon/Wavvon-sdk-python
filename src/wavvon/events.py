@@ -5,7 +5,7 @@ import inspect
 import json
 import logging
 from collections.abc import Awaitable, Callable
-from typing import TYPE_CHECKING, Any, Literal, Protocol, TypedDict, cast
+from typing import TYPE_CHECKING, Any, Literal, NotRequired, Protocol, TypedDict, cast
 
 from .errors import HubError
 from .retry import RetryOptions, backoff_delay
@@ -110,10 +110,20 @@ class TypingEvent(TypedDict):
 class DmEvent(TypedDict):
     type: Literal["dm"]
     conversation_id: str
+    message_id: NotRequired[str]
+    """Missing from a hub before 0.13."""
     sender: str
     sender_name: str | None
     content: str
     timestamp: int
+
+
+class DmDeliveryFailedEvent(TypedDict):
+    """No home hub of the recipient took a DM of yours, after about 35 minutes of tries."""
+
+    type: Literal["dm_delivery_failed"]
+    conversation_id: str
+    message_id: str
 
 
 class DmMemberChangedEvent(TypedDict):
@@ -238,6 +248,7 @@ KnownEvent = (
     | ReactionsUpdatedEvent
     | TypingEvent
     | DmEvent
+    | DmDeliveryFailedEvent
     | DmMemberChangedEvent
     | DmDevicesChangedEvent
     | IdentityControlChangedEvent
@@ -266,6 +277,7 @@ KNOWN_TYPES = frozenset(
         "reactions_updated",
         "typing",
         "dm",
+        "dm_delivery_failed",
         "dm_member_changed",
         "dm_devices_changed",
         "identity_control_changed",

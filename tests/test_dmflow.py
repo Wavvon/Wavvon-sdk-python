@@ -7,6 +7,7 @@ signing key, seated as the identity id its cert and chain name."""
 
 from __future__ import annotations
 
+import asyncio
 import json
 import os
 import time
@@ -171,7 +172,7 @@ class DmHub:
                 return httpx.Response(409, json={"error": "device_detached"})
             return httpx.Response(200, json={})
         if parts[0] == "identity" and len(parts) == 3 and parts[2] == "device-keys":
-            if not self.devices.get(parts[1]):
+            if parts[1] not in self.devices:
                 return httpx.Response(404, json={"error": "not_found"})
             return httpx.Response(200, json=self.list_of(parts[1]))
         if parts[0] == "identity" and len(parts) == 5 and parts[4] == "seen":
@@ -311,6 +312,36 @@ async def test_login_seats_the_identity_id() -> None:
     assert session.canonical_pubkey == ident.identity_id
     assert hub.chains[ident.identity_id] == ident.control_chain
     await cl.aclose()
+
+
+async def test_a_message_read_twice_at_the_same_moment_opens_both_times() -> None:
+    """Both reads need the same message key, which is good for one."""
+    hub = DmHub()
+
+    async def answer_later(req: httpx.Request) -> httpx.Response:
+        await asyncio.sleep(0)
+        return hub.handle(req)
+
+    hub.transport = httpx.MockTransport(answer_later)
+    alice = await client(hub, create_program_identity("a"))
+    bob_id = create_program_identity("b")
+    bob = await client(hub, bob_id)
+    conv = await alice.dms().create_conversation(bob_id.identity_id)
+    await alice.dms().send_text(conv.id, "one")
+    await alice.dms().send_text(conv.id, "two")
+    for got in await asyncio.gather(*(bob.dms().messages(conv.id) for _ in range(3))):
+        assert [m.content and m.content.content for m in got] == ["one", "two"], [m.error for m in got]
+
+
+async def test_an_empty_device_list_is_not_kept() -> None:
+    hub = DmHub()
+    alice = await client(hub, create_program_identity("a"))
+    bob_id = create_program_identity("b")
+    await new_client(hub, bob_id).login()
+    hub.devices[bob_id.identity_id] = {}
+    assert (await alice.devices().list(bob_id.identity_id)).devices == []
+    await client(hub, bob_id)
+    assert len((await alice.devices().list(bob_id.identity_id)).devices) == 1
 
 
 async def test_every_device_reads_and_writes_every_dm() -> None:

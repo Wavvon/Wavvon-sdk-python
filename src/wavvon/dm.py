@@ -588,18 +588,20 @@ class Dms:
     async def _open_row(self, conv: str, row: dict[str, Any], encrypted: bool) -> DmPlaintext:
         if not encrypted:
             return DmPlaintext(content=row.get("content") or "", attachments=list(row.get("attachments") or []))
-        hit = self._plain.get(row["id"])
+        return self._already_read(row["id"]) or await self._decrypt(conv, row)
+
+    def _already_read(self, message_id: str) -> DmPlaintext | None:
+        hit = self._plain.get(message_id)
         if hit is not None:
             return hit
-        kept = kept_plaintext(self._store, row["id"])
-        if kept is not None:
-            return _parse_plaintext(kept)
-        plain = await self._decrypt(conv, row)
-        self._plain[row["id"]] = plain
+        kept = kept_plaintext(self._store, message_id)
+        return None if kept is None else _parse_plaintext(kept)
+
+    def _keep_read(self, message_id: str, plain: DmPlaintext) -> None:
+        self._plain[message_id] = plain
         while len(self._plain) > _PLAIN_CACHE:
             self._plain.popitem(last=False)
-        keep_received(self._store, row["id"], plain.content, plain.attachments)
-        return plain
+        keep_received(self._store, message_id, plain.content, plain.attachments)
 
     async def _decrypt(self, conv: str, row: dict[str, Any]) -> DmPlaintext:
         env = row.get("encrypted_envelope")
@@ -617,18 +619,25 @@ class Dms:
         slot = next((x for x in env.get("slots") or [] if x.get("device_id") == own.device_id), None)
         if slot is None:
             raise _err(DmErrorReason.NOT_FOR_THIS_DEVICE)
-        async with self._lock:
-            k = self._open_slot(conv, own.device_id, str(env["sender_device_id"]), sender_dh, slot)
         try:
             nonce = bytes.fromhex(env["body_nonce_hex"])
             ct = bytes.fromhex(env["body_ct_hex"])
         except (KeyError, TypeError, ValueError) as e:
             raise _err(DmErrorReason.MALFORMED, "body is not hex") from e
-        try:
-            raw = c.dm_v3_body_open(k, nonce, conv, str(env["message_id"]), ct)
-        except c.DecryptionError as e:
-            raise _err(DmErrorReason.DECRYPTION_FAILED) from e
-        return _parse_plaintext(raw)
+        # A ratchet message key is spent by its first read, so the plaintext is
+        # kept before the lock goes: a second read at the same moment finds it.
+        async with self._lock:
+            read = self._already_read(row["id"])
+            if read is not None:
+                return read
+            k = self._open_slot(conv, own.device_id, str(env["sender_device_id"]), sender_dh, slot)
+            try:
+                raw = c.dm_v3_body_open(k, nonce, conv, str(env["message_id"]), ct)
+            except c.DecryptionError as e:
+                raise _err(DmErrorReason.DECRYPTION_FAILED) from e
+            plain = _parse_plaintext(raw)
+            self._keep_read(row["id"], plain)
+            return plain
 
     async def _sender_chain(self, sender: str, me: str) -> ControlChain:
         """The sender's control chain as pinned (refreshed through its device
