@@ -389,15 +389,18 @@ class Dms:
 
     # ---- sending ----
 
-    async def send_text(self, conv: str, text: str) -> Sent:
-        return await self.send(conv, DmPlaintext(content=text))
+    async def send_text(self, conv: str, text: str, *, id: str | None = None) -> Sent:
+        return await self.send(conv, DmPlaintext(content=text), id=id)
 
-    async def send(self, conv: str, message: DmPlaintext) -> Sent:
+    async def send(self, conv: str, message: DmPlaintext, *, id: str | None = None) -> Sent:
         """Seals the message once and wraps its key for every live device of the
         peer and of this program's other devices, then sends. A devices_changed
         answer refreshes the lists and seals again. Raises
         RecipientHasNoDevicesError, IdentityConflictError, NoHomeHubError or a hub error (a
-        transient lookup failure included) rather than ever sending in the clear."""
+        transient lookup failure included) rather than ever sending in the clear.
+
+        `id` is the message's UUID. After a send whose answer was lost, the same
+        id again stores nothing twice; without one, each call is a new message."""
         await self._c.require_capability("dms.devices")
         await self.devices.ensure_published()
         me = self._me()
@@ -410,7 +413,7 @@ class Dms:
         plaintext = message.to_json()
         cert = self.devices.own_cert()
         own_identity = self.devices.own_identity()
-        message_id = str(uuid.uuid4())
+        message_id = id or str(uuid.uuid4())
         fresh = False
         for _ in range(_SEND_ATTEMPTS):
             mine = await self.devices.list(own_identity, fresh=fresh)
@@ -436,7 +439,10 @@ class Dms:
             except HubError as e:
                 if e.status != 409:
                     raise
-                if "message_id_taken" in e.body:
+                # `message_id_taken` on an older hub.
+                if "id_taken" in e.body:
+                    if id is not None:
+                        raise
                     message_id = str(uuid.uuid4())
                     continue
                 try:
@@ -501,17 +507,17 @@ class Dms:
             "slots": slots,
         }
 
-    async def send_plaintext(self, conv: str, content: str) -> Sent:
+    async def send_plaintext(self, conv: str, content: str, *, id: str | None = None) -> Sent:
         """The explicit, signed plaintext DM. Whether to ever call it is the
         program's decision; `send` never does. A program identity signs it with
-        its device subkey and sends the cert beside it."""
+        its device subkey and sends the cert beside it. `id` is as for `send`."""
         cv = await self.conversation(conv)
         await self._c.require_capability("dms.plaintext.v2")
         ident = self._c.identity
         cert = ident.cert if isinstance(ident, ControlledIdentity) else None
         if cert is not None:
             await self._c.require_capability("dms.plaintext.signercert")
-        message_id = str(uuid.uuid4())
+        message_id = id or str(uuid.uuid4())
         created_at = int(time.time())
         signing = federated_plaintext_dm_v2_signing_bytes(
             conv, cv.conv_type, content, message_id, created_at, cv.members

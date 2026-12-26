@@ -151,6 +151,7 @@ await devices.start()  # publish this install's device, report use now and every
 dms = client.dms()
 conv = await dms.create_conversation(peer_identity_id)
 await dms.send_text(conv.id, "hello")  # to every device of both sides
+# With `id=` (a UUID you keep), sending again after a lost answer stores nothing twice.
 for m in await dms.poll(conv.id):  # call it when a `dm` event arrives
     print(m.sender, m.content.content if m.error is None else m.error)
 await devices.handle_event(ev)  # every socket event: dm_devices_changed and identity_control_changed refresh a list
