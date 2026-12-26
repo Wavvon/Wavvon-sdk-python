@@ -27,6 +27,7 @@ from wavvon import (
     DeviceKeyChanged,
     DeviceRemoved,
     DmErrorReason,
+    HubError,
     IdentityChanged,
     IdentityConflict,
     IdentityConflictError,
@@ -431,6 +432,36 @@ async def test_a_plaintext_dm_carries_the_signer_cert() -> None:
     await alice.dms().send_plaintext(conv.id, "in the clear")
     assert alice.identity.cert == sent[0]["plaintext_signer_cert"]  # type: ignore[attr-defined]
     assert sent[0]["message_id"] and sent[0]["created_at"]
+    for x in (alice, bob):
+        x.devices().stop()
+        await x.aclose()
+
+
+async def test_the_callers_message_id_is_kept_and_its_refusal_reaches_the_caller() -> None:
+    hub = DmHub()
+    alice = await client(hub, create_program_identity("alice"))
+    bob = await client(hub, create_program_identity("bob"))
+    assert isinstance(bob.identity, ControlledIdentity)
+    conv = await alice.dms().create_conversation(bob.identity.identity_id)
+    mine = "0b9f3f0e-6d5c-4f0e-9a53-0d2f2f6f4a11"
+    ids: list[str] = []
+    inner = hub.handle
+
+    def taken_once(req: httpx.Request) -> httpx.Response:
+        if req.method == "POST" and req.url.path.endswith("/messages"):
+            ids.append(json.loads(req.content)["encrypted_envelope"]["message_id"])
+            if len(ids) in (2, 3):
+                return httpx.Response(409, text="id_taken")
+        return inner(req)
+
+    hub.transport.handler = taken_once
+    assert (await alice.dms().send_text(conv.id, "hi", id=mine)).id == mine
+    with pytest.raises(HubError):
+        await alice.dms().send_text(conv.id, "hi", id=mine)
+    # Made here: another one is made and the message goes.
+    await alice.dms().send_text(conv.id, "hello")
+    assert ids[:2] == [mine, mine]
+    assert len({*ids}) == 3
     for x in (alice, bob):
         x.devices().stop()
         await x.aclose()
