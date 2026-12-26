@@ -19,7 +19,7 @@ from typing import TYPE_CHECKING, Any
 from urllib.parse import quote
 
 from . import _crypto as c
-from ._kept import keep_received, keep_sent, kept_plaintext
+from ._kept import forget_sent, has_sent, keep_received, keep_sent, kept_plaintext
 from .control import ControlChain
 from .devices import DeviceList, LiveDevice, get_json, put_json
 from .errors import (
@@ -430,6 +430,9 @@ class Dms:
                 for t in [*theirs.devices, *mine.devices]
                 if t.blocked and t.record["device_id"] != own_id
             ]
+            # Kept before the hub is asked: the answer may be what gets lost.
+            is_new = not has_sent(self._store, message_id)
+            stashed = keep_sent(self._store, message_id, message.content, message.attachments)
             try:
                 v = await self._c.json_call(
                     "POST",
@@ -441,6 +444,9 @@ class Dms:
                     raise
                 # `message_id_taken` on an older hub.
                 if "id_taken" in e.body:
+                    # The id is another message's: ours must not be read in its place.
+                    if is_new:
+                        forget_sent(self._store, message_id)
                     if id is not None:
                         raise
                     message_id = str(uuid.uuid4())
@@ -456,7 +462,6 @@ class Dms:
                     continue
                 raise
             mid = v["id"]
-            stashed = keep_sent(self._store, mid, message.content, message.attachments)
             return Sent(id=mid, created_at=v.get("created_at", 0), stashed=stashed, devices=len(env["slots"]))
         raise _err(DmErrorReason.DEVICES_CHANGED)
 

@@ -32,6 +32,21 @@ def keep_sent(store: Any, message_id: str, content: str, attachments: list[Any])
     return True
 
 
+def has_sent(store: Any, message_id: str) -> bool:
+    """Whether what this device sent is kept; a store that cannot say counts as yes."""
+    try:
+        return store.get(_SENT + message_id) is not None
+    except Exception:
+        return True
+
+
+def forget_sent(store: Any, message_id: str) -> None:
+    try:
+        store.delete(_SENT + message_id)
+    except Exception:
+        return
+
+
 def keep_received(store: Any, message_id: str, content: str, attachments: list[Any]) -> None:
     """Stores a message this device decrypted. A failure is ignored: the message
     was read, and only a later re-read would miss it."""

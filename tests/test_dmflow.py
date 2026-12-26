@@ -28,6 +28,7 @@ from wavvon import (
     DeviceRemoved,
     DmErrorReason,
     HubError,
+    HubUnavailableError,
     IdentityChanged,
     IdentityConflict,
     IdentityConflictError,
@@ -462,6 +463,40 @@ async def test_the_callers_message_id_is_kept_and_its_refusal_reaches_the_caller
     await alice.dms().send_text(conv.id, "hello")
     assert ids[:2] == [mine, mine]
     assert len({*ids}) == 3
+    for x in (alice, bob):
+        x.devices().stop()
+        await x.aclose()
+
+
+async def test_a_message_whose_answer_was_lost_is_still_readable() -> None:
+    hub = DmHub()
+    alice = await client(hub, create_program_identity("alice"))
+    bob = await client(hub, create_program_identity("bob"))
+    assert isinstance(bob.identity, ControlledIdentity)
+    conv = await alice.dms().create_conversation(bob.identity.identity_id)
+    inner = hub.handle
+    answer: list[tuple[int, str]] = [(502, "")]
+
+    def lose(req: httpx.Request) -> httpx.Response:
+        if req.method == "POST" and req.url.path.endswith("/messages") and answer:
+            status, text = answer[0]
+            if status == 502:
+                inner(req)
+            return httpx.Response(status, text=text)
+        return inner(req)
+
+    hub.transport.handler = lose
+    with pytest.raises(HubUnavailableError):
+        await alice.dms().send_text(conv.id, "did it go?")
+    answer.clear()
+    theirs = await bob.dms().send_text(conv.id, "from bob")
+    # An id that belongs to somebody else's message does not show ours there.
+    answer.append((409, "id_taken"))
+    with pytest.raises(HubError):
+        await alice.dms().send_text(conv.id, "mine", id=theirs.id)
+    answer.clear()
+    got = [m.content.content if m.content else None for m in await alice.dms().messages(conv.id)]
+    assert got == ["did it go?", "from bob"]
     for x in (alice, bob):
         x.devices().stop()
         await x.aclose()
