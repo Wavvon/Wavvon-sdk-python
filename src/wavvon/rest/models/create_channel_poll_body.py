@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from typing import TYPE_CHECKING, Any, Self, TypeVar, cast
+from uuid import UUID
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
@@ -21,12 +22,15 @@ class CreateChannelPollBody:
     Attributes:
         question (str):
         options (list[PollOption]):
+        id (UUID | Unset): Made by the client and adopted by the hub, which makes one when it is absent. The same
+            request sent again answers with what is stored; an id used by someone else or somewhere else is 409 `id_taken`.
         ends_at (int | None | Unset):
         max_choices (int | Unset):  Default: 1.
     """
 
     question: str
     options: list[PollOption]
+    id: UUID | Unset = UNSET
     ends_at: int | None | Unset = UNSET
     max_choices: int | Unset = 1
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
@@ -38,6 +42,10 @@ class CreateChannelPollBody:
         for options_item_data in self.options:
             options_item = options_item_data.to_dict()
             options.append(options_item)
+
+        id: str | Unset = UNSET
+        if not isinstance(self.id, Unset):
+            id = str(self.id)
 
         ends_at: int | None | Unset
         if isinstance(self.ends_at, Unset):
@@ -55,6 +63,8 @@ class CreateChannelPollBody:
                 "options": options,
             }
         )
+        if id is not UNSET:
+            field_dict["id"] = id
         if ends_at is not UNSET:
             field_dict["ends_at"] = ends_at
         if max_choices is not UNSET:
@@ -76,6 +86,13 @@ class CreateChannelPollBody:
 
             options.append(options_item)
 
+        _id = d.pop("id", UNSET)
+        id: UUID | Unset
+        if isinstance(_id, Unset):
+            id = UNSET
+        else:
+            id = UUID(_id)
+
         def _parse_ends_at(data: object) -> int | None | Unset:
             if data is None:
                 return data
@@ -90,6 +107,7 @@ class CreateChannelPollBody:
         create_channel_poll_body = cls(
             question=question,
             options=options,
+            id=id,
             ends_at=ends_at,
             max_choices=max_choices,
         )

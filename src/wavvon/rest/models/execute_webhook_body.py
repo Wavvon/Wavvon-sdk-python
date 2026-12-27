@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from typing import TYPE_CHECKING, Any, Self, TypeVar
+from uuid import UUID
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
@@ -20,12 +21,15 @@ class ExecuteWebhookBody:
     """
     Attributes:
         content (str):
+        id (UUID | Unset): Made by the client and adopted by the hub, which makes one when it is absent. The same
+            request sent again answers with what is stored; an id used by someone else or somewhere else is 409 `id_taken`.
         username (str | Unset): Shown instead of the webhook's display name on this message (stored as its `masquerade`)
         avatar_url (str | Unset): An http(s) URL, shown as this message's avatar (stored as its `masquerade`)
         embeds (ExecuteWebhookBodyEmbeds | Unset):
     """
 
     content: str
+    id: UUID | Unset = UNSET
     username: str | Unset = UNSET
     avatar_url: str | Unset = UNSET
     embeds: ExecuteWebhookBodyEmbeds | Unset = UNSET
@@ -33,6 +37,10 @@ class ExecuteWebhookBody:
 
     def to_dict(self) -> dict[str, Any]:
         content = self.content
+
+        id: str | Unset = UNSET
+        if not isinstance(self.id, Unset):
+            id = str(self.id)
 
         username = self.username
 
@@ -49,6 +57,8 @@ class ExecuteWebhookBody:
                 "content": content,
             }
         )
+        if id is not UNSET:
+            field_dict["id"] = id
         if username is not UNSET:
             field_dict["username"] = username
         if avatar_url is not UNSET:
@@ -65,6 +75,13 @@ class ExecuteWebhookBody:
         d = dict(src_dict)
         content = d.pop("content")
 
+        _id = d.pop("id", UNSET)
+        id: UUID | Unset
+        if isinstance(_id, Unset):
+            id = UNSET
+        else:
+            id = UUID(_id)
+
         username = d.pop("username", UNSET)
 
         avatar_url = d.pop("avatar_url", UNSET)
@@ -78,6 +95,7 @@ class ExecuteWebhookBody:
 
         execute_webhook_body = cls(
             content=content,
+            id=id,
             username=username,
             avatar_url=avatar_url,
             embeds=embeds,

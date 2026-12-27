@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from typing import TYPE_CHECKING, Any, Self, TypeVar, cast
+from uuid import UUID
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
@@ -20,6 +21,8 @@ class CreateAllianceChannelMessageBody:
     """
     Attributes:
         content (str):
+        id (UUID | Unset): Made by the client and adopted by the hub, which makes one when it is absent. The same
+            request sent again answers with what is stored; an id used by someone else or somewhere else is 409 `id_taken`.
         attachment_ids (list[str] | Unset):
         sticker_id (str | Unset): A sticker the owning hub holds, from `POST
             /alliances/{alliance_id}/channels/{channel_id}/stickers` (`alliance.stickers`).
@@ -28,6 +31,7 @@ class CreateAllianceChannelMessageBody:
     """
 
     content: str
+    id: UUID | Unset = UNSET
     attachment_ids: list[str] | Unset = UNSET
     sticker_id: str | Unset = UNSET
     reply_to: str | Unset = UNSET
@@ -36,6 +40,10 @@ class CreateAllianceChannelMessageBody:
 
     def to_dict(self) -> dict[str, Any]:
         content = self.content
+
+        id: str | Unset = UNSET
+        if not isinstance(self.id, Unset):
+            id = str(self.id)
 
         attachment_ids: list[str] | Unset = UNSET
         if not isinstance(self.attachment_ids, Unset):
@@ -56,6 +64,8 @@ class CreateAllianceChannelMessageBody:
                 "content": content,
             }
         )
+        if id is not UNSET:
+            field_dict["id"] = id
         if attachment_ids is not UNSET:
             field_dict["attachment_ids"] = attachment_ids
         if sticker_id is not UNSET:
@@ -74,6 +84,13 @@ class CreateAllianceChannelMessageBody:
         d = dict(src_dict)
         content = d.pop("content")
 
+        _id = d.pop("id", UNSET)
+        id: UUID | Unset
+        if isinstance(_id, Unset):
+            id = UNSET
+        else:
+            id = UUID(_id)
+
         attachment_ids = cast(list[str], d.pop("attachment_ids", UNSET))
 
         sticker_id = d.pop("sticker_id", UNSET)
@@ -89,6 +106,7 @@ class CreateAllianceChannelMessageBody:
 
         create_alliance_channel_message_body = cls(
             content=content,
+            id=id,
             attachment_ids=attachment_ids,
             sticker_id=sticker_id,
             reply_to=reply_to,

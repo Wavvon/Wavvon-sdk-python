@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from typing import Any, Self, TypeVar, cast
+from uuid import UUID
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
@@ -17,6 +18,8 @@ class CreateChannelPostBody:
     Attributes:
         title (str):
         body (str):
+        id (UUID | Unset): Made by the client and adopted by the hub, which makes one when it is absent. The same
+            request sent again answers with what is stored; an id used by someone else or somewhere else is 409 `id_taken`.
         attachment_ids (list[str] | Unset): Uploads to this channel (see POST /channels/{channel_id}/messages). Outside
             URLs are no longer accepted; the retired `attachments` field answers 400.
         tag_ids (list[str] | Unset):
@@ -24,6 +27,7 @@ class CreateChannelPostBody:
 
     title: str
     body: str
+    id: UUID | Unset = UNSET
     attachment_ids: list[str] | Unset = UNSET
     tag_ids: list[str] | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
@@ -32,6 +36,10 @@ class CreateChannelPostBody:
         title = self.title
 
         body = self.body
+
+        id: str | Unset = UNSET
+        if not isinstance(self.id, Unset):
+            id = str(self.id)
 
         attachment_ids: list[str] | Unset = UNSET
         if not isinstance(self.attachment_ids, Unset):
@@ -49,6 +57,8 @@ class CreateChannelPostBody:
                 "body": body,
             }
         )
+        if id is not UNSET:
+            field_dict["id"] = id
         if attachment_ids is not UNSET:
             field_dict["attachment_ids"] = attachment_ids
         if tag_ids is not UNSET:
@@ -63,6 +73,13 @@ class CreateChannelPostBody:
 
         body = d.pop("body")
 
+        _id = d.pop("id", UNSET)
+        id: UUID | Unset
+        if isinstance(_id, Unset):
+            id = UNSET
+        else:
+            id = UUID(_id)
+
         attachment_ids = cast(list[str], d.pop("attachment_ids", UNSET))
 
         tag_ids = cast(list[str], d.pop("tag_ids", UNSET))
@@ -70,6 +87,7 @@ class CreateChannelPostBody:
         create_channel_post_body = cls(
             title=title,
             body=body,
+            id=id,
             attachment_ids=attachment_ids,
             tag_ids=tag_ids,
         )

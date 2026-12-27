@@ -21,8 +21,8 @@ class PairingStatus:
     the enrolling device sent its history, `wrapped_history_key_hex` and `history_sha256`.
 
         Attributes:
-            state (str): Known values: `pending`, `claimed`, `complete`, `expired`. A newer hub may add a value: read an
-                unknown one as not complete.
+            state (str): Known values: `pending`, `claimed`, `complete`, `refused`, `expired`. A newer hub may add a value:
+                read an unknown one as not complete.
             subkey_pubkey (str | Unset):
             device_label (str | Unset):
             cert (SubkeyCert | Unset): Signed by the controller key of the identity's control chain (wire-format.md). Live

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from typing import TYPE_CHECKING, Any, Self, TypeVar, cast
+from uuid import UUID
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
@@ -22,6 +23,8 @@ class CreateFederationEventBody:
         creator_pubkey (str): The remote user the calling hub asserts
         title (str):
         starts_at (int):
+        id (UUID | Unset): Made by the client and adopted by the hub, which makes one when it is absent. The same
+            request sent again answers with what is stored; an id used by someone else or somewhere else is 409 `id_taken`.
         creator_label (str | Unset): The remote user as the calling hub names them, e.g. [alice via hub-b]; heads the
             card posted here. At most 120 characters are kept.
         description (None | str | Unset):
@@ -34,6 +37,7 @@ class CreateFederationEventBody:
     creator_pubkey: str
     title: str
     starts_at: int
+    id: UUID | Unset = UNSET
     creator_label: str | Unset = UNSET
     description: None | str | Unset = UNSET
     ends_at: int | None | Unset = UNSET
@@ -48,6 +52,10 @@ class CreateFederationEventBody:
         title = self.title
 
         starts_at = self.starts_at
+
+        id: str | Unset = UNSET
+        if not isinstance(self.id, Unset):
+            id = str(self.id)
 
         creator_label = self.creator_label
 
@@ -91,6 +99,8 @@ class CreateFederationEventBody:
                 "starts_at": starts_at,
             }
         )
+        if id is not UNSET:
+            field_dict["id"] = id
         if creator_label is not UNSET:
             field_dict["creator_label"] = creator_label
         if description is not UNSET:
@@ -116,6 +126,13 @@ class CreateFederationEventBody:
         title = d.pop("title")
 
         starts_at = d.pop("starts_at")
+
+        _id = d.pop("id", UNSET)
+        id: UUID | Unset
+        if isinstance(_id, Unset):
+            id = UNSET
+        else:
+            id = UUID(_id)
 
         creator_label = d.pop("creator_label", UNSET)
 
@@ -168,6 +185,7 @@ class CreateFederationEventBody:
             creator_pubkey=creator_pubkey,
             title=title,
             starts_at=starts_at,
+            id=id,
             creator_label=creator_label,
             description=description,
             ends_at=ends_at,
