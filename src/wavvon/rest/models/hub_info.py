@@ -45,6 +45,10 @@ class HubInfo:
             self_tags (list[str]):
             nsfw (bool):
             badges (list[HubInfoBadgesItem]): Badges other hubs issued to this hub.
+            now (int | Unset): This hub's clock, unix seconds. Sign with it, never with the device's own clock, wherever
+                the hub compares the signed time with its own: a recovery request's `opened_at`, a signed
+                plaintext DM's `created_at`, a pairing offer's `issued_at` and `expires_at`. Absent on
+                hubs up to v0.12.0.
             capabilities (list[str] | Unset): What this hub can do, e.g. `voice.alliance`, `list.cursor`. Test
                 membership to decide what to offer; absent or empty means a hub
                 predating capability advertising, which reads correctly as "knows
@@ -107,6 +111,7 @@ class HubInfo:
     self_tags: list[str]
     nsfw: bool
     badges: list[HubInfoBadgesItem]
+    now: int | Unset = UNSET
     capabilities: list[str] | Unset = UNSET
     canonical_url: str | Unset = UNSET
     landing: Landing | Unset = UNSET
@@ -158,6 +163,8 @@ class HubInfo:
         for badges_item_data in self.badges:
             badges_item = badges_item_data.to_dict()
             badges.append(badges_item)
+
+        now = self.now
 
         capabilities: list[str] | Unset = UNSET
         if not isinstance(self.capabilities, Unset):
@@ -243,6 +250,8 @@ class HubInfo:
                 "badges": badges,
             }
         )
+        if now is not UNSET:
+            field_dict["now"] = now
         if capabilities is not UNSET:
             field_dict["capabilities"] = capabilities
         if canonical_url is not UNSET:
@@ -341,6 +350,8 @@ class HubInfo:
             badges_item = HubInfoBadgesItem.from_dict(badges_item_data)
 
             badges.append(badges_item)
+
+        now = d.pop("now", UNSET)
 
         capabilities = cast(list[str], d.pop("capabilities", UNSET))
 
@@ -442,6 +453,7 @@ class HubInfo:
             self_tags=self_tags,
             nsfw=nsfw,
             badges=badges,
+            now=now,
             capabilities=capabilities,
             canonical_url=canonical_url,
             landing=landing,

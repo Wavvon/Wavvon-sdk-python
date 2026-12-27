@@ -44,6 +44,7 @@ class Message:
         components (list[ComponentRow] | Unset): Omitted unless set. Buttons and selects authored by an app; a click is
             sent back as `component_interaction` (docs/apps.md).
         masquerade (Masquerade | Unset):
+        poll_id (str | Unset): Omitted unless set. The poll this message is the card of.
         sticker (Sticker | Unset): A sticker this hub holds (stickers.md). `url` is relative to the hub that holds it,
             which is the only hub a reader fetches from.
     """
@@ -64,6 +65,7 @@ class Message:
     game: GameLaunchCard | Unset = UNSET
     components: list[ComponentRow] | Unset = UNSET
     masquerade: Masquerade | Unset = UNSET
+    poll_id: str | Unset = UNSET
     sticker: Sticker | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
@@ -128,6 +130,8 @@ class Message:
         if not isinstance(self.masquerade, Unset):
             masquerade = self.masquerade.to_dict()
 
+        poll_id = self.poll_id
+
         sticker: dict[str, Any] | Unset = UNSET
         if not isinstance(self.sticker, Unset):
             sticker = self.sticker.to_dict()
@@ -159,6 +163,8 @@ class Message:
             field_dict["components"] = components
         if masquerade is not UNSET:
             field_dict["masquerade"] = masquerade
+        if poll_id is not UNSET:
+            field_dict["poll_id"] = poll_id
         if sticker is not UNSET:
             field_dict["sticker"] = sticker
 
@@ -265,6 +271,8 @@ class Message:
         else:
             masquerade = Masquerade.from_dict(_masquerade)
 
+        poll_id = d.pop("poll_id", UNSET)
+
         _sticker = d.pop("sticker", UNSET)
         sticker: Sticker | Unset
         if isinstance(_sticker, Unset):
@@ -289,6 +297,7 @@ class Message:
             game=game,
             components=components,
             masquerade=masquerade,
+            poll_id=poll_id,
             sticker=sticker,
         )
 

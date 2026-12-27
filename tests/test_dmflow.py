@@ -117,7 +117,7 @@ class DmHub:
                 "dms.plaintext.v2",
                 "dms.plaintext.signercert",
             ]
-            return httpx.Response(200, json={"public_key": "aa", "capabilities": caps})
+            return httpx.Response(200, json={"public_key": "aa", "capabilities": caps, "now": 5_000})
         if path == "/auth/challenge":
             return httpx.Response(200, json={"challenge": "00" * 32, "scheme": "tagged-v2"})
         if path == "/auth/verify":
@@ -432,7 +432,9 @@ async def test_a_plaintext_dm_carries_the_signer_cert() -> None:
     hub.transport.handler = spy
     await alice.dms().send_plaintext(conv.id, "in the clear")
     assert alice.identity.cert == sent[0]["plaintext_signer_cert"]  # type: ignore[attr-defined]
-    assert sent[0]["message_id"] and sent[0]["created_at"]
+    assert sent[0]["message_id"]
+    # The hub's clock, not this machine's.
+    assert sent[0]["created_at"] == 5_000
     for x in (alice, bob):
         x.devices().stop()
         await x.aclose()

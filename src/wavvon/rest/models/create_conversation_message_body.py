@@ -34,8 +34,10 @@ class CreateConversationMessageBody:
             once. Ignored without an encrypted_envelope.
         plaintext_signature (str | Unset): Hex Ed25519 signature over the federated plaintext DM bytes (wire-format.md,
             v2 on a hub advertising dms.plaintext.v2). A recipient on another hub refuses an unsigned plaintext DM.
-        message_id (UUID | Unset): With a v2 plaintext_signature: the id the client chose and signed. The hub adopts it.
-            Required alongside a signature on a dms.plaintext.v2 hub.
+        message_id (UUID | Unset): The id the client chose for a plaintext DM, covered by a v2 plaintext_signature and
+            required alongside one. The hub adopts it, as it adopts the `message_id` of an encrypted_envelope: the same
+            message sent again answers with what is stored, and an id used by someone else or in another conversation is 409
+            `id_taken`.
         created_at (int | Unset): With a v2 plaintext_signature: the unix time the client signed, within five minutes of
             the hub's clock. The hub adopts it.
         plaintext_signer_cert (SubkeyCert | Unset): Signed by the controller key of the identity's control chain (wire-

@@ -81,6 +81,7 @@ class HubInfo(TypedDict, total=False):
     canonical_url: str
     invite_only: bool
     farm_url: str | None
+    now: int
 
 
 class _AuthedTransport(httpx.AsyncBaseTransport):

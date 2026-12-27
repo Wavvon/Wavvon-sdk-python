@@ -523,7 +523,8 @@ class Dms:
         if cert is not None:
             await self._c.require_capability("dms.plaintext.signercert")
         message_id = id or str(uuid.uuid4())
-        created_at = int(time.time())
+        # The hub refuses a time far from its own clock, and this machine's may be off.
+        created_at = int((await self._c.info(refresh=True)).get("now") or time.time())
         signing = federated_plaintext_dm_v2_signing_bytes(
             conv, cv.conv_type, content, message_id, created_at, cv.members
         )

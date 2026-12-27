@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from typing import TYPE_CHECKING, Any, Self, TypeVar, cast
+from uuid import UUID
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
@@ -22,6 +23,8 @@ class CreateFederationPollBody:
         creator_pubkey (str): The remote user the calling hub asserts
         question (str):
         options (list[PollOption]):
+        id (UUID | Unset): Made by the client and adopted by the hub, which makes one when it is absent. The same
+            request sent again answers with what is stored; an id used by someone else or somewhere else is 409 `id_taken`.
         creator_label (str | Unset): The remote user as the calling hub names them, e.g. [alice via hub-b]; heads the
             card posted here. At most 120 characters are kept.
         ends_at (int | None | Unset):
@@ -31,6 +34,7 @@ class CreateFederationPollBody:
     creator_pubkey: str
     question: str
     options: list[PollOption]
+    id: UUID | Unset = UNSET
     creator_label: str | Unset = UNSET
     ends_at: int | None | Unset = UNSET
     max_choices: int | Unset = 1
@@ -45,6 +49,10 @@ class CreateFederationPollBody:
         for options_item_data in self.options:
             options_item = options_item_data.to_dict()
             options.append(options_item)
+
+        id: str | Unset = UNSET
+        if not isinstance(self.id, Unset):
+            id = str(self.id)
 
         creator_label = self.creator_label
 
@@ -65,6 +73,8 @@ class CreateFederationPollBody:
                 "options": options,
             }
         )
+        if id is not UNSET:
+            field_dict["id"] = id
         if creator_label is not UNSET:
             field_dict["creator_label"] = creator_label
         if ends_at is not UNSET:
@@ -90,6 +100,13 @@ class CreateFederationPollBody:
 
             options.append(options_item)
 
+        _id = d.pop("id", UNSET)
+        id: UUID | Unset
+        if isinstance(_id, Unset):
+            id = UNSET
+        else:
+            id = UUID(_id)
+
         creator_label = d.pop("creator_label", UNSET)
 
         def _parse_ends_at(data: object) -> int | None | Unset:
@@ -107,6 +124,7 @@ class CreateFederationPollBody:
             creator_pubkey=creator_pubkey,
             question=question,
             options=options,
+            id=id,
             creator_label=creator_label,
             ends_at=ends_at,
             max_choices=max_choices,

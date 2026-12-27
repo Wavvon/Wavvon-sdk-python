@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from typing import Any, Self, TypeVar
+from uuid import UUID
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
@@ -17,11 +18,14 @@ class CreateFederationForumChannelPostReplyBody:
     Attributes:
         author_pubkey (str):
         body (str):
+        id (UUID | Unset): Made by the client and adopted by the hub, which makes one when it is absent. The same
+            request sent again answers with what is stored; an id used by someone else or somewhere else is 409 `id_taken`.
         reply_to_id (str | Unset): For threaded replies
     """
 
     author_pubkey: str
     body: str
+    id: UUID | Unset = UNSET
     reply_to_id: str | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
@@ -29,6 +33,10 @@ class CreateFederationForumChannelPostReplyBody:
         author_pubkey = self.author_pubkey
 
         body = self.body
+
+        id: str | Unset = UNSET
+        if not isinstance(self.id, Unset):
+            id = str(self.id)
 
         reply_to_id = self.reply_to_id
 
@@ -40,6 +48,8 @@ class CreateFederationForumChannelPostReplyBody:
                 "body": body,
             }
         )
+        if id is not UNSET:
+            field_dict["id"] = id
         if reply_to_id is not UNSET:
             field_dict["reply_to_id"] = reply_to_id
 
@@ -52,11 +62,19 @@ class CreateFederationForumChannelPostReplyBody:
 
         body = d.pop("body")
 
+        _id = d.pop("id", UNSET)
+        id: UUID | Unset
+        if isinstance(_id, Unset):
+            id = UNSET
+        else:
+            id = UUID(_id)
+
         reply_to_id = d.pop("reply_to_id", UNSET)
 
         create_federation_forum_channel_post_reply_body = cls(
             author_pubkey=author_pubkey,
             body=body,
+            id=id,
             reply_to_id=reply_to_id,
         )
 

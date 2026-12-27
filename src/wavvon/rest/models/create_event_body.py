@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from typing import TYPE_CHECKING, Any, Self, TypeVar, cast
+from uuid import UUID
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
@@ -22,6 +23,8 @@ class CreateEventBody:
         channel_id (str):
         title (str):
         starts_at (int): Unix timestamp
+        id (UUID | Unset): Made by the client and adopted by the hub, which makes one when it is absent. The same
+            request sent again answers with what is stored; an id used by someone else or somewhere else is 409 `id_taken`.
         description (None | str | Unset):
         ends_at (int | None | Unset):
         location (None | str | Unset):
@@ -34,6 +37,7 @@ class CreateEventBody:
     channel_id: str
     title: str
     starts_at: int
+    id: UUID | Unset = UNSET
     description: None | str | Unset = UNSET
     ends_at: int | None | Unset = UNSET
     location: None | str | Unset = UNSET
@@ -49,6 +53,10 @@ class CreateEventBody:
         title = self.title
 
         starts_at = self.starts_at
+
+        id: str | Unset = UNSET
+        if not isinstance(self.id, Unset):
+            id = str(self.id)
 
         description: None | str | Unset
         if isinstance(self.description, Unset):
@@ -94,6 +102,8 @@ class CreateEventBody:
                 "starts_at": starts_at,
             }
         )
+        if id is not UNSET:
+            field_dict["id"] = id
         if description is not UNSET:
             field_dict["description"] = description
         if ends_at is not UNSET:
@@ -121,6 +131,13 @@ class CreateEventBody:
         title = d.pop("title")
 
         starts_at = d.pop("starts_at")
+
+        _id = d.pop("id", UNSET)
+        id: UUID | Unset
+        if isinstance(_id, Unset):
+            id = UNSET
+        else:
+            id = UUID(_id)
 
         def _parse_description(data: object) -> None | str | Unset:
             if data is None:
@@ -175,6 +192,7 @@ class CreateEventBody:
             channel_id=channel_id,
             title=title,
             starts_at=starts_at,
+            id=id,
             description=description,
             ends_at=ends_at,
             location=location,

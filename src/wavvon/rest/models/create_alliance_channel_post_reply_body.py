@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from typing import TYPE_CHECKING, Any, Self, TypeVar
+from uuid import UUID
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
@@ -22,17 +23,24 @@ class CreateAllianceChannelPostReplyBody:
     """
     Attributes:
         body (str):
+        id (UUID | Unset): Made by the client and adopted by the hub, which makes one when it is absent. The same
+            request sent again answers with what is stored; an id used by someone else or somewhere else is 409 `id_taken`.
         reply_to_id (str | Unset): For threaded replies
         attachments (list[CreateAllianceChannelPostReplyBodyAttachmentsItem] | Unset):
     """
 
     body: str
+    id: UUID | Unset = UNSET
     reply_to_id: str | Unset = UNSET
     attachments: list[CreateAllianceChannelPostReplyBodyAttachmentsItem] | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
         body = self.body
+
+        id: str | Unset = UNSET
+        if not isinstance(self.id, Unset):
+            id = str(self.id)
 
         reply_to_id = self.reply_to_id
 
@@ -50,6 +58,8 @@ class CreateAllianceChannelPostReplyBody:
                 "body": body,
             }
         )
+        if id is not UNSET:
+            field_dict["id"] = id
         if reply_to_id is not UNSET:
             field_dict["reply_to_id"] = reply_to_id
         if attachments is not UNSET:
@@ -65,6 +75,13 @@ class CreateAllianceChannelPostReplyBody:
 
         d = dict(src_dict)
         body = d.pop("body")
+
+        _id = d.pop("id", UNSET)
+        id: UUID | Unset
+        if isinstance(_id, Unset):
+            id = UNSET
+        else:
+            id = UUID(_id)
 
         reply_to_id = d.pop("reply_to_id", UNSET)
 
@@ -85,6 +102,7 @@ class CreateAllianceChannelPostReplyBody:
 
         create_alliance_channel_post_reply_body = cls(
             body=body,
+            id=id,
             reply_to_id=reply_to_id,
             attachments=attachments,
         )

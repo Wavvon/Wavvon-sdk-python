@@ -437,6 +437,7 @@ from .recovery_request_view import RecoveryRequestView
 from .recovery_totp_enrolment import RecoveryTotpEnrolment
 from .recovery_totp_status import RecoveryTotpStatus
 from .recovery_vouch import RecoveryVouch
+from .refuse_identity_pairing_body import RefuseIdentityPairingBody
 from .reindex_admin_search_response_202 import ReindexAdminSearchResponse202
 from .reindex_admin_search_response_202_status import (
     ReindexAdminSearchResponse202Status,
@@ -976,6 +977,7 @@ __all__ = (
     "RecoveryTotpEnrolment",
     "RecoveryTotpStatus",
     "RecoveryVouch",
+    "RefuseIdentityPairingBody",
     "ReindexAdminSearchResponse202",
     "ReindexAdminSearchResponse202Status",
     "RejectHubPendingBody",

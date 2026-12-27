@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from typing import TYPE_CHECKING, Any, Self, TypeVar, cast
+from uuid import UUID
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
@@ -23,12 +24,15 @@ class CreateAllianceChannelPostBody:
     Attributes:
         title (str):
         body (str):
+        id (UUID | Unset): Made by the client and adopted by the hub, which makes one when it is absent. The same
+            request sent again answers with what is stored; an id used by someone else or somewhere else is 409 `id_taken`.
         attachments (list[CreateAllianceChannelPostBodyAttachmentsItem] | Unset):
         tag_ids (list[str] | Unset):
     """
 
     title: str
     body: str
+    id: UUID | Unset = UNSET
     attachments: list[CreateAllianceChannelPostBodyAttachmentsItem] | Unset = UNSET
     tag_ids: list[str] | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
@@ -37,6 +41,10 @@ class CreateAllianceChannelPostBody:
         title = self.title
 
         body = self.body
+
+        id: str | Unset = UNSET
+        if not isinstance(self.id, Unset):
+            id = str(self.id)
 
         attachments: list[dict[str, Any]] | Unset = UNSET
         if not isinstance(self.attachments, Unset):
@@ -57,6 +65,8 @@ class CreateAllianceChannelPostBody:
                 "body": body,
             }
         )
+        if id is not UNSET:
+            field_dict["id"] = id
         if attachments is not UNSET:
             field_dict["attachments"] = attachments
         if tag_ids is not UNSET:
@@ -74,6 +84,13 @@ class CreateAllianceChannelPostBody:
         title = d.pop("title")
 
         body = d.pop("body")
+
+        _id = d.pop("id", UNSET)
+        id: UUID | Unset
+        if isinstance(_id, Unset):
+            id = UNSET
+        else:
+            id = UUID(_id)
 
         _attachments = d.pop("attachments", UNSET)
         attachments: list[CreateAllianceChannelPostBodyAttachmentsItem] | Unset = UNSET
@@ -93,6 +110,7 @@ class CreateAllianceChannelPostBody:
         create_alliance_channel_post_body = cls(
             title=title,
             body=body,
+            id=id,
             attachments=attachments,
             tag_ids=tag_ids,
         )

@@ -71,8 +71,9 @@ def sync_detailed(
 ) -> Response[Any | FederatedRecoveryApprovalRequestResponse200]:
     """The running hub asks this hub's member to approve
 
-     Hub-to-hub. The member's sessions receive `recovery_approval_requested`; the app fetches the request
-    from the running hub before showing anything.
+     Hub-to-hub. The member's sessions receive `recovery_approval_requested`, now and on every later
+    connection; the app fetches the request from the running hub before showing anything, and drops one
+    it answered or one that is over.
 
     Args:
         body (FederatedRecoveryApprovalRequestBody):
@@ -103,8 +104,9 @@ def sync(
 ) -> Any | FederatedRecoveryApprovalRequestResponse200 | None:
     """The running hub asks this hub's member to approve
 
-     Hub-to-hub. The member's sessions receive `recovery_approval_requested`; the app fetches the request
-    from the running hub before showing anything.
+     Hub-to-hub. The member's sessions receive `recovery_approval_requested`, now and on every later
+    connection; the app fetches the request from the running hub before showing anything, and drops one
+    it answered or one that is over.
 
     Args:
         body (FederatedRecoveryApprovalRequestBody):
@@ -130,8 +132,9 @@ async def asyncio_detailed(
 ) -> Response[Any | FederatedRecoveryApprovalRequestResponse200]:
     """The running hub asks this hub's member to approve
 
-     Hub-to-hub. The member's sessions receive `recovery_approval_requested`; the app fetches the request
-    from the running hub before showing anything.
+     Hub-to-hub. The member's sessions receive `recovery_approval_requested`, now and on every later
+    connection; the app fetches the request from the running hub before showing anything, and drops one
+    it answered or one that is over.
 
     Args:
         body (FederatedRecoveryApprovalRequestBody):
@@ -160,8 +163,9 @@ async def asyncio(
 ) -> Any | FederatedRecoveryApprovalRequestResponse200 | None:
     """The running hub asks this hub's member to approve
 
-     Hub-to-hub. The member's sessions receive `recovery_approval_requested`; the app fetches the request
-    from the running hub before showing anything.
+     Hub-to-hub. The member's sessions receive `recovery_approval_requested`, now and on every later
+    connection; the app fetches the request from the running hub before showing anything, and drops one
+    it answered or one that is over.
 
     Args:
         body (FederatedRecoveryApprovalRequestBody):
