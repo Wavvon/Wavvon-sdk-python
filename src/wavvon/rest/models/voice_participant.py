@@ -25,6 +25,7 @@ class VoiceParticipant:
         visiting_from (str | Unset): The visitor's own hub; omitted for a member.
         muted (bool | Unset): Capability `voice.mute.state`.
         deafened (bool | Unset):
+        camera (bool | Unset): Whether their camera is on. Omitted by a hub that does not say: unknown, not off.
         device_record (DeviceKeyRecord | Unset): A device's own DM and voice key, signed by the device's subkey and
             chained to the master by `signer_cert` (wire-format.md, DeviceKeyRecord). A client verifies it; a hub only
             stores it.
@@ -36,6 +37,7 @@ class VoiceParticipant:
     visiting_from: str | Unset = UNSET
     muted: bool | Unset = UNSET
     deafened: bool | Unset = UNSET
+    camera: bool | Unset = UNSET
     device_record: DeviceKeyRecord | Unset = UNSET
     device_chain: list[ControlRecord] | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
@@ -51,6 +53,8 @@ class VoiceParticipant:
         muted = self.muted
 
         deafened = self.deafened
+
+        camera = self.camera
 
         device_record: dict[str, Any] | Unset = UNSET
         if not isinstance(self.device_record, Unset):
@@ -77,6 +81,8 @@ class VoiceParticipant:
             field_dict["muted"] = muted
         if deafened is not UNSET:
             field_dict["deafened"] = deafened
+        if camera is not UNSET:
+            field_dict["camera"] = camera
         if device_record is not UNSET:
             field_dict["device_record"] = device_record
         if device_chain is not UNSET:
@@ -105,6 +111,8 @@ class VoiceParticipant:
 
         deafened = d.pop("deafened", UNSET)
 
+        camera = d.pop("camera", UNSET)
+
         _device_record = d.pop("device_record", UNSET)
         device_record: DeviceKeyRecord | Unset
         if isinstance(_device_record, Unset):
@@ -127,6 +135,7 @@ class VoiceParticipant:
             visiting_from=visiting_from,
             muted=muted,
             deafened=deafened,
+            camera=camera,
             device_record=device_record,
             device_chain=device_chain,
         )

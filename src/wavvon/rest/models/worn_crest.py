@@ -27,7 +27,8 @@ class WornCrest:
             verified (bool): False while the crest's hub could not be asked.
             icon (str | Unset):
             text (str | Unset):
-            image_url (str | Unset): This hub's cached copy, /crests/image/{hash}.
+            image_url (str | Unset): The copy on the hub that answers: /crests/image/{hash}?from={key}, where the key is the
+                hub that made the copy. Ask the address as it is.
             alt (str | Unset):
     """
 

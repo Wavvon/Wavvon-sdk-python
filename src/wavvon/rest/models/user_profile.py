@@ -47,6 +47,9 @@ class UserProfile:
             may kick or ban.
         crest (WornCrest | Unset): A crest worn on this hub, from another hub, with the look this hub cached. Absent
             when none, or when the hub's crest policy hides it.
+        unreachable_hub (str | Unset): The name of the allied hub this person is a member of, present while that hub
+            does not answer: only the name, the picture, the name color and the crest are filled in. The hub answers so
+            within a few seconds instead of refusing.
     """
 
     public_key: str
@@ -68,6 +71,7 @@ class UserProfile:
     former_member: bool | Unset = UNSET
     exit_: MemberExit | Unset = UNSET
     crest: WornCrest | Unset = UNSET
+    unreachable_hub: str | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -158,6 +162,8 @@ class UserProfile:
         if not isinstance(self.crest, Unset):
             crest = self.crest.to_dict()
 
+        unreachable_hub = self.unreachable_hub
+
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
@@ -196,6 +202,8 @@ class UserProfile:
             field_dict["exit"] = exit_
         if crest is not UNSET:
             field_dict["crest"] = crest
+        if unreachable_hub is not UNSET:
+            field_dict["unreachable_hub"] = unreachable_hub
 
         return field_dict
 
@@ -339,6 +347,8 @@ class UserProfile:
         else:
             crest = WornCrest.from_dict(_crest)
 
+        unreachable_hub = d.pop("unreachable_hub", UNSET)
+
         user_profile = cls(
             public_key=public_key,
             display_name=display_name,
@@ -359,6 +369,7 @@ class UserProfile:
             former_member=former_member,
             exit_=exit_,
             crest=crest,
+            unreachable_hub=unreachable_hub,
         )
 
         user_profile.additional_properties = d

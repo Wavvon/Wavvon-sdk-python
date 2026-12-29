@@ -11,16 +11,14 @@ from ...types import Response
 
 def _get_kwargs(
     alliance_id: str,
-    channel_id: str,
-    message_id: str,
+    id: str,
 ) -> dict[str, Any]:
 
     _kwargs: dict[str, Any] = {
-        "method": "delete",
-        "url": "/alliances/{alliance_id}/channels/{channel_id}/messages/{message_id}".format(
+        "method": "get",
+        "url": "/alliances/{alliance_id}/emojis/{id}/image".format(
             alliance_id=quote(str(alliance_id), safe=""),
-            channel_id=quote(str(channel_id), safe=""),
-            message_id=quote(str(message_id), safe=""),
+            id=quote(str(id), safe=""),
         ),
     }
 
@@ -30,10 +28,7 @@ def _get_kwargs(
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
 ) -> Any | None:
-    if response.status_code == 204:
-        return None
-
-    if response.status_code == 403:
+    if response.status_code == 200:
         return None
 
     if response.status_code == 404:
@@ -58,22 +53,18 @@ def _build_response(
 
 def sync_detailed(
     alliance_id: str,
-    channel_id: str,
-    message_id: str,
+    id: str,
     *,
     client: AuthenticatedClient | Client,
 ) -> Response[Any]:
-    """Delete a message in an alliance channel
+    """An emoji of an allied hub, through this hub
 
-     A member of the owning hub deletes as at home. For a partner's channel the call is relayed, and the
-    owning hub allows deleting someone else's message only if the channel grants `messages.manage` to
-    "Alleati" or to an alliance role the visitor's hub vouches for (`X-Wavvon-Alliance-Roles`). The
-    audit entry carries the visitor's hub as `origin_hub_pubkey`.
+     What the `url` of `GET /alliances/{alliance_id}/emojis` points at, streamed from the member hub that
+    holds it as the stickers are. Public.
 
     Args:
         alliance_id (str):
-        channel_id (str):
-        message_id (str):
+        id (str):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -85,8 +76,7 @@ def sync_detailed(
 
     kwargs = _get_kwargs(
         alliance_id=alliance_id,
-        channel_id=channel_id,
-        message_id=message_id,
+        id=id,
     )
 
     response = client.get_httpx_client().request(
@@ -98,22 +88,18 @@ def sync_detailed(
 
 async def asyncio_detailed(
     alliance_id: str,
-    channel_id: str,
-    message_id: str,
+    id: str,
     *,
     client: AuthenticatedClient | Client,
 ) -> Response[Any]:
-    """Delete a message in an alliance channel
+    """An emoji of an allied hub, through this hub
 
-     A member of the owning hub deletes as at home. For a partner's channel the call is relayed, and the
-    owning hub allows deleting someone else's message only if the channel grants `messages.manage` to
-    "Alleati" or to an alliance role the visitor's hub vouches for (`X-Wavvon-Alliance-Roles`). The
-    audit entry carries the visitor's hub as `origin_hub_pubkey`.
+     What the `url` of `GET /alliances/{alliance_id}/emojis` points at, streamed from the member hub that
+    holds it as the stickers are. Public.
 
     Args:
         alliance_id (str):
-        channel_id (str):
-        message_id (str):
+        id (str):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -125,8 +111,7 @@ async def asyncio_detailed(
 
     kwargs = _get_kwargs(
         alliance_id=alliance_id,
-        channel_id=channel_id,
-        message_id=message_id,
+        id=id,
     )
 
     response = await client.get_async_httpx_client().request(**kwargs)

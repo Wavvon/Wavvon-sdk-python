@@ -50,7 +50,9 @@ def sync_detailed(
     *,
     client: AuthenticatedClient | Client,
 ) -> Response[ListVoiceParticipantsResponse200]:
-    """Participants in the caller's current voice channel
+    """Who is in each voice room the caller can see
+
+     Rooms of allied hubs are included on hubs advertising `alliance.channels`.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -73,7 +75,9 @@ def sync(
     *,
     client: AuthenticatedClient | Client,
 ) -> ListVoiceParticipantsResponse200 | None:
-    """Participants in the caller's current voice channel
+    """Who is in each voice room the caller can see
+
+     Rooms of allied hubs are included on hubs advertising `alliance.channels`.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -92,7 +96,9 @@ async def asyncio_detailed(
     *,
     client: AuthenticatedClient | Client,
 ) -> Response[ListVoiceParticipantsResponse200]:
-    """Participants in the caller's current voice channel
+    """Who is in each voice room the caller can see
+
+     Rooms of allied hubs are included on hubs advertising `alliance.channels`.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -113,7 +119,9 @@ async def asyncio(
     *,
     client: AuthenticatedClient | Client,
 ) -> ListVoiceParticipantsResponse200 | None:
-    """Participants in the caller's current voice channel
+    """Who is in each voice room the caller can see
+
+     Rooms of allied hubs are included on hubs advertising `alliance.channels`.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.

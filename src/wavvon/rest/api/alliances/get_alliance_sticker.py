@@ -62,9 +62,9 @@ def sync_detailed(
 ) -> Response[Any]:
     """A sticker of an allied hub, through this hub
 
-     What an allied message's rewritten sticker `url` points at: this hub fetches `/stickers/{sha256}`
-    from the member hub that holds it and streams it, storing nothing, as
-    `/alliances/{alliance_id}/uploads/{id}` does for files. Public.
+     Where a sticker in an allied channel is read from: this hub fetches `/stickers/{sha256}` from the
+    member hub that holds it and streams it, storing nothing, as `/alliances/{alliance_id}/uploads/{id}`
+    does for files. Public.
 
     Args:
         alliance_id (str):
@@ -98,9 +98,9 @@ async def asyncio_detailed(
 ) -> Response[Any]:
     """A sticker of an allied hub, through this hub
 
-     What an allied message's rewritten sticker `url` points at: this hub fetches `/stickers/{sha256}`
-    from the member hub that holds it and streams it, storing nothing, as
-    `/alliances/{alliance_id}/uploads/{id}` does for files. Public.
+     Where a sticker in an allied channel is read from: this hub fetches `/stickers/{sha256}` from the
+    member hub that holds it and streams it, storing nothing, as `/alliances/{alliance_id}/uploads/{id}`
+    does for files. Public.
 
     Args:
         alliance_id (str):

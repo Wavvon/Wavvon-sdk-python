@@ -7,18 +7,27 @@ import httpx
 from ... import errors
 from ...client import AuthenticatedClient, Client
 from ...models.event_detail import EventDetail
-from ...types import Response
+from ...types import UNSET, Response, Unset
 
 
 def _get_kwargs(
     event_id: str,
+    *,
+    channel_id: str | Unset = UNSET,
 ) -> dict[str, Any]:
+
+    params: dict[str, Any] = {}
+
+    params["channel_id"] = channel_id
+
+    params = {k: v for k, v in params.items() if v is not UNSET and v is not None}
 
     _kwargs: dict[str, Any] = {
         "method": "get",
         "url": "/events/{event_id}".format(
             event_id=quote(str(event_id), safe=""),
         ),
+        "params": params,
     }
 
     return _kwargs
@@ -53,11 +62,13 @@ def sync_detailed(
     event_id: str,
     *,
     client: AuthenticatedClient | Client,
+    channel_id: str | Unset = UNSET,
 ) -> Response[EventDetail]:
     """Get an event with RSVP counts
 
     Args:
         event_id (str):
+        channel_id (str | Unset):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -69,6 +80,7 @@ def sync_detailed(
 
     kwargs = _get_kwargs(
         event_id=event_id,
+        channel_id=channel_id,
     )
 
     response = client.get_httpx_client().request(
@@ -82,11 +94,13 @@ def sync(
     event_id: str,
     *,
     client: AuthenticatedClient | Client,
+    channel_id: str | Unset = UNSET,
 ) -> EventDetail | None:
     """Get an event with RSVP counts
 
     Args:
         event_id (str):
+        channel_id (str | Unset):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -99,6 +113,7 @@ def sync(
     return sync_detailed(
         event_id=event_id,
         client=client,
+        channel_id=channel_id,
     ).parsed
 
 
@@ -106,11 +121,13 @@ async def asyncio_detailed(
     event_id: str,
     *,
     client: AuthenticatedClient | Client,
+    channel_id: str | Unset = UNSET,
 ) -> Response[EventDetail]:
     """Get an event with RSVP counts
 
     Args:
         event_id (str):
+        channel_id (str | Unset):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -122,6 +139,7 @@ async def asyncio_detailed(
 
     kwargs = _get_kwargs(
         event_id=event_id,
+        channel_id=channel_id,
     )
 
     response = await client.get_async_httpx_client().request(**kwargs)
@@ -133,11 +151,13 @@ async def asyncio(
     event_id: str,
     *,
     client: AuthenticatedClient | Client,
+    channel_id: str | Unset = UNSET,
 ) -> EventDetail | None:
     """Get an event with RSVP counts
 
     Args:
         event_id (str):
+        channel_id (str | Unset):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -151,5 +171,6 @@ async def asyncio(
         await asyncio_detailed(
             event_id=event_id,
             client=client,
+            channel_id=channel_id,
         )
     ).parsed

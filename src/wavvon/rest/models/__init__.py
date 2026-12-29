@@ -15,11 +15,11 @@ from .admin_recovery_item_decision import AdminRecoveryItemDecision
 from .admin_sticker import AdminSticker
 from .admin_sticker_state import AdminStickerState
 from .alliance_detail import AllianceDetail
+from .alliance_emoji import AllianceEmoji
 from .alliance_info import AllianceInfo
 from .alliance_invite import AllianceInvite
 from .alliance_manager import AllianceManager
 from .alliance_member import AllianceMember
-from .alliance_person import AlliancePerson
 from .alliance_role import AllianceRole
 from .alliance_role_entry import AllianceRoleEntry
 from .alliance_role_holder import AllianceRoleHolder
@@ -76,6 +76,7 @@ from .challenge_prompt import ChallengePrompt
 from .challenge_result import ChallengeResult
 from .channel import Channel
 from .channel_ban import ChannelBan
+from .channel_member import ChannelMember
 from .channel_permissions import ChannelPermissions
 from .channel_voice_mute import ChannelVoiceMute
 from .claim_identity_pairing_body import ClaimIdentityPairingBody
@@ -104,23 +105,6 @@ from .create_admin_outgoing_webhook_body import CreateAdminOutgoingWebhookBody
 from .create_admin_webhook_body import CreateAdminWebhookBody
 from .create_alliance_body import CreateAllianceBody
 from .create_alliance_channel_body import CreateAllianceChannelBody
-from .create_alliance_channel_event_body import CreateAllianceChannelEventBody
-from .create_alliance_channel_message_body import CreateAllianceChannelMessageBody
-from .create_alliance_channel_poll_body import CreateAllianceChannelPollBody
-from .create_alliance_channel_post_body import CreateAllianceChannelPostBody
-from .create_alliance_channel_post_body_attachments_item import (
-    CreateAllianceChannelPostBodyAttachmentsItem,
-)
-from .create_alliance_channel_post_reaction_body import (
-    CreateAllianceChannelPostReactionBody,
-)
-from .create_alliance_channel_post_reply_body import CreateAllianceChannelPostReplyBody
-from .create_alliance_channel_post_reply_body_attachments_item import (
-    CreateAllianceChannelPostReplyBodyAttachmentsItem,
-)
-from .create_alliance_channel_reply_reaction_body import (
-    CreateAllianceChannelReplyReactionBody,
-)
 from .create_alliance_push_invite_body import CreateAlliancePushInviteBody
 from .create_alliance_role_body import CreateAllianceRoleBody
 from .create_alliance_voice_grant_body import CreateAllianceVoiceGrantBody
@@ -148,22 +132,8 @@ from .create_federation_alliance_invite_body import CreateFederationAllianceInvi
 from .create_federation_alliance_member_body import CreateFederationAllianceMemberBody
 from .create_federation_badge_offer_body import CreateFederationBadgeOfferBody
 from .create_federation_dm_body import CreateFederationDmBody
-from .create_federation_event_body import CreateFederationEventBody
-from .create_federation_forum_channel_post_body import (
-    CreateFederationForumChannelPostBody,
-)
-from .create_federation_forum_channel_post_reaction_body import (
-    CreateFederationForumChannelPostReactionBody,
-)
-from .create_federation_forum_channel_post_reply_body import (
-    CreateFederationForumChannelPostReplyBody,
-)
-from .create_federation_forum_channel_reply_reaction_body import (
-    CreateFederationForumChannelReplyReactionBody,
-)
 from .create_federation_friend_op_body import CreateFederationFriendOpBody
 from .create_federation_friend_op_body_kind import CreateFederationFriendOpBodyKind
-from .create_federation_poll_body import CreateFederationPollBody
 from .create_friend_body import CreateFriendBody
 from .create_hub_icon_body import CreateHubIconBody
 from .create_identity_designation_body import CreateIdentityDesignationBody
@@ -192,18 +162,6 @@ from .decide_admin_recovery_body import DecideAdminRecoveryBody
 from .decide_admin_recovery_body_decision import DecideAdminRecoveryBodyDecision
 from .delete_admin_banlist_sources_body import DeleteAdminBanlistSourcesBody
 from .delete_federation_alliance_member_body import DeleteFederationAllianceMemberBody
-from .delete_federation_forum_channel_post_body import (
-    DeleteFederationForumChannelPostBody,
-)
-from .delete_federation_forum_channel_post_reaction_body import (
-    DeleteFederationForumChannelPostReactionBody,
-)
-from .delete_federation_forum_channel_post_reply_body import (
-    DeleteFederationForumChannelPostReplyBody,
-)
-from .delete_federation_forum_channel_reply_reaction_body import (
-    DeleteFederationForumChannelReplyReactionBody,
-)
 from .delete_push_subscription_body import DeletePushSubscriptionBody
 from .device_idle_policy import DeviceIdlePolicy
 from .device_key_record import DeviceKeyRecord
@@ -220,7 +178,6 @@ from .embed import Embed
 from .embed_field import EmbedField
 from .embed_footer import EmbedFooter
 from .emoji import Emoji
-from .ensure_alliance_channel_sticker_body import EnsureAllianceChannelStickerBody
 from .ensure_channel_sticker_body import EnsureChannelStickerBody
 from .event import Event
 from .event_detail import EventDetail
@@ -463,13 +420,9 @@ from .role_summary import RoleSummary
 from .rotate_admin_outgoing_webhook_secret_response_200 import (
     RotateAdminOutgoingWebhookSecretResponse200,
 )
-from .rsvp_alliance_channel_event_body import RsvpAllianceChannelEventBody
-from .rsvp_alliance_channel_event_body_status import RsvpAllianceChannelEventBodyStatus
 from .rsvp_counts import RsvpCounts
 from .rsvp_event_body import RsvpEventBody
 from .rsvp_event_body_status import RsvpEventBodyStatus
-from .rsvp_federation_event_body import RsvpFederationEventBody
-from .rsvp_federation_event_body_status import RsvpFederationEventBodyStatus
 from .search_result import SearchResult
 from .select_option import SelectOption
 from .set_admin_application_body import SetAdminApplicationBody
@@ -480,7 +433,6 @@ from .set_admin_outgoing_webhook_subscriptions_response_200 import (
     SetAdminOutgoingWebhookSubscriptionsResponse200,
 )
 from .set_admin_survey_body import SetAdminSurveyBody
-from .set_alliance_people_visibility_body import SetAlliancePeopleVisibilityBody
 from .set_channel_permission_body import SetChannelPermissionBody
 from .set_channel_talk_power_body import SetChannelTalkPowerBody
 from .set_channel_visibility_body import SetChannelVisibilityBody
@@ -561,7 +513,6 @@ from .update_role_category_body import UpdateRoleCategoryBody
 from .update_soundboard_settings_body import UpdateSoundboardSettingsBody
 from .update_soundboard_sound_body import UpdateSoundboardSoundBody
 from .update_tag_body import UpdateTagBody
-from .upload_alliance_channel_file_body import UploadAllianceChannelFileBody
 from .upload_channel_file_body import UploadChannelFileBody
 from .user_info import UserInfo
 from .user_profile import UserProfile
@@ -570,8 +521,6 @@ from .verify_auth_response_200 import VerifyAuthResponse200
 from .verify_challenge_body import VerifyChallengeBody
 from .voice_mute import VoiceMute
 from .voice_participant import VoiceParticipant
-from .vote_alliance_channel_poll_body import VoteAllianceChannelPollBody
-from .vote_federation_poll_body import VoteFederationPollBody
 from .vote_poll_body import VotePollBody
 from .webhook import Webhook
 from .webhook_delivery import WebhookDelivery
@@ -613,11 +562,11 @@ __all__ = (
     "AdminSticker",
     "AdminStickerState",
     "AllianceDetail",
+    "AllianceEmoji",
     "AllianceInfo",
     "AllianceInvite",
     "AllianceManager",
     "AllianceMember",
-    "AlliancePerson",
     "AllianceRole",
     "AllianceRoleEntry",
     "AllianceRoleHolder",
@@ -674,6 +623,7 @@ __all__ = (
     "ChallengeResult",
     "Channel",
     "ChannelBan",
+    "ChannelMember",
     "ChannelPermissions",
     "ChannelVoiceMute",
     "ClaimIdentityPairingBody",
@@ -700,15 +650,6 @@ __all__ = (
     "CreateAdminWebhookBody",
     "CreateAllianceBody",
     "CreateAllianceChannelBody",
-    "CreateAllianceChannelEventBody",
-    "CreateAllianceChannelMessageBody",
-    "CreateAllianceChannelPollBody",
-    "CreateAllianceChannelPostBody",
-    "CreateAllianceChannelPostBodyAttachmentsItem",
-    "CreateAllianceChannelPostReactionBody",
-    "CreateAllianceChannelPostReplyBody",
-    "CreateAllianceChannelPostReplyBodyAttachmentsItem",
-    "CreateAllianceChannelReplyReactionBody",
     "CreateAlliancePushInviteBody",
     "CreateAllianceRoleBody",
     "CreateAllianceVoiceGrantBody",
@@ -736,14 +677,8 @@ __all__ = (
     "CreateFederationAllianceMemberBody",
     "CreateFederationBadgeOfferBody",
     "CreateFederationDmBody",
-    "CreateFederationEventBody",
-    "CreateFederationForumChannelPostBody",
-    "CreateFederationForumChannelPostReactionBody",
-    "CreateFederationForumChannelPostReplyBody",
-    "CreateFederationForumChannelReplyReactionBody",
     "CreateFederationFriendOpBody",
     "CreateFederationFriendOpBodyKind",
-    "CreateFederationPollBody",
     "CreateFriendBody",
     "CreateHubIconBody",
     "CreateIdentityDesignationBody",
@@ -772,10 +707,6 @@ __all__ = (
     "DecideAdminRecoveryBodyDecision",
     "DeleteAdminBanlistSourcesBody",
     "DeleteFederationAllianceMemberBody",
-    "DeleteFederationForumChannelPostBody",
-    "DeleteFederationForumChannelPostReactionBody",
-    "DeleteFederationForumChannelPostReplyBody",
-    "DeleteFederationForumChannelReplyReactionBody",
     "DeletePushSubscriptionBody",
     "DeviceIdlePolicy",
     "DeviceKeyRecord",
@@ -792,7 +723,6 @@ __all__ = (
     "EmbedField",
     "EmbedFooter",
     "Emoji",
-    "EnsureAllianceChannelStickerBody",
     "EnsureChannelStickerBody",
     "Event",
     "EventDetail",
@@ -999,20 +929,15 @@ __all__ = (
     "RolePermissions",
     "RoleSummary",
     "RotateAdminOutgoingWebhookSecretResponse200",
-    "RsvpAllianceChannelEventBody",
-    "RsvpAllianceChannelEventBodyStatus",
     "RsvpCounts",
     "RsvpEventBody",
     "RsvpEventBodyStatus",
-    "RsvpFederationEventBody",
-    "RsvpFederationEventBodyStatus",
     "SearchResult",
     "SelectOption",
     "SetAdminApplicationBody",
     "SetAdminOutgoingWebhookSubscriptionsBody",
     "SetAdminOutgoingWebhookSubscriptionsResponse200",
     "SetAdminSurveyBody",
-    "SetAlliancePeopleVisibilityBody",
     "SetChannelPermissionBody",
     "SetChannelTalkPowerBody",
     "SetChannelVisibilityBody",
@@ -1085,7 +1010,6 @@ __all__ = (
     "UpdateSoundboardSettingsBody",
     "UpdateSoundboardSoundBody",
     "UpdateTagBody",
-    "UploadAllianceChannelFileBody",
     "UploadChannelFileBody",
     "UserInfo",
     "UserProfile",
@@ -1094,8 +1018,6 @@ __all__ = (
     "VerifyChallengeBody",
     "VoiceMute",
     "VoiceParticipant",
-    "VoteAllianceChannelPollBody",
-    "VoteFederationPollBody",
     "VotePollBody",
     "Webhook",
     "WebhookDelivery",
