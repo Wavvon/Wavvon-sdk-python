@@ -4,6 +4,7 @@ import httpx
 import pytest
 
 from wavvon import HubUnavailableError, RetryInfo, RetryOptions, backoff_delay, fetch_with_retry, is_transient_status
+from wavvon.retry import repeats_after_loss
 
 
 async def no_sleep(_: float) -> None:
@@ -81,3 +82,44 @@ async def test_does_not_retry_programming_errors() -> None:
 
     with pytest.raises(KeyError):
         await fetch_with_retry(attempt, sleep=no_sleep)
+
+
+def test_repeats_only_idempotent_methods_after_a_lost_answer() -> None:
+    assert not repeats_after_loss("POST")
+    assert not repeats_after_loss("PATCH")
+    assert all(repeats_after_loss(m) for m in ("GET", "HEAD", "PUT", "DELETE", "OPTIONS"))
+
+
+async def test_a_non_idempotent_request_is_retried_after_429() -> None:
+    statuses = [429, 201]
+
+    async def attempt() -> httpx.Response:
+        return httpx.Response(statuses.pop(0))
+
+    res = await fetch_with_retry(attempt, sleep=no_sleep, random=one, repeat_after_loss=False)
+    assert res.status_code == 201
+
+
+async def test_a_non_idempotent_request_is_not_repeated_after_5xx_or_a_network_error() -> None:
+    calls = 0
+
+    async def bad_gateway() -> httpx.Response:
+        nonlocal calls
+        calls += 1
+        return httpx.Response(502)
+
+    with pytest.raises(HubUnavailableError) as e:
+        await fetch_with_retry(bad_gateway, sleep=no_sleep, repeat_after_loss=False)
+    assert e.value.last_status == 502
+    assert calls == 1
+
+    calls = 0
+
+    async def reset() -> httpx.Response:
+        nonlocal calls
+        calls += 1
+        raise httpx.ReadError("connection reset")
+
+    with pytest.raises(HubUnavailableError):
+        await fetch_with_retry(reset, sleep=no_sleep, repeat_after_loss=False)
+    assert calls == 1

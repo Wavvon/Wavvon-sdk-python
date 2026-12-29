@@ -15,23 +15,23 @@ T = TypeVar("T", bound="Channel")
 class Channel:
     """
     Attributes:
-        id (str | Unset):
-        name (str | Unset):
-        created_by (str | Unset):
-        parent_id (None | str | Unset):
-        is_category (bool | Unset):
-        display_order (int | Unset):
-        description (None | str | Unset):
-        icon (None | str | Unset):
-        color (None | str | Unset):
-        custom_icon_svg (None | str | Unset):
-        created_at (int | Unset): Unix timestamp
-        channel_type (str | Unset): `text`, `voice`, `forum`, `banner` or `spawner`. Always `text` for categories. On
-            hubs with the `channels.voice` capability only a `voice` channel can be joined for voice; it has a chat as well,
-            and a spawner's rooms are `voice`.
+        id (str):
+        name (str):
+        created_by (str):
+        parent_id (None | str):
+        is_category (bool):
+        display_order (int):
+        description (None | str):
+        icon (None | str):
+        color (None | str):
+        custom_icon_svg (None | str):
+        created_at (int): Unix timestamp
+        channel_type (str): `text`, `voice`, `forum`, `banner` or `spawner`. Always `text` for categories. On hubs with
+            the `channels.voice` capability only a `voice` channel can be joined for voice; it has a chat as well, and a
+            spawner's rooms are `voice`.
+        is_temporary (bool): True for a join-to-create room spawned from a spawner channel.
         banner_url (str | Unset): Omitted unless set
         banner_file_id (str | Unset): Omitted unless set
-        is_temporary (bool | Unset): True for a join-to-create room spawned from a spawner channel.
         owner_pubkey (str | Unset): Temp channels only (omitted otherwise) — the joiner who owns the room.
         spawner_name_template (str | Unset): Spawner channels only (omitted otherwise) — the name template for spawned
             rooms.
@@ -49,21 +49,21 @@ class Channel:
             `channels.browse`).
     """
 
-    id: str | Unset = UNSET
-    name: str | Unset = UNSET
-    created_by: str | Unset = UNSET
-    parent_id: None | str | Unset = UNSET
-    is_category: bool | Unset = UNSET
-    display_order: int | Unset = UNSET
-    description: None | str | Unset = UNSET
-    icon: None | str | Unset = UNSET
-    color: None | str | Unset = UNSET
-    custom_icon_svg: None | str | Unset = UNSET
-    created_at: int | Unset = UNSET
-    channel_type: str | Unset = UNSET
+    id: str
+    name: str
+    created_by: str
+    parent_id: None | str
+    is_category: bool
+    display_order: int
+    description: None | str
+    icon: None | str
+    color: None | str
+    custom_icon_svg: None | str
+    created_at: int
+    channel_type: str
+    is_temporary: bool
     banner_url: str | Unset = UNSET
     banner_file_id: str | Unset = UNSET
-    is_temporary: bool | Unset = UNSET
     owner_pubkey: str | Unset = UNSET
     spawner_name_template: str | Unset = UNSET
     event_id: str | Unset = UNSET
@@ -82,49 +82,34 @@ class Channel:
 
         created_by = self.created_by
 
-        parent_id: None | str | Unset
-        if isinstance(self.parent_id, Unset):
-            parent_id = UNSET
-        else:
-            parent_id = self.parent_id
+        parent_id: None | str
+        parent_id = self.parent_id
 
         is_category = self.is_category
 
         display_order = self.display_order
 
-        description: None | str | Unset
-        if isinstance(self.description, Unset):
-            description = UNSET
-        else:
-            description = self.description
+        description: None | str
+        description = self.description
 
-        icon: None | str | Unset
-        if isinstance(self.icon, Unset):
-            icon = UNSET
-        else:
-            icon = self.icon
+        icon: None | str
+        icon = self.icon
 
-        color: None | str | Unset
-        if isinstance(self.color, Unset):
-            color = UNSET
-        else:
-            color = self.color
+        color: None | str
+        color = self.color
 
-        custom_icon_svg: None | str | Unset
-        if isinstance(self.custom_icon_svg, Unset):
-            custom_icon_svg = UNSET
-        else:
-            custom_icon_svg = self.custom_icon_svg
+        custom_icon_svg: None | str
+        custom_icon_svg = self.custom_icon_svg
 
         created_at = self.created_at
 
         channel_type = self.channel_type
 
+        is_temporary = self.is_temporary
+
         banner_url = self.banner_url
 
         banner_file_id = self.banner_file_id
-
-        is_temporary = self.is_temporary
 
         owner_pubkey = self.owner_pubkey
 
@@ -150,37 +135,27 @@ class Channel:
 
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
-        field_dict.update({})
-        if id is not UNSET:
-            field_dict["id"] = id
-        if name is not UNSET:
-            field_dict["name"] = name
-        if created_by is not UNSET:
-            field_dict["created_by"] = created_by
-        if parent_id is not UNSET:
-            field_dict["parent_id"] = parent_id
-        if is_category is not UNSET:
-            field_dict["is_category"] = is_category
-        if display_order is not UNSET:
-            field_dict["display_order"] = display_order
-        if description is not UNSET:
-            field_dict["description"] = description
-        if icon is not UNSET:
-            field_dict["icon"] = icon
-        if color is not UNSET:
-            field_dict["color"] = color
-        if custom_icon_svg is not UNSET:
-            field_dict["custom_icon_svg"] = custom_icon_svg
-        if created_at is not UNSET:
-            field_dict["created_at"] = created_at
-        if channel_type is not UNSET:
-            field_dict["channel_type"] = channel_type
+        field_dict.update(
+            {
+                "id": id,
+                "name": name,
+                "created_by": created_by,
+                "parent_id": parent_id,
+                "is_category": is_category,
+                "display_order": display_order,
+                "description": description,
+                "icon": icon,
+                "color": color,
+                "custom_icon_svg": custom_icon_svg,
+                "created_at": created_at,
+                "channel_type": channel_type,
+                "is_temporary": is_temporary,
+            }
+        )
         if banner_url is not UNSET:
             field_dict["banner_url"] = banner_url
         if banner_file_id is not UNSET:
             field_dict["banner_file_id"] = banner_file_id
-        if is_temporary is not UNSET:
-            field_dict["is_temporary"] = is_temporary
         if owner_pubkey is not UNSET:
             field_dict["owner_pubkey"] = owner_pubkey
         if spawner_name_template is not UNSET:
@@ -205,70 +180,60 @@ class Channel:
     @classmethod
     def from_dict(cls, src_dict: Mapping[str, Any]) -> Self:
         d = dict(src_dict)
-        id = d.pop("id", UNSET)
+        id = d.pop("id")
 
-        name = d.pop("name", UNSET)
+        name = d.pop("name")
 
-        created_by = d.pop("created_by", UNSET)
+        created_by = d.pop("created_by")
 
-        def _parse_parent_id(data: object) -> None | str | Unset:
+        def _parse_parent_id(data: object) -> None | str:
             if data is None:
                 return data
-            if isinstance(data, Unset):
-                return data
-            return cast(None | str | Unset, data)
+            return cast(None | str, data)
 
-        parent_id = _parse_parent_id(d.pop("parent_id", UNSET))
+        parent_id = _parse_parent_id(d.pop("parent_id"))
 
-        is_category = d.pop("is_category", UNSET)
+        is_category = d.pop("is_category")
 
-        display_order = d.pop("display_order", UNSET)
+        display_order = d.pop("display_order")
 
-        def _parse_description(data: object) -> None | str | Unset:
+        def _parse_description(data: object) -> None | str:
             if data is None:
                 return data
-            if isinstance(data, Unset):
-                return data
-            return cast(None | str | Unset, data)
+            return cast(None | str, data)
 
-        description = _parse_description(d.pop("description", UNSET))
+        description = _parse_description(d.pop("description"))
 
-        def _parse_icon(data: object) -> None | str | Unset:
+        def _parse_icon(data: object) -> None | str:
             if data is None:
                 return data
-            if isinstance(data, Unset):
-                return data
-            return cast(None | str | Unset, data)
+            return cast(None | str, data)
 
-        icon = _parse_icon(d.pop("icon", UNSET))
+        icon = _parse_icon(d.pop("icon"))
 
-        def _parse_color(data: object) -> None | str | Unset:
+        def _parse_color(data: object) -> None | str:
             if data is None:
                 return data
-            if isinstance(data, Unset):
-                return data
-            return cast(None | str | Unset, data)
+            return cast(None | str, data)
 
-        color = _parse_color(d.pop("color", UNSET))
+        color = _parse_color(d.pop("color"))
 
-        def _parse_custom_icon_svg(data: object) -> None | str | Unset:
+        def _parse_custom_icon_svg(data: object) -> None | str:
             if data is None:
                 return data
-            if isinstance(data, Unset):
-                return data
-            return cast(None | str | Unset, data)
+            return cast(None | str, data)
 
-        custom_icon_svg = _parse_custom_icon_svg(d.pop("custom_icon_svg", UNSET))
+        custom_icon_svg = _parse_custom_icon_svg(d.pop("custom_icon_svg"))
 
-        created_at = d.pop("created_at", UNSET)
+        created_at = d.pop("created_at")
 
-        channel_type = d.pop("channel_type", UNSET)
+        channel_type = d.pop("channel_type")
+
+        is_temporary = d.pop("is_temporary")
 
         banner_url = d.pop("banner_url", UNSET)
 
         banner_file_id = d.pop("banner_file_id", UNSET)
-
-        is_temporary = d.pop("is_temporary", UNSET)
 
         owner_pubkey = d.pop("owner_pubkey", UNSET)
 
@@ -308,9 +273,9 @@ class Channel:
             custom_icon_svg=custom_icon_svg,
             created_at=created_at,
             channel_type=channel_type,
+            is_temporary=is_temporary,
             banner_url=banner_url,
             banner_file_id=banner_file_id,
-            is_temporary=is_temporary,
             owner_pubkey=owner_pubkey,
             spawner_name_template=spawner_name_template,
             event_id=event_id,

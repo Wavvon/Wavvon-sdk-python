@@ -19,14 +19,14 @@ class SignAdminDirectoryListingBody:
         tags (list[str]):
         languages (list[str]): Language codes spoken on the hub; sorted in the payload.
         bio (str):
-        invite_code (str | Unset):
+        invite_code (None | str | Unset): The invite the listing offers; null offers none.
     """
 
     hub_url: str
     tags: list[str]
     languages: list[str]
     bio: str
-    invite_code: str | Unset = UNSET
+    invite_code: None | str | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -38,7 +38,11 @@ class SignAdminDirectoryListingBody:
 
         bio = self.bio
 
-        invite_code = self.invite_code
+        invite_code: None | str | Unset
+        if isinstance(self.invite_code, Unset):
+            invite_code = UNSET
+        else:
+            invite_code = self.invite_code
 
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
@@ -66,7 +70,14 @@ class SignAdminDirectoryListingBody:
 
         bio = d.pop("bio")
 
-        invite_code = d.pop("invite_code", UNSET)
+        def _parse_invite_code(data: object) -> None | str | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(None | str | Unset, data)
+
+        invite_code = _parse_invite_code(d.pop("invite_code", UNSET))
 
         sign_admin_directory_listing_body = cls(
             hub_url=hub_url,

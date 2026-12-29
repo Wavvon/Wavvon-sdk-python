@@ -95,7 +95,7 @@ def main() -> int:
         "WAVVON_VOICE_UDP_PORT": str(port + 1),
         "WAVVON_PUBLIC_URL": hub_url,
         "WAVVON_OWNER_PUBKEY": owner.identity.public_key,
-        "WAVVON_WEB_CLIENT_DIR": "",
+        "WAVVON_WEB_CLIENT": "",
     }
     with log_path.open("wb") as log:
         hub = subprocess.Popen([str(binary)], cwd=cwd, env=env, stdout=log, stderr=subprocess.STDOUT)

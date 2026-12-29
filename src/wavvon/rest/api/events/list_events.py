@@ -5,7 +5,7 @@ import httpx
 
 from ... import errors
 from ...client import AuthenticatedClient, Client
-from ...models.list_events_response_200_item import ListEventsResponse200Item
+from ...models.event_detail import EventDetail
 from ...types import UNSET, Response, Unset
 
 
@@ -37,14 +37,12 @@ def _get_kwargs(
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> list[ListEventsResponse200Item] | None:
+) -> list[EventDetail] | None:
     if response.status_code == 200:
         response_200 = []
         _response_200 = response.json()
         for response_200_item_data in _response_200:
-            response_200_item = ListEventsResponse200Item.from_dict(
-                response_200_item_data
-            )
+            response_200_item = EventDetail.from_dict(response_200_item_data)
 
             response_200.append(response_200_item)
 
@@ -58,7 +56,7 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Response[list[ListEventsResponse200Item]]:
+) -> Response[list[EventDetail]]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -73,7 +71,7 @@ def sync_detailed(
     upcoming: bool | Unset = False,
     limit: int | Unset = 20,
     channel_id: str | Unset = UNSET,
-) -> Response[list[ListEventsResponse200Item]]:
+) -> Response[list[EventDetail]]:
     """List hub events with RSVP counts
 
     Args:
@@ -86,7 +84,7 @@ def sync_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[list[ListEventsResponse200Item]]
+        Response[list[EventDetail]]
     """
 
     kwargs = _get_kwargs(
@@ -108,7 +106,7 @@ def sync(
     upcoming: bool | Unset = False,
     limit: int | Unset = 20,
     channel_id: str | Unset = UNSET,
-) -> list[ListEventsResponse200Item] | None:
+) -> list[EventDetail] | None:
     """List hub events with RSVP counts
 
     Args:
@@ -121,7 +119,7 @@ def sync(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        list[ListEventsResponse200Item]
+        list[EventDetail]
     """
 
     return sync_detailed(
@@ -138,7 +136,7 @@ async def asyncio_detailed(
     upcoming: bool | Unset = False,
     limit: int | Unset = 20,
     channel_id: str | Unset = UNSET,
-) -> Response[list[ListEventsResponse200Item]]:
+) -> Response[list[EventDetail]]:
     """List hub events with RSVP counts
 
     Args:
@@ -151,7 +149,7 @@ async def asyncio_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[list[ListEventsResponse200Item]]
+        Response[list[EventDetail]]
     """
 
     kwargs = _get_kwargs(
@@ -171,7 +169,7 @@ async def asyncio(
     upcoming: bool | Unset = False,
     limit: int | Unset = 20,
     channel_id: str | Unset = UNSET,
-) -> list[ListEventsResponse200Item] | None:
+) -> list[EventDetail] | None:
     """List hub events with RSVP counts
 
     Args:
@@ -184,7 +182,7 @@ async def asyncio(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        list[ListEventsResponse200Item]
+        list[EventDetail]
     """
 
     return (

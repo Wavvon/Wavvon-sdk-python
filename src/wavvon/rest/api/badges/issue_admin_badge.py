@@ -6,7 +6,7 @@ import httpx
 from ... import errors
 from ...client import AuthenticatedClient, Client
 from ...models.issue_admin_badge_body import IssueAdminBadgeBody
-from ...models.issue_admin_badge_response_201 import IssueAdminBadgeResponse201
+from ...models.issued_badge import IssuedBadge
 from ...types import Response
 
 
@@ -31,9 +31,9 @@ def _get_kwargs(
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Any | IssueAdminBadgeResponse201 | None:
+) -> Any | IssuedBadge | None:
     if response.status_code == 201:
-        response_201 = IssueAdminBadgeResponse201.from_dict(response.json())
+        response_201 = IssuedBadge.from_dict(response.json())
 
         return response_201
 
@@ -49,7 +49,7 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Response[Any | IssueAdminBadgeResponse201]:
+) -> Response[Any | IssuedBadge]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -62,7 +62,7 @@ def sync_detailed(
     *,
     client: AuthenticatedClient | Client,
     body: IssueAdminBadgeBody,
-) -> Response[Any | IssueAdminBadgeResponse201]:
+) -> Response[Any | IssuedBadge]:
     """Issue a badge to another hub (admin)
 
      Fetches the recipient hub's /info, signs the badge payload with this hub's keypair, delivers it to
@@ -76,7 +76,7 @@ def sync_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[Any | IssueAdminBadgeResponse201]
+        Response[Any | IssuedBadge]
     """
 
     kwargs = _get_kwargs(
@@ -94,7 +94,7 @@ def sync(
     *,
     client: AuthenticatedClient | Client,
     body: IssueAdminBadgeBody,
-) -> Any | IssueAdminBadgeResponse201 | None:
+) -> Any | IssuedBadge | None:
     """Issue a badge to another hub (admin)
 
      Fetches the recipient hub's /info, signs the badge payload with this hub's keypair, delivers it to
@@ -108,7 +108,7 @@ def sync(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Any | IssueAdminBadgeResponse201
+        Any | IssuedBadge
     """
 
     return sync_detailed(
@@ -121,7 +121,7 @@ async def asyncio_detailed(
     *,
     client: AuthenticatedClient | Client,
     body: IssueAdminBadgeBody,
-) -> Response[Any | IssueAdminBadgeResponse201]:
+) -> Response[Any | IssuedBadge]:
     """Issue a badge to another hub (admin)
 
      Fetches the recipient hub's /info, signs the badge payload with this hub's keypair, delivers it to
@@ -135,7 +135,7 @@ async def asyncio_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[Any | IssueAdminBadgeResponse201]
+        Response[Any | IssuedBadge]
     """
 
     kwargs = _get_kwargs(
@@ -151,7 +151,7 @@ async def asyncio(
     *,
     client: AuthenticatedClient | Client,
     body: IssueAdminBadgeBody,
-) -> Any | IssueAdminBadgeResponse201 | None:
+) -> Any | IssuedBadge | None:
     """Issue a badge to another hub (admin)
 
      Fetches the recipient hub's /info, signs the badge payload with this hub's keypair, delivers it to
@@ -165,7 +165,7 @@ async def asyncio(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Any | IssueAdminBadgeResponse201
+        Any | IssuedBadge
     """
 
     return (

@@ -13,20 +13,26 @@ T = TypeVar("T", bound="CreateIdentityRevocationBody")
 class CreateIdentityRevocationBody:
     """
     Attributes:
-        master_pubkey (str):
-        subkey_pubkey (str):
+        identity_id (str):
+        control_seq (int):
+        subkey_pubkey (str): The revoked device key: 64 lowercase hex. Any other shape is refused (400). A key no cert
+            here names is accepted: a device unlinked everywhere must be refused by every home hub, including those that
+            never saw its cert.
         revoked_at (int):
         signature (str):
     """
 
-    master_pubkey: str
+    identity_id: str
+    control_seq: int
     subkey_pubkey: str
     revoked_at: int
     signature: str
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
-        master_pubkey = self.master_pubkey
+        identity_id = self.identity_id
+
+        control_seq = self.control_seq
 
         subkey_pubkey = self.subkey_pubkey
 
@@ -38,7 +44,8 @@ class CreateIdentityRevocationBody:
         field_dict.update(self.additional_properties)
         field_dict.update(
             {
-                "master_pubkey": master_pubkey,
+                "identity_id": identity_id,
+                "control_seq": control_seq,
                 "subkey_pubkey": subkey_pubkey,
                 "revoked_at": revoked_at,
                 "signature": signature,
@@ -50,7 +57,9 @@ class CreateIdentityRevocationBody:
     @classmethod
     def from_dict(cls, src_dict: Mapping[str, Any]) -> Self:
         d = dict(src_dict)
-        master_pubkey = d.pop("master_pubkey")
+        identity_id = d.pop("identity_id")
+
+        control_seq = d.pop("control_seq")
 
         subkey_pubkey = d.pop("subkey_pubkey")
 
@@ -59,7 +68,8 @@ class CreateIdentityRevocationBody:
         signature = d.pop("signature")
 
         create_identity_revocation_body = cls(
-            master_pubkey=master_pubkey,
+            identity_id=identity_id,
+            control_seq=control_seq,
             subkey_pubkey=subkey_pubkey,
             revoked_at=revoked_at,
             signature=signature,

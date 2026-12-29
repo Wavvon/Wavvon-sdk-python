@@ -25,8 +25,8 @@ class UpdateHubBody:
         require_approval (bool | Unset):
         min_security_level (int | Unset):
         max_channel_depth (int | Unset):
-        spoken_languages (list[str] | Unset):
-        default_invite_role_id (str | Unset):
+        spoken_languages (list[str] | None | Unset): An empty array clears them; absent or null keeps them.
+        default_invite_role_id (None | str | Unset): An empty string clears the setting; null leaves it as it is.
         timezone (str | Unset):
         birthdays_enabled (bool | Unset):
         afk_channel_id (str | Unset):
@@ -38,7 +38,8 @@ class UpdateHubBody:
             /hub/settings`; in `PATCH /hub` the object replaces all four, and a field left out or 0 clears it.
         landing_image (str | Unset): Invite landing image as a base64 data: URL, at most 1 MB decoded, re-encoded by the
             hub. Empty clears it. 413 when too large, 400 when not an image.
-        landing_colors (list[str] | Unset): Two colours for the invite landing; an empty array clears them.
+        landing_colors (list[str] | None | Unset): Two colours for the invite landing; an empty array clears them,
+            absent or null keeps them.
         max_attachments_per_message (int | Unset): 1 to 25, default 10. That message is refused.
         attachments_cap_bytes (int | Unset): 64 MB to 10 TB, default 10 GB. Whole blobs, orphans first and then least
             recently linked (banners excepted), expire; the upload succeeds. Never per member.
@@ -55,6 +56,8 @@ class UpdateHubBody:
             are evicted; a send is never refused.
         stickers_per_pack (int | Unset): 1 to 500, default 60
         sticker_packs_per_hub (int | Unset): 1 to 200, default 20
+        recovery_admin_text (str | Unset): How the admins decide as a recovery guardian, at most 1000 characters; empty
+            clears it. Capability `recovery.admin.guardiantext`.
         stickers_orphan_gc_days (int | Unset): 1 to 365, default 30
         stickers_export (bool | Unset): Default true. Off: GET /federation/stickers/{sha256} answers 403.
     """
@@ -65,8 +68,8 @@ class UpdateHubBody:
     require_approval: bool | Unset = UNSET
     min_security_level: int | Unset = UNSET
     max_channel_depth: int | Unset = UNSET
-    spoken_languages: list[str] | Unset = UNSET
-    default_invite_role_id: str | Unset = UNSET
+    spoken_languages: list[str] | None | Unset = UNSET
+    default_invite_role_id: None | str | Unset = UNSET
     timezone: str | Unset = UNSET
     birthdays_enabled: bool | Unset = UNSET
     afk_channel_id: str | Unset = UNSET
@@ -75,7 +78,7 @@ class UpdateHubBody:
     max_upload_bytes: int | Unset = UNSET
     stream_limits: StreamLimits | Unset = UNSET
     landing_image: str | Unset = UNSET
-    landing_colors: list[str] | Unset = UNSET
+    landing_colors: list[str] | None | Unset = UNSET
     max_attachments_per_message: int | Unset = UNSET
     attachments_cap_bytes: int | Unset = UNSET
     attachments_warn_percent: int | Unset = UNSET
@@ -88,6 +91,7 @@ class UpdateHubBody:
     stickers_copies_cap_bytes: int | Unset = UNSET
     stickers_per_pack: int | Unset = UNSET
     sticker_packs_per_hub: int | Unset = UNSET
+    recovery_admin_text: str | Unset = UNSET
     stickers_orphan_gc_days: int | Unset = UNSET
     stickers_export: bool | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
@@ -105,11 +109,20 @@ class UpdateHubBody:
 
         max_channel_depth = self.max_channel_depth
 
-        spoken_languages: list[str] | Unset = UNSET
-        if not isinstance(self.spoken_languages, Unset):
+        spoken_languages: list[str] | None | Unset
+        if isinstance(self.spoken_languages, Unset):
+            spoken_languages = UNSET
+        elif isinstance(self.spoken_languages, list):
             spoken_languages = self.spoken_languages
 
-        default_invite_role_id = self.default_invite_role_id
+        else:
+            spoken_languages = self.spoken_languages
+
+        default_invite_role_id: None | str | Unset
+        if isinstance(self.default_invite_role_id, Unset):
+            default_invite_role_id = UNSET
+        else:
+            default_invite_role_id = self.default_invite_role_id
 
         timezone = self.timezone
 
@@ -129,8 +142,13 @@ class UpdateHubBody:
 
         landing_image = self.landing_image
 
-        landing_colors: list[str] | Unset = UNSET
-        if not isinstance(self.landing_colors, Unset):
+        landing_colors: list[str] | None | Unset
+        if isinstance(self.landing_colors, Unset):
+            landing_colors = UNSET
+        elif isinstance(self.landing_colors, list):
+            landing_colors = self.landing_colors
+
+        else:
             landing_colors = self.landing_colors
 
         max_attachments_per_message = self.max_attachments_per_message
@@ -156,6 +174,8 @@ class UpdateHubBody:
         stickers_per_pack = self.stickers_per_pack
 
         sticker_packs_per_hub = self.sticker_packs_per_hub
+
+        recovery_admin_text = self.recovery_admin_text
 
         stickers_orphan_gc_days = self.stickers_orphan_gc_days
 
@@ -222,6 +242,8 @@ class UpdateHubBody:
             field_dict["stickers_per_pack"] = stickers_per_pack
         if sticker_packs_per_hub is not UNSET:
             field_dict["sticker_packs_per_hub"] = sticker_packs_per_hub
+        if recovery_admin_text is not UNSET:
+            field_dict["recovery_admin_text"] = recovery_admin_text
         if stickers_orphan_gc_days is not UNSET:
             field_dict["stickers_orphan_gc_days"] = stickers_orphan_gc_days
         if stickers_export is not UNSET:
@@ -246,9 +268,33 @@ class UpdateHubBody:
 
         max_channel_depth = d.pop("max_channel_depth", UNSET)
 
-        spoken_languages = cast(list[str], d.pop("spoken_languages", UNSET))
+        def _parse_spoken_languages(data: object) -> list[str] | None | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            try:
+                if not isinstance(data, list):
+                    raise TypeError()
+                spoken_languages_type_0 = cast(list[str], data)
 
-        default_invite_role_id = d.pop("default_invite_role_id", UNSET)
+                return spoken_languages_type_0
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            return cast(list[str] | None | Unset, data)
+
+        spoken_languages = _parse_spoken_languages(d.pop("spoken_languages", UNSET))
+
+        def _parse_default_invite_role_id(data: object) -> None | str | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(None | str | Unset, data)
+
+        default_invite_role_id = _parse_default_invite_role_id(
+            d.pop("default_invite_role_id", UNSET)
+        )
 
         timezone = d.pop("timezone", UNSET)
 
@@ -271,7 +317,22 @@ class UpdateHubBody:
 
         landing_image = d.pop("landing_image", UNSET)
 
-        landing_colors = cast(list[str], d.pop("landing_colors", UNSET))
+        def _parse_landing_colors(data: object) -> list[str] | None | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            try:
+                if not isinstance(data, list):
+                    raise TypeError()
+                landing_colors_type_0 = cast(list[str], data)
+
+                return landing_colors_type_0
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            return cast(list[str] | None | Unset, data)
+
+        landing_colors = _parse_landing_colors(d.pop("landing_colors", UNSET))
 
         max_attachments_per_message = d.pop("max_attachments_per_message", UNSET)
 
@@ -296,6 +357,8 @@ class UpdateHubBody:
         stickers_per_pack = d.pop("stickers_per_pack", UNSET)
 
         sticker_packs_per_hub = d.pop("sticker_packs_per_hub", UNSET)
+
+        recovery_admin_text = d.pop("recovery_admin_text", UNSET)
 
         stickers_orphan_gc_days = d.pop("stickers_orphan_gc_days", UNSET)
 
@@ -331,6 +394,7 @@ class UpdateHubBody:
             stickers_copies_cap_bytes=stickers_copies_cap_bytes,
             stickers_per_pack=stickers_per_pack,
             sticker_packs_per_hub=sticker_packs_per_hub,
+            recovery_admin_text=recovery_admin_text,
             stickers_orphan_gc_days=stickers_orphan_gc_days,
             stickers_export=stickers_export,
         )

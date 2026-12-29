@@ -9,7 +9,6 @@ from attrs import field as _attrs_field
 from ..models.reindex_admin_search_response_202_status import (
     ReindexAdminSearchResponse202Status,
 )
-from ..types import UNSET, Unset
 
 T = TypeVar("T", bound="ReindexAdminSearchResponse202")
 
@@ -18,34 +17,29 @@ T = TypeVar("T", bound="ReindexAdminSearchResponse202")
 class ReindexAdminSearchResponse202:
     """
     Attributes:
-        status (ReindexAdminSearchResponse202Status | Unset):
+        status (ReindexAdminSearchResponse202Status):
     """
 
-    status: ReindexAdminSearchResponse202Status | Unset = UNSET
+    status: ReindexAdminSearchResponse202Status
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
-        status: str | Unset = UNSET
-        if not isinstance(self.status, Unset):
-            status = self.status.value
+        status = self.status.value
 
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
-        field_dict.update({})
-        if status is not UNSET:
-            field_dict["status"] = status
+        field_dict.update(
+            {
+                "status": status,
+            }
+        )
 
         return field_dict
 
     @classmethod
     def from_dict(cls, src_dict: Mapping[str, Any]) -> Self:
         d = dict(src_dict)
-        _status = d.pop("status", UNSET)
-        status: ReindexAdminSearchResponse202Status | Unset
-        if isinstance(_status, Unset):
-            status = UNSET
-        else:
-            status = ReindexAdminSearchResponse202Status(_status)
+        status = ReindexAdminSearchResponse202Status(d.pop("status"))
 
         reindex_admin_search_response_202 = cls(
             status=status,

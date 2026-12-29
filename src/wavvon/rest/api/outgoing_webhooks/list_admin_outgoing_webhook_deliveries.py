@@ -6,9 +6,7 @@ import httpx
 
 from ... import errors
 from ...client import AuthenticatedClient, Client
-from ...models.list_admin_outgoing_webhook_deliveries_response_200_item import (
-    ListAdminOutgoingWebhookDeliveriesResponse200Item,
-)
+from ...models.webhook_delivery import WebhookDelivery
 from ...types import UNSET, Response, Unset
 
 
@@ -46,16 +44,12 @@ def _get_kwargs(
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> list[ListAdminOutgoingWebhookDeliveriesResponse200Item] | None:
+) -> list[WebhookDelivery] | None:
     if response.status_code == 200:
         response_200 = []
         _response_200 = response.json()
         for response_200_item_data in _response_200:
-            response_200_item = (
-                ListAdminOutgoingWebhookDeliveriesResponse200Item.from_dict(
-                    response_200_item_data
-                )
-            )
+            response_200_item = WebhookDelivery.from_dict(response_200_item_data)
 
             response_200.append(response_200_item)
 
@@ -69,7 +63,7 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Response[list[ListAdminOutgoingWebhookDeliveriesResponse200Item]]:
+) -> Response[list[WebhookDelivery]]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -86,7 +80,7 @@ def sync_detailed(
     cursor: str | Unset = UNSET,
     event_type: str | Unset = UNSET,
     success: bool | Unset = UNSET,
-) -> Response[list[ListAdminOutgoingWebhookDeliveriesResponse200Item]]:
+) -> Response[list[WebhookDelivery]]:
     """List recent delivery attempts for an outgoing webhook (admin)
 
     Args:
@@ -101,7 +95,7 @@ def sync_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[list[ListAdminOutgoingWebhookDeliveriesResponse200Item]]
+        Response[list[WebhookDelivery]]
     """
 
     kwargs = _get_kwargs(
@@ -127,7 +121,7 @@ def sync(
     cursor: str | Unset = UNSET,
     event_type: str | Unset = UNSET,
     success: bool | Unset = UNSET,
-) -> list[ListAdminOutgoingWebhookDeliveriesResponse200Item] | None:
+) -> list[WebhookDelivery] | None:
     """List recent delivery attempts for an outgoing webhook (admin)
 
     Args:
@@ -142,7 +136,7 @@ def sync(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        list[ListAdminOutgoingWebhookDeliveriesResponse200Item]
+        list[WebhookDelivery]
     """
 
     return sync_detailed(
@@ -163,7 +157,7 @@ async def asyncio_detailed(
     cursor: str | Unset = UNSET,
     event_type: str | Unset = UNSET,
     success: bool | Unset = UNSET,
-) -> Response[list[ListAdminOutgoingWebhookDeliveriesResponse200Item]]:
+) -> Response[list[WebhookDelivery]]:
     """List recent delivery attempts for an outgoing webhook (admin)
 
     Args:
@@ -178,7 +172,7 @@ async def asyncio_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[list[ListAdminOutgoingWebhookDeliveriesResponse200Item]]
+        Response[list[WebhookDelivery]]
     """
 
     kwargs = _get_kwargs(
@@ -202,7 +196,7 @@ async def asyncio(
     cursor: str | Unset = UNSET,
     event_type: str | Unset = UNSET,
     success: bool | Unset = UNSET,
-) -> list[ListAdminOutgoingWebhookDeliveriesResponse200Item] | None:
+) -> list[WebhookDelivery] | None:
     """List recent delivery attempts for an outgoing webhook (admin)
 
     Args:
@@ -217,7 +211,7 @@ async def asyncio(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        list[ListAdminOutgoingWebhookDeliveriesResponse200Item]
+        list[WebhookDelivery]
     """
 
     return (

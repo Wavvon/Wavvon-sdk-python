@@ -7,21 +7,29 @@ import httpx
 from ... import errors
 from ...client import AuthenticatedClient, Client
 from ...models.rsvp_event_body import RsvpEventBody
-from ...types import Response
+from ...types import UNSET, Response, Unset
 
 
 def _get_kwargs(
     event_id: str,
     *,
     body: RsvpEventBody,
+    channel_id: str | Unset = UNSET,
 ) -> dict[str, Any]:
     headers: dict[str, Any] = {}
+
+    params: dict[str, Any] = {}
+
+    params["channel_id"] = channel_id
+
+    params = {k: v for k, v in params.items() if v is not UNSET and v is not None}
 
     _kwargs: dict[str, Any] = {
         "method": "post",
         "url": "/events/{event_id}/rsvp".format(
             event_id=quote(str(event_id), safe=""),
         ),
+        "params": params,
     }
 
     _kwargs["json"] = body.to_dict()
@@ -60,11 +68,13 @@ def sync_detailed(
     *,
     client: AuthenticatedClient | Client,
     body: RsvpEventBody,
+    channel_id: str | Unset = UNSET,
 ) -> Response[Any]:
     """RSVP to an event (upserts the caller's status)
 
     Args:
         event_id (str):
+        channel_id (str | Unset):
         body (RsvpEventBody):
 
     Raises:
@@ -78,6 +88,7 @@ def sync_detailed(
     kwargs = _get_kwargs(
         event_id=event_id,
         body=body,
+        channel_id=channel_id,
     )
 
     response = client.get_httpx_client().request(
@@ -92,11 +103,13 @@ async def asyncio_detailed(
     *,
     client: AuthenticatedClient | Client,
     body: RsvpEventBody,
+    channel_id: str | Unset = UNSET,
 ) -> Response[Any]:
     """RSVP to an event (upserts the caller's status)
 
     Args:
         event_id (str):
+        channel_id (str | Unset):
         body (RsvpEventBody):
 
     Raises:
@@ -110,6 +123,7 @@ async def asyncio_detailed(
     kwargs = _get_kwargs(
         event_id=event_id,
         body=body,
+        channel_id=channel_id,
     )
 
     response = await client.get_async_httpx_client().request(**kwargs)

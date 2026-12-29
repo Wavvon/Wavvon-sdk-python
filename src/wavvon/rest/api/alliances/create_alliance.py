@@ -1,5 +1,5 @@
 from http import HTTPStatus
-from typing import Any
+from typing import Any, cast
 
 import httpx
 
@@ -31,11 +31,15 @@ def _get_kwargs(
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> AllianceInfo | None:
+) -> AllianceInfo | Any | None:
     if response.status_code == 201:
         response_201 = AllianceInfo.from_dict(response.json())
 
         return response_201
+
+    if response.status_code == 400:
+        response_400 = cast(Any, None)
+        return response_400
 
     if client.raise_on_unexpected_status:
         raise errors.UnexpectedStatus(response.status_code, response.content)
@@ -45,7 +49,7 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Response[AllianceInfo]:
+) -> Response[AllianceInfo | Any]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -58,7 +62,7 @@ def sync_detailed(
     *,
     client: AuthenticatedClient | Client,
     body: CreateAllianceBody,
-) -> Response[AllianceInfo]:
+) -> Response[AllianceInfo | Any]:
     """Create an alliance (manage_hub)
 
     Args:
@@ -69,7 +73,7 @@ def sync_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[AllianceInfo]
+        Response[AllianceInfo | Any]
     """
 
     kwargs = _get_kwargs(
@@ -87,7 +91,7 @@ def sync(
     *,
     client: AuthenticatedClient | Client,
     body: CreateAllianceBody,
-) -> AllianceInfo | None:
+) -> AllianceInfo | Any | None:
     """Create an alliance (manage_hub)
 
     Args:
@@ -98,7 +102,7 @@ def sync(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        AllianceInfo
+        AllianceInfo | Any
     """
 
     return sync_detailed(
@@ -111,7 +115,7 @@ async def asyncio_detailed(
     *,
     client: AuthenticatedClient | Client,
     body: CreateAllianceBody,
-) -> Response[AllianceInfo]:
+) -> Response[AllianceInfo | Any]:
     """Create an alliance (manage_hub)
 
     Args:
@@ -122,7 +126,7 @@ async def asyncio_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[AllianceInfo]
+        Response[AllianceInfo | Any]
     """
 
     kwargs = _get_kwargs(
@@ -138,7 +142,7 @@ async def asyncio(
     *,
     client: AuthenticatedClient | Client,
     body: CreateAllianceBody,
-) -> AllianceInfo | None:
+) -> AllianceInfo | Any | None:
     """Create an alliance (manage_hub)
 
     Args:
@@ -149,7 +153,7 @@ async def asyncio(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        AllianceInfo
+        AllianceInfo | Any
     """
 
     return (

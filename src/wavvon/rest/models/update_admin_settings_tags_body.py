@@ -9,8 +9,8 @@ from attrs import field as _attrs_field
 from ..types import UNSET, Unset
 
 if TYPE_CHECKING:
-    from ..models.update_admin_settings_tags_body_emoji import (
-        UpdateAdminSettingsTagsBodyEmoji,
+    from ..models.update_admin_settings_tags_body_emoji_type_0 import (
+        UpdateAdminSettingsTagsBodyEmojiType0,
     )
 
 
@@ -23,22 +23,30 @@ class UpdateAdminSettingsTagsBody:
     Attributes:
         tags (list[str]):
         nsfw (bool | Unset):
-        emoji (UpdateAdminSettingsTagsBodyEmoji | Unset):
+        emoji (None | Unset | UpdateAdminSettingsTagsBodyEmojiType0):
     """
 
     tags: list[str]
     nsfw: bool | Unset = UNSET
-    emoji: UpdateAdminSettingsTagsBodyEmoji | Unset = UNSET
+    emoji: None | Unset | UpdateAdminSettingsTagsBodyEmojiType0 = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
+        from ..models.update_admin_settings_tags_body_emoji_type_0 import (
+            UpdateAdminSettingsTagsBodyEmojiType0,
+        )
+
         tags = self.tags
 
         nsfw = self.nsfw
 
-        emoji: dict[str, Any] | Unset = UNSET
-        if not isinstance(self.emoji, Unset):
+        emoji: dict[str, Any] | None | Unset
+        if isinstance(self.emoji, Unset):
+            emoji = UNSET
+        elif isinstance(self.emoji, UpdateAdminSettingsTagsBodyEmojiType0):
             emoji = self.emoji.to_dict()
+        else:
+            emoji = self.emoji
 
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
@@ -56,8 +64,8 @@ class UpdateAdminSettingsTagsBody:
 
     @classmethod
     def from_dict(cls, src_dict: Mapping[str, Any]) -> Self:
-        from ..models.update_admin_settings_tags_body_emoji import (
-            UpdateAdminSettingsTagsBodyEmoji,
+        from ..models.update_admin_settings_tags_body_emoji_type_0 import (
+            UpdateAdminSettingsTagsBodyEmojiType0,
         )
 
         d = dict(src_dict)
@@ -65,12 +73,24 @@ class UpdateAdminSettingsTagsBody:
 
         nsfw = d.pop("nsfw", UNSET)
 
-        _emoji = d.pop("emoji", UNSET)
-        emoji: UpdateAdminSettingsTagsBodyEmoji | Unset
-        if isinstance(_emoji, Unset):
-            emoji = UNSET
-        else:
-            emoji = UpdateAdminSettingsTagsBodyEmoji.from_dict(_emoji)
+        def _parse_emoji(
+            data: object,
+        ) -> None | Unset | UpdateAdminSettingsTagsBodyEmojiType0:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            try:
+                if not isinstance(data, dict):
+                    raise TypeError()
+                emoji_type_0 = UpdateAdminSettingsTagsBodyEmojiType0.from_dict(data)
+
+                return emoji_type_0
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            return cast(None | Unset | UpdateAdminSettingsTagsBodyEmojiType0, data)
+
+        emoji = _parse_emoji(d.pop("emoji", UNSET))
 
         update_admin_settings_tags_body = cls(
             tags=tags,

@@ -1,11 +1,12 @@
 from http import HTTPStatus
-from typing import Any
+from typing import Any, cast
 from urllib.parse import quote
 
 import httpx
 
 from ... import errors
 from ...client import AuthenticatedClient, Client
+from ...models.role_permissions import RolePermissions
 from ...models.set_channel_permission_body import SetChannelPermissionBody
 from ...types import Response
 
@@ -36,15 +37,19 @@ def _get_kwargs(
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Any | None:
+) -> Any | RolePermissions | None:
     if response.status_code == 200:
-        return None
+        response_200 = RolePermissions.from_dict(response.json())
+
+        return response_200
 
     if response.status_code == 400:
-        return None
+        response_400 = cast(Any, None)
+        return response_400
 
     if response.status_code == 403:
-        return None
+        response_403 = cast(Any, None)
+        return response_403
 
     if client.raise_on_unexpected_status:
         raise errors.UnexpectedStatus(response.status_code, response.content)
@@ -54,7 +59,7 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Response[Any]:
+) -> Response[Any | RolePermissions]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -69,7 +74,7 @@ def sync_detailed(
     *,
     client: AuthenticatedClient | Client,
     body: SetChannelPermissionBody,
-) -> Response[Any]:
+) -> Response[Any | RolePermissions]:
     """Replace a role's permission overwrites on a channel (manage_roles)
 
      Cannot grant `admin` via an overwrite, cannot edit a role at or above the caller's own priority, and
@@ -88,7 +93,7 @@ def sync_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[Any]
+        Response[Any | RolePermissions]
     """
 
     kwargs = _get_kwargs(
@@ -104,13 +109,13 @@ def sync_detailed(
     return _build_response(client=client, response=response)
 
 
-async def asyncio_detailed(
+def sync(
     channel_id: str,
     role_id: str,
     *,
     client: AuthenticatedClient | Client,
     body: SetChannelPermissionBody,
-) -> Response[Any]:
+) -> Any | RolePermissions | None:
     """Replace a role's permission overwrites on a channel (manage_roles)
 
      Cannot grant `admin` via an overwrite, cannot edit a role at or above the caller's own priority, and
@@ -129,7 +134,43 @@ async def asyncio_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[Any]
+        Any | RolePermissions
+    """
+
+    return sync_detailed(
+        channel_id=channel_id,
+        role_id=role_id,
+        client=client,
+        body=body,
+    ).parsed
+
+
+async def asyncio_detailed(
+    channel_id: str,
+    role_id: str,
+    *,
+    client: AuthenticatedClient | Client,
+    body: SetChannelPermissionBody,
+) -> Response[Any | RolePermissions]:
+    """Replace a role's permission overwrites on a channel (manage_roles)
+
+     Cannot grant `admin` via an overwrite, cannot edit a role at or above the caller's own priority, and
+    can only allow permissions the caller effectively holds on the channel. `role_id` may also be an
+    alliance role id or the base role of an alliance (`alleati-{alliance_id}`): then only channel-scoped
+    permissions may be named, and never `moderation.ban.temporary` or `moderation.ban.permanent`; a hub-
+    scoped permission is refused with 400.
+
+    Args:
+        channel_id (str):
+        role_id (str):
+        body (SetChannelPermissionBody):
+
+    Raises:
+        errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
+        httpx.TimeoutException: If the request takes longer than Client.timeout.
+
+    Returns:
+        Response[Any | RolePermissions]
     """
 
     kwargs = _get_kwargs(
@@ -141,3 +182,41 @@ async def asyncio_detailed(
     response = await client.get_async_httpx_client().request(**kwargs)
 
     return _build_response(client=client, response=response)
+
+
+async def asyncio(
+    channel_id: str,
+    role_id: str,
+    *,
+    client: AuthenticatedClient | Client,
+    body: SetChannelPermissionBody,
+) -> Any | RolePermissions | None:
+    """Replace a role's permission overwrites on a channel (manage_roles)
+
+     Cannot grant `admin` via an overwrite, cannot edit a role at or above the caller's own priority, and
+    can only allow permissions the caller effectively holds on the channel. `role_id` may also be an
+    alliance role id or the base role of an alliance (`alleati-{alliance_id}`): then only channel-scoped
+    permissions may be named, and never `moderation.ban.temporary` or `moderation.ban.permanent`; a hub-
+    scoped permission is refused with 400.
+
+    Args:
+        channel_id (str):
+        role_id (str):
+        body (SetChannelPermissionBody):
+
+    Raises:
+        errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
+        httpx.TimeoutException: If the request takes longer than Client.timeout.
+
+    Returns:
+        Any | RolePermissions
+    """
+
+    return (
+        await asyncio_detailed(
+            channel_id=channel_id,
+            role_id=role_id,
+            client=client,
+            body=body,
+        )
+    ).parsed

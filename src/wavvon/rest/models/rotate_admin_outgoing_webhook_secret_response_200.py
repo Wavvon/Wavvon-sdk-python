@@ -6,8 +6,6 @@ from typing import Any, Self, TypeVar
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
-from ..types import UNSET, Unset
-
 T = TypeVar("T", bound="RotateAdminOutgoingWebhookSecretResponse200")
 
 
@@ -15,10 +13,10 @@ T = TypeVar("T", bound="RotateAdminOutgoingWebhookSecretResponse200")
 class RotateAdminOutgoingWebhookSecretResponse200:
     """
     Attributes:
-        secret (str | Unset): Shown once. Never persisted or returned again.
+        secret (str): Shown once. Never persisted or returned again.
     """
 
-    secret: str | Unset = UNSET
+    secret: str
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -26,16 +24,18 @@ class RotateAdminOutgoingWebhookSecretResponse200:
 
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
-        field_dict.update({})
-        if secret is not UNSET:
-            field_dict["secret"] = secret
+        field_dict.update(
+            {
+                "secret": secret,
+            }
+        )
 
         return field_dict
 
     @classmethod
     def from_dict(cls, src_dict: Mapping[str, Any]) -> Self:
         d = dict(src_dict)
-        secret = d.pop("secret", UNSET)
+        secret = d.pop("secret")
 
         rotate_admin_outgoing_webhook_secret_response_200 = cls(
             secret=secret,

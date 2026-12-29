@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import Any, Self, TypeVar
+from typing import Any, Self, TypeVar, cast
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
@@ -17,13 +17,13 @@ class CreateAdminWebhookBody:
     Attributes:
         channel_id (str):
         display_name (str):
-        avatar_url (str | Unset):
+        avatar_url (None | str | Unset):
         rate_limit (int | Unset):  Default: 5.
     """
 
     channel_id: str
     display_name: str
-    avatar_url: str | Unset = UNSET
+    avatar_url: None | str | Unset = UNSET
     rate_limit: int | Unset = 5
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
@@ -32,7 +32,11 @@ class CreateAdminWebhookBody:
 
         display_name = self.display_name
 
-        avatar_url = self.avatar_url
+        avatar_url: None | str | Unset
+        if isinstance(self.avatar_url, Unset):
+            avatar_url = UNSET
+        else:
+            avatar_url = self.avatar_url
 
         rate_limit = self.rate_limit
 
@@ -58,7 +62,14 @@ class CreateAdminWebhookBody:
 
         display_name = d.pop("display_name")
 
-        avatar_url = d.pop("avatar_url", UNSET)
+        def _parse_avatar_url(data: object) -> None | str | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(None | str | Unset, data)
+
+        avatar_url = _parse_avatar_url(d.pop("avatar_url", UNSET))
 
         rate_limit = d.pop("rate_limit", UNSET)
 

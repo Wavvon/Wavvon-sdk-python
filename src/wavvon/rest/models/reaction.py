@@ -6,8 +6,6 @@ from typing import Any, Self, TypeVar
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
-from ..types import UNSET, Unset
-
 T = TypeVar("T", bound="Reaction")
 
 
@@ -15,14 +13,14 @@ T = TypeVar("T", bound="Reaction")
 class Reaction:
     """
     Attributes:
-        emoji (str | Unset):
-        count (int | Unset):
-        me (bool | Unset):
+        emoji (str):
+        count (int):
+        me (bool):
     """
 
-    emoji: str | Unset = UNSET
-    count: int | Unset = UNSET
-    me: bool | Unset = UNSET
+    emoji: str
+    count: int
+    me: bool
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -34,24 +32,24 @@ class Reaction:
 
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
-        field_dict.update({})
-        if emoji is not UNSET:
-            field_dict["emoji"] = emoji
-        if count is not UNSET:
-            field_dict["count"] = count
-        if me is not UNSET:
-            field_dict["me"] = me
+        field_dict.update(
+            {
+                "emoji": emoji,
+                "count": count,
+                "me": me,
+            }
+        )
 
         return field_dict
 
     @classmethod
     def from_dict(cls, src_dict: Mapping[str, Any]) -> Self:
         d = dict(src_dict)
-        emoji = d.pop("emoji", UNSET)
+        emoji = d.pop("emoji")
 
-        count = d.pop("count", UNSET)
+        count = d.pop("count")
 
-        me = d.pop("me", UNSET)
+        me = d.pop("me")
 
         reaction = cls(
             emoji=emoji,

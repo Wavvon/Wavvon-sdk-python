@@ -39,7 +39,7 @@ from wavvon import WavvonClient, create_dispatch_handler, to_asgi
 async def main() -> None:
     async with WavvonClient(
         "https://hub.example",
-        seed=os.environ["WAVVON_SEED"],  # 32-byte Ed25519 seed, hex. Never sent anywhere.
+        seed=os.environ["WAVVON_SEED"],  # a bare 32-byte Ed25519 key, hex. Never sent anywhere.
         invite_code=os.environ.get("WAVVON_INVITE"),  # only needed the first time, on an invite-only hub
     ) as client:
         info = await client.info()
@@ -87,6 +87,8 @@ channels = ok(await list_channels.asyncio_detailed(client=client.rest))
 | Piece | Entry point |
 |---|---|
 | Login (challenge, sign, verify) that renews itself | `WavvonClient`, `authenticate`, `identity_from_seed` |
+| Program identity under a control chain, its key file | `create_program_identity`, `load_identity`, `ControlledIdentity` |
+| Control chains, pins and recovery evidence checked here | `verify_control_chain`, `compare_chains`, `ControlPin`, `verify_recovery_evidence` |
 | Every REST route, typed from `openapi.yaml` | `wavvon.rest.api.*` with `client=client.rest`; `ok()` |
 | Retry with backoff on 429, 5xx, timeouts | built into `client.rest`; `fetch_with_retry` |
 | Capability checks | `client.has_capability`, `client.require_capability` |
@@ -103,30 +105,96 @@ channels = ok(await list_channels.asyncio_detailed(client=client.rest))
 WebhookResponse` function, so it fits any framework; `to_asgi` wraps it for
 uvicorn, hypercorn, Starlette or FastAPI.
 
+## Program identity
+
+A bare key (`seed=`) signs in as itself and is enough for slash commands,
+webhooks and the socket. Devices, E2E DMs and voice keys need an identity
+([identity-control.md](https://github.com/Wavvon/Wavvon-docs/blob/main/docs/identity-control.md)):
+
+```python
+from pathlib import Path
+from wavvon import WavvonClient, create_program_identity, load_identity
+
+path = Path("bot.identity-keys.json")
+if path.exists():
+    ident = load_identity(path.read_text())
+else:
+    ident = create_program_identity("my bot")
+    path.write_text(ident.key_file_json())  # holds private keys: keep it private, back it up
+
+async with WavvonClient("https://hub.example", identity=ident) as client:
+    await client.login()  # the hub seats the identity id, from the cert and the control chain
+    await client.devices().publish_home_hubs(["https://hub.example"])  # once: nothing names one for you
+```
+
+`create_program_identity` makes a random genesis key that signs record 0 of a
+control chain and is then dropped (its public half is the identity id), a
+controller key and this device's subkey, certified by the controller. A
+program is a one-device identity: it is its own master, it links no other
+device and it has no recovery, so losing the key file loses the identity. The
+file is the `wavvon.identity-keys` v1 format the TypeScript and Go SDKs use.
+Every login sends the cert and the chain; everything the program signs for
+its identity (cert, home hub list, idle limits, retirements, revocations) is
+a v2 record signed in the chain's current era.
+
+Nothing names a home hub automatically: until the program calls
+`publish_home_hubs`, publishing a device and sending an encrypted DM raise
+`NoHomeHubError`. Joining voice needs no home hub: the device record travels
+inline in the join. Each hub in the list must have met the identity
+(sign in there once); the SDK writes the chain there, then the signed list.
+
 ## End-to-end encrypted DMs
 
 ```python
-await client.publish_dh_key()  # once per hub; without it nobody can encrypt to you
+devices = client.devices()
+await devices.start()  # publish this install's device, report use now and every 24 hours
 dms = client.dms()
-conv = await dms.create_conversation(peer_pubkey)
-await dms.send_text(conv.id, "hello")  # double ratchet
+conv = await dms.create_conversation(peer_identity_id)
+await dms.send_text(conv.id, "hello")  # to every device of both sides
+# With `id=` (a UUID you keep), sending again after a lost answer stores nothing twice.
 for m in await dms.poll(conv.id):  # call it when a `dm` event arrives
     print(m.sender, m.content.content if m.error is None else m.error)
+await devices.handle_event(ev)  # every socket event: dm_devices_changed and identity_control_changed refresh a list
 ```
 
-Direct messages are 1:1 only. `send` uses the double-ratchet envelope; reads
-accept both it and the older static one. Nothing is ever sent in the clear because
-encryption failed: a peer without a key raises `RecipientHasNoKeyError`, a
-changed key raises `DhKeyChangedError` until you call `accept_dh_key`, and
-plaintext is the separate `send_plaintext`. DH pins and ratchet sessions
-live in a `StateStore` (in memory by default): pass `store=` to
-`WavvonClient` to keep them across restarts, since losing ratchet state makes
-those conversations unreadable. Design: [sdk-dm.md](https://github.com/Wavvon/Wavvon-docs/blob/main/docs/sdk-dm.md).
+Direct messages are 1:1 only, and every linked device reads and writes every
+conversation ([multi-device-dms.md](https://github.com/Wavvon/Wavvon-docs/blob/main/docs/multi-device-dms.md)).
+Each install has its own random X25519 device key, published in a record
+signed by the device subkey with its cert, on every home hub the program
+named. A message is sealed once (envelope v3) and its key wrapped for every
+device of the peer and every other device of the program; a hub that answers
+`devices_changed` gets it sealed again.
+
+Device lists are verified here against the identity's control chain, so a
+hub can hide a device but never add one. Each chain is pinned (identity id,
+sequence, head hash) on first use and never goes back: a chain below the pin
+is a `ControlBehind` notice and changes nothing, a transfer or a recovery
+past it is an `IdentityChanged` notice (a recovery's evidence is checked
+here, guardian proofs and the hub's vouch included), and two transfers off
+one head raise `IdentityConflictError` for the whole conversation until
+`accept_identity_head`. A new device of a pinned identity is a `DeviceAdded`
+notice (`devices.on_event`), and a known device whose key changed is left out
+alone until `accept_device_key`. As the master, the program can set a
+linked device's idle limit (`set_idle_days`) and unlink one (`unlink`), for
+example one its home hubs detached (`DeviceList.detached`); the SDK signs
+nothing on its own. A device that was detached raises `DeviceDetachedError`
+and keeps its key until the program calls `retire()`; a master then
+publishes a new one on its next `start`. Nothing is ever sent in
+the clear because encryption failed: a peer with no device raises
+`RecipientHasNoDevicesError`, and plaintext is the separate `send_plaintext`
+(signed by the device subkey, with its cert).
+
+The device key, the pins, the ratchet sessions and the plaintext already
+read live in a `StateStore` (in memory by default). A ratchet spends a
+message key on its first read, so read and sent plaintext is kept there
+(`_kept.py`). Pass `store=` to `WavvonClient` to keep them across restarts:
+losing the store makes a new device and leaves older messages unreadable.
+Design: [sdk-dm.md](https://github.com/Wavvon/Wavvon-docs/blob/main/docs/sdk-dm.md).
 
 ## Voice
 
 ```python
-voice = await client.join_voice(channel_id)  # publishes the DH key, joins, opens the audio session
+voice = await client.join_voice(channel_id)  # publishes the device key, joins, opens the audio session
 await voice.send_opus(packet)  # one 20 ms Opus packet, paced to real time
 async for ev in voice:  # Audio, Roster, Speaking, Zones, Position, ...
     if isinstance(ev, Audio):
@@ -136,7 +204,9 @@ await voice.leave()
 
 Same wire as the desktop and web clients: signalling on the chat socket, audio
 on a WebRTC data channel (`aiortc`; the hub must advertise `voice.webrtc`), every packet sealed with a per-sender key
-wrapped to each listener's DH key. `send_opus` refuses anything but exactly
+wrapped to the device each listener joined with, after its record is checked
+against the control chain it joined with (the hub must advertise
+`voice.devicekeys` too). `send_opus` refuses anything but exactly
 20 ms and holds each packet to its slot, so a file read faster than real time
 is not flooded into the relay. `set_position` is coalesced to one update per
 50 ms, `set_muted` and `set_deafened` are local, `Rejoining` and
@@ -159,8 +229,9 @@ advertise raises `UnsupportedByHubError`.
 | Paging `GET /users`, `/conversations/{id}/messages`, `/admin/reports` | `list.cursor` |
 | Paging bans, mutes, invites, pending, conversations, pins, polls | `list.cursor.lists` |
 | `ping` / `pong` over the socket | `ws.ping` |
-| `join_voice` | `channels.voice` |
-| Signed plaintext DMs (`send_plaintext`) | `dms.plaintext.v2` |
+| `join_voice` | `channels.voice`, `voice.webrtc`, `voice.devicekeys` |
+| Devices (`start`, `ensure_published`) and encrypted DMs (`send`) | `identity.control`, `dms.devices` |
+| Signed plaintext DMs (`send_plaintext`) | `dms.plaintext.v2`; with a program identity also `dms.plaintext.signercert` |
 
 Login, REST, the socket and polling need no capability.
 
@@ -179,14 +250,19 @@ Login, REST, the socket and polling need no capability.
   If the gap is older than the hub keeps (72 hours) you get
   `replay_unavailable`. Register the app profile before `connect()`: the hub
   only pushes and replays events on a socket opened by a registered app.
-- **The seed stays with you.** No call sends a seed or private key anywhere.
+- **Keys stay with you.** No call sends a seed, a key file or any private key anywhere.
+- **Nothing is chosen for you.** No home hub is named, no conversation unblocked
+  and no changed key accepted without a call from the program.
 
 ## Conformance
 
 Every signed byte sequence is checked against the shared wire vectors in
 Wavvon-server (`crates/identity/wire-vectors.json`): the auth challenge, the
-Ed25519 dispatch signature, and the outgoing-webhook HKDF + HMAC. CI reads them
-from Wavvon-server at commit `78ff4aab3ba905ef4480d02d47f24d63762cc697`.
+Ed25519 dispatch signature, the outgoing-webhook HKDF + HMAC, the control
+chain (genesis, transfer, recovery with its evidence), the v2 identity
+records, the recovery policy, request, proofs and vouch, WebAuthn (ES256,
+RS256, EdDSA), the DM envelope and the voice keys. CI reads them from
+Wavvon-server at commit `48515bd9caf5e8c8004719c4bba6d8015bedab33`.
 
 The REST client was generated from Wavvon-docs at the commit in
 [src/wavvon/rest/SPEC_COMMIT](src/wavvon/rest/SPEC_COMMIT).

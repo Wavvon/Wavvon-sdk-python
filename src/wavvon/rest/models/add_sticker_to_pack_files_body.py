@@ -18,7 +18,7 @@ class AddStickerToPackFilesBody:
     """
     Attributes:
         file (File):
-        name (str | Unset):
+        name (str | Unset): Cut to 32 characters by the hub.
     """
 
     file: File

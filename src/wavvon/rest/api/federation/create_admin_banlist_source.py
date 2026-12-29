@@ -5,10 +5,8 @@ import httpx
 
 from ... import errors
 from ...client import AuthenticatedClient, Client
+from ...models.banlist_source import BanlistSource
 from ...models.create_admin_banlist_source_body import CreateAdminBanlistSourceBody
-from ...models.create_admin_banlist_source_response_201 import (
-    CreateAdminBanlistSourceResponse201,
-)
 from ...types import Response
 
 
@@ -33,9 +31,9 @@ def _get_kwargs(
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> CreateAdminBanlistSourceResponse201 | None:
+) -> BanlistSource | None:
     if response.status_code == 201:
-        response_201 = CreateAdminBanlistSourceResponse201.from_dict(response.json())
+        response_201 = BanlistSource.from_dict(response.json())
 
         return response_201
 
@@ -47,7 +45,7 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Response[CreateAdminBanlistSourceResponse201]:
+) -> Response[BanlistSource]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -60,7 +58,7 @@ def sync_detailed(
     *,
     client: AuthenticatedClient | Client,
     body: CreateAdminBanlistSourceBody,
-) -> Response[CreateAdminBanlistSourceResponse201]:
+) -> Response[BanlistSource]:
     """Add a ban list source and trigger an immediate sync (admin)
 
     Args:
@@ -71,7 +69,7 @@ def sync_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[CreateAdminBanlistSourceResponse201]
+        Response[BanlistSource]
     """
 
     kwargs = _get_kwargs(
@@ -89,7 +87,7 @@ def sync(
     *,
     client: AuthenticatedClient | Client,
     body: CreateAdminBanlistSourceBody,
-) -> CreateAdminBanlistSourceResponse201 | None:
+) -> BanlistSource | None:
     """Add a ban list source and trigger an immediate sync (admin)
 
     Args:
@@ -100,7 +98,7 @@ def sync(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        CreateAdminBanlistSourceResponse201
+        BanlistSource
     """
 
     return sync_detailed(
@@ -113,7 +111,7 @@ async def asyncio_detailed(
     *,
     client: AuthenticatedClient | Client,
     body: CreateAdminBanlistSourceBody,
-) -> Response[CreateAdminBanlistSourceResponse201]:
+) -> Response[BanlistSource]:
     """Add a ban list source and trigger an immediate sync (admin)
 
     Args:
@@ -124,7 +122,7 @@ async def asyncio_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[CreateAdminBanlistSourceResponse201]
+        Response[BanlistSource]
     """
 
     kwargs = _get_kwargs(
@@ -140,7 +138,7 @@ async def asyncio(
     *,
     client: AuthenticatedClient | Client,
     body: CreateAdminBanlistSourceBody,
-) -> CreateAdminBanlistSourceResponse201 | None:
+) -> BanlistSource | None:
     """Add a ban list source and trigger an immediate sync (admin)
 
     Args:
@@ -151,7 +149,7 @@ async def asyncio(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        CreateAdminBanlistSourceResponse201
+        BanlistSource
     """
 
     return (

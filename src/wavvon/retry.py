@@ -40,6 +40,13 @@ def is_transient_status(status: int) -> bool:
     return status == 429 or status >= 500
 
 
+def repeats_after_loss(method: str) -> bool:
+    """Whether a request may be sent again after a 5xx, a timeout or a transport
+    error: POST and PATCH are repeated only after a 429, which the hub sends
+    before doing anything."""
+    return method.upper() not in ("POST", "PATCH")
+
+
 def backoff_delay(
     attempt: int, opts: RetryOptions | None = None, random: Callable[[], float] = _random.random
 ) -> float:
@@ -54,6 +61,7 @@ async def fetch_with_retry(
     *,
     sleep: Callable[[float], Awaitable[None]] = asyncio.sleep,
     random: Callable[[], float] = _random.random,
+    repeat_after_loss: bool = True,
 ) -> httpx.Response:
     """Runs `attempt` until it yields a non-transient response. The hub sends no
     Retry-After, so the wait is capped exponential backoff with jitter. When the
@@ -62,7 +70,10 @@ async def fetch_with_retry(
 
     `attempt` may make several requests (login does) and return whichever
     response decides the outcome. Only transport errors and timeouts are
-    retried; any other exception propagates."""
+    retried; any other exception propagates. With `repeat_after_loss` false
+    (POST and PATCH, which may already have been applied when the answer is
+    lost) only a 429 is retried: a 5xx, a timeout or a transport error raises
+    HubUnavailableError at once."""
     o = opts or RetryOptions()
     n = 0
     last_status: int | None = None
@@ -80,6 +91,11 @@ async def fetch_with_retry(
         except (TimeoutError, httpx.TransportError) as e:
             error = e
         last_status, last_error = status, error
+        if not repeat_after_loss and status != 429:
+            lost = f"hub answered {status}" if status is not None else "no answer from the hub"
+            raise HubUnavailableError(
+                f"{lost}; the request is not repeated because it may already have been applied", status
+            ) from error
         if n >= o.max_attempts:
             break
         delay = backoff_delay(n, o, random)

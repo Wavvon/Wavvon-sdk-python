@@ -6,9 +6,7 @@ import httpx
 from ... import errors
 from ...client import AuthenticatedClient, Client
 from ...models.create_soundboard_sound_body import CreateSoundboardSoundBody
-from ...models.create_soundboard_sound_response_201 import (
-    CreateSoundboardSoundResponse201,
-)
+from ...models.soundboard_clip import SoundboardClip
 from ...types import UNSET, Response, Unset
 
 
@@ -34,9 +32,9 @@ def _get_kwargs(
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Any | CreateSoundboardSoundResponse201 | None:
+) -> Any | SoundboardClip | None:
     if response.status_code == 201:
-        response_201 = CreateSoundboardSoundResponse201.from_dict(response.json())
+        response_201 = SoundboardClip.from_dict(response.json())
 
         return response_201
 
@@ -52,7 +50,7 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Response[Any | CreateSoundboardSoundResponse201]:
+) -> Response[Any | SoundboardClip]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -65,7 +63,7 @@ def sync_detailed(
     *,
     client: AuthenticatedClient | Client,
     body: CreateSoundboardSoundBody | Unset = UNSET,
-) -> Response[Any | CreateSoundboardSoundResponse201]:
+) -> Response[Any | SoundboardClip]:
     """Upload a soundboard clip (manage_soundboard)
 
      Multipart upload: `name` (text), optional `emoji` (text), `audio` (Opus-in-Ogg file). The duration
@@ -80,7 +78,7 @@ def sync_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[Any | CreateSoundboardSoundResponse201]
+        Response[Any | SoundboardClip]
     """
 
     kwargs = _get_kwargs(
@@ -98,7 +96,7 @@ def sync(
     *,
     client: AuthenticatedClient | Client,
     body: CreateSoundboardSoundBody | Unset = UNSET,
-) -> Any | CreateSoundboardSoundResponse201 | None:
+) -> Any | SoundboardClip | None:
     """Upload a soundboard clip (manage_soundboard)
 
      Multipart upload: `name` (text), optional `emoji` (text), `audio` (Opus-in-Ogg file). The duration
@@ -113,7 +111,7 @@ def sync(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Any | CreateSoundboardSoundResponse201
+        Any | SoundboardClip
     """
 
     return sync_detailed(
@@ -126,7 +124,7 @@ async def asyncio_detailed(
     *,
     client: AuthenticatedClient | Client,
     body: CreateSoundboardSoundBody | Unset = UNSET,
-) -> Response[Any | CreateSoundboardSoundResponse201]:
+) -> Response[Any | SoundboardClip]:
     """Upload a soundboard clip (manage_soundboard)
 
      Multipart upload: `name` (text), optional `emoji` (text), `audio` (Opus-in-Ogg file). The duration
@@ -141,7 +139,7 @@ async def asyncio_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[Any | CreateSoundboardSoundResponse201]
+        Response[Any | SoundboardClip]
     """
 
     kwargs = _get_kwargs(
@@ -157,7 +155,7 @@ async def asyncio(
     *,
     client: AuthenticatedClient | Client,
     body: CreateSoundboardSoundBody | Unset = UNSET,
-) -> Any | CreateSoundboardSoundResponse201 | None:
+) -> Any | SoundboardClip | None:
     """Upload a soundboard clip (manage_soundboard)
 
      Multipart upload: `name` (text), optional `emoji` (text), `audio` (Opus-in-Ogg file). The duration
@@ -172,7 +170,7 @@ async def asyncio(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Any | CreateSoundboardSoundResponse201
+        Any | SoundboardClip
     """
 
     return (

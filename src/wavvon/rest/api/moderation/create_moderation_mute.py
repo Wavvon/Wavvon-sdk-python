@@ -1,11 +1,12 @@
 from http import HTTPStatus
-from typing import Any
+from typing import Any, cast
 
 import httpx
 
 from ... import errors
 from ...client import AuthenticatedClient, Client
 from ...models.create_moderation_mute_body import CreateModerationMuteBody
+from ...models.mute import Mute
 from ...types import Response
 
 
@@ -30,9 +31,23 @@ def _get_kwargs(
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Any | None:
+) -> Any | Mute | None:
     if response.status_code == 201:
-        return None
+        response_201 = Mute.from_dict(response.json())
+
+        return response_201
+
+    if response.status_code == 400:
+        response_400 = cast(Any, None)
+        return response_400
+
+    if response.status_code == 403:
+        response_403 = cast(Any, None)
+        return response_403
+
+    if response.status_code == 404:
+        response_404 = cast(Any, None)
+        return response_404
 
     if client.raise_on_unexpected_status:
         raise errors.UnexpectedStatus(response.status_code, response.content)
@@ -42,7 +57,7 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Response[Any]:
+) -> Response[Any | Mute]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -55,8 +70,11 @@ def sync_detailed(
     *,
     client: AuthenticatedClient | Client,
     body: CreateModerationMuteBody,
-) -> Response[Any]:
+) -> Response[Any | Mute]:
     """Mute a user (manage_users)
+
+     The caller's permission is checked before the target is looked up; keys are compared in lowercase
+    hex.
 
     Args:
         body (CreateModerationMuteBody):
@@ -66,7 +84,7 @@ def sync_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[Any]
+        Response[Any | Mute]
     """
 
     kwargs = _get_kwargs(
@@ -80,12 +98,15 @@ def sync_detailed(
     return _build_response(client=client, response=response)
 
 
-async def asyncio_detailed(
+def sync(
     *,
     client: AuthenticatedClient | Client,
     body: CreateModerationMuteBody,
-) -> Response[Any]:
+) -> Any | Mute | None:
     """Mute a user (manage_users)
+
+     The caller's permission is checked before the target is looked up; keys are compared in lowercase
+    hex.
 
     Args:
         body (CreateModerationMuteBody):
@@ -95,7 +116,34 @@ async def asyncio_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[Any]
+        Any | Mute
+    """
+
+    return sync_detailed(
+        client=client,
+        body=body,
+    ).parsed
+
+
+async def asyncio_detailed(
+    *,
+    client: AuthenticatedClient | Client,
+    body: CreateModerationMuteBody,
+) -> Response[Any | Mute]:
+    """Mute a user (manage_users)
+
+     The caller's permission is checked before the target is looked up; keys are compared in lowercase
+    hex.
+
+    Args:
+        body (CreateModerationMuteBody):
+
+    Raises:
+        errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
+        httpx.TimeoutException: If the request takes longer than Client.timeout.
+
+    Returns:
+        Response[Any | Mute]
     """
 
     kwargs = _get_kwargs(
@@ -105,3 +153,32 @@ async def asyncio_detailed(
     response = await client.get_async_httpx_client().request(**kwargs)
 
     return _build_response(client=client, response=response)
+
+
+async def asyncio(
+    *,
+    client: AuthenticatedClient | Client,
+    body: CreateModerationMuteBody,
+) -> Any | Mute | None:
+    """Mute a user (manage_users)
+
+     The caller's permission is checked before the target is looked up; keys are compared in lowercase
+    hex.
+
+    Args:
+        body (CreateModerationMuteBody):
+
+    Raises:
+        errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
+        httpx.TimeoutException: If the request takes longer than Client.timeout.
+
+    Returns:
+        Any | Mute
+    """
+
+    return (
+        await asyncio_detailed(
+            client=client,
+            body=body,
+        )
+    ).parsed

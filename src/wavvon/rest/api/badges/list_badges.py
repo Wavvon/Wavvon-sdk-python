@@ -5,7 +5,7 @@ import httpx
 
 from ... import errors
 from ...client import AuthenticatedClient, Client
-from ...models.list_badges_response_200_item import ListBadgesResponse200Item
+from ...models.held_badge import HeldBadge
 from ...types import Response
 
 
@@ -21,14 +21,12 @@ def _get_kwargs() -> dict[str, Any]:
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> list[ListBadgesResponse200Item] | None:
+) -> list[HeldBadge] | None:
     if response.status_code == 200:
         response_200 = []
         _response_200 = response.json()
         for response_200_item_data in _response_200:
-            response_200_item = ListBadgesResponse200Item.from_dict(
-                response_200_item_data
-            )
+            response_200_item = HeldBadge.from_dict(response_200_item_data)
 
             response_200.append(response_200_item)
 
@@ -42,7 +40,7 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Response[list[ListBadgesResponse200Item]]:
+) -> Response[list[HeldBadge]]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -54,7 +52,7 @@ def _build_response(
 def sync_detailed(
     *,
     client: AuthenticatedClient | Client,
-) -> Response[list[ListBadgesResponse200Item]]:
+) -> Response[list[HeldBadge]]:
     """List badges this hub holds (admin)
 
     Raises:
@@ -62,7 +60,7 @@ def sync_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[list[ListBadgesResponse200Item]]
+        Response[list[HeldBadge]]
     """
 
     kwargs = _get_kwargs()
@@ -77,7 +75,7 @@ def sync_detailed(
 def sync(
     *,
     client: AuthenticatedClient | Client,
-) -> list[ListBadgesResponse200Item] | None:
+) -> list[HeldBadge] | None:
     """List badges this hub holds (admin)
 
     Raises:
@@ -85,7 +83,7 @@ def sync(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        list[ListBadgesResponse200Item]
+        list[HeldBadge]
     """
 
     return sync_detailed(
@@ -96,7 +94,7 @@ def sync(
 async def asyncio_detailed(
     *,
     client: AuthenticatedClient | Client,
-) -> Response[list[ListBadgesResponse200Item]]:
+) -> Response[list[HeldBadge]]:
     """List badges this hub holds (admin)
 
     Raises:
@@ -104,7 +102,7 @@ async def asyncio_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[list[ListBadgesResponse200Item]]
+        Response[list[HeldBadge]]
     """
 
     kwargs = _get_kwargs()
@@ -117,7 +115,7 @@ async def asyncio_detailed(
 async def asyncio(
     *,
     client: AuthenticatedClient | Client,
-) -> list[ListBadgesResponse200Item] | None:
+) -> list[HeldBadge] | None:
     """List badges this hub holds (admin)
 
     Raises:
@@ -125,7 +123,7 @@ async def asyncio(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        list[ListBadgesResponse200Item]
+        list[HeldBadge]
     """
 
     return (

@@ -6,9 +6,7 @@ import httpx
 
 from ... import errors
 from ...client import AuthenticatedClient, Client
-from ...models.search_channel_posts_response_200_item import (
-    SearchChannelPostsResponse200Item,
-)
+from ...models.post_search_hit import PostSearchHit
 from ...types import UNSET, Response, Unset
 
 
@@ -43,14 +41,12 @@ def _get_kwargs(
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> list[SearchChannelPostsResponse200Item] | None:
+) -> list[PostSearchHit] | None:
     if response.status_code == 200:
         response_200 = []
         _response_200 = response.json()
         for response_200_item_data in _response_200:
-            response_200_item = SearchChannelPostsResponse200Item.from_dict(
-                response_200_item_data
-            )
+            response_200_item = PostSearchHit.from_dict(response_200_item_data)
 
             response_200.append(response_200_item)
 
@@ -64,7 +60,7 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Response[list[SearchChannelPostsResponse200Item]]:
+) -> Response[list[PostSearchHit]]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -80,7 +76,7 @@ def sync_detailed(
     q: str,
     cursor: str | Unset = UNSET,
     limit: int | Unset = 50,
-) -> Response[list[SearchChannelPostsResponse200Item]]:
+) -> Response[list[PostSearchHit]]:
     """Full-text search within a forum channel
 
     Args:
@@ -94,7 +90,7 @@ def sync_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[list[SearchChannelPostsResponse200Item]]
+        Response[list[PostSearchHit]]
     """
 
     kwargs = _get_kwargs(
@@ -118,7 +114,7 @@ def sync(
     q: str,
     cursor: str | Unset = UNSET,
     limit: int | Unset = 50,
-) -> list[SearchChannelPostsResponse200Item] | None:
+) -> list[PostSearchHit] | None:
     """Full-text search within a forum channel
 
     Args:
@@ -132,7 +128,7 @@ def sync(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        list[SearchChannelPostsResponse200Item]
+        list[PostSearchHit]
     """
 
     return sync_detailed(
@@ -151,7 +147,7 @@ async def asyncio_detailed(
     q: str,
     cursor: str | Unset = UNSET,
     limit: int | Unset = 50,
-) -> Response[list[SearchChannelPostsResponse200Item]]:
+) -> Response[list[PostSearchHit]]:
     """Full-text search within a forum channel
 
     Args:
@@ -165,7 +161,7 @@ async def asyncio_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[list[SearchChannelPostsResponse200Item]]
+        Response[list[PostSearchHit]]
     """
 
     kwargs = _get_kwargs(
@@ -187,7 +183,7 @@ async def asyncio(
     q: str,
     cursor: str | Unset = UNSET,
     limit: int | Unset = 50,
-) -> list[SearchChannelPostsResponse200Item] | None:
+) -> list[PostSearchHit] | None:
     """Full-text search within a forum channel
 
     Args:
@@ -201,7 +197,7 @@ async def asyncio(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        list[SearchChannelPostsResponse200Item]
+        list[PostSearchHit]
     """
 
     return (

@@ -4,17 +4,17 @@ import asyncio
 import json
 import re
 from collections.abc import Callable, Mapping, Sequence
+from dataclasses import replace
 from typing import TYPE_CHECKING, Any, Literal, NotRequired, TypedDict, TypeVar, cast
 from urllib.parse import quote
 
 import attrs
 import httpx
 
-from . import dhkey
-from ._crypto import x25519_pub
 from .auth import Identity, Session, authenticate, identity_from_seed
+from .devices import Devices
 from .dm import Dms
-from .errors import HubError, ReplayUnavailableError, UnsupportedByHubError, WavvonError
+from .errors import HubError, ReplayUnavailableError, UnsupportedByHubError
 from .events import EventStream, HubEvent, WebSocketConnect
 from .rest.api.apps import (
     list_me_events,
@@ -31,7 +31,7 @@ from .rest.models.set_me_app_commands_body import SetMeAppCommandsBody
 from .rest.models.set_me_app_profile_body import SetMeAppProfileBody
 from .rest.models.set_me_app_subscriptions_body import SetMeAppSubscriptionsBody
 from .rest.types import UNSET, Response
-from .retry import RetryOptions, fetch_with_retry
+from .retry import RetryOptions, fetch_with_retry, repeats_after_loss
 from .store import MemoryStore, StateStore
 
 if TYPE_CHECKING:
@@ -81,6 +81,7 @@ class HubInfo(TypedDict, total=False):
     canonical_url: str
     invite_only: bool
     farm_url: str | None
+    now: int
 
 
 class _AuthedTransport(httpx.AsyncBaseTransport):
@@ -103,7 +104,9 @@ class _AuthedTransport(httpx.AsyncBaseTransport):
                 await res.aread()
                 return res
 
-            return await fetch_with_retry(attempt, self._client._retry)
+            return await fetch_with_retry(
+                attempt, self._client._retry, repeat_after_loss=repeats_after_loss(request.method)
+            )
 
         session = await self._client.login()
         res = await send(session.token)
@@ -134,11 +137,15 @@ class WavvonClient:
     generated REST client (`rest`), capability checks, app registration and
     the event stream. Use as `async with WavvonClient(...) as client:`.
 
-    `seed` is a 32-byte Ed25519 seed (hex or bytes) and is never sent
-    anywhere; pass `identity` instead to sign elsewhere. `invite_code` admits
-    the program on an invite_only hub. `certifications` are presented at every
-    login (see `authenticate`). `transport` and `ws_connect` are seams
-    for tests and custom networking."""
+    `identity` is a program identity (`create_program_identity`,
+    `load_identity`): it signs in as its identity id and can hold devices,
+    E2E DMs and voice keys. `seed` is a bare 32-byte Ed25519 key (hex or
+    bytes) that signs in as itself and has none of those. Neither is ever
+    sent anywhere. `invite_code` admits the program on an invite_only hub.
+    `certifications` are presented at every login (see `authenticate`).
+    `device_label` names this install's device record (default: the
+    identity's device label). `transport` and `ws_connect` are seams for
+    tests and custom networking."""
 
     def __init__(
         self,
@@ -152,6 +159,7 @@ class WavvonClient:
         transport: httpx.AsyncBaseTransport | None = None,
         ws_connect: WebSocketConnect | None = None,
         store: StateStore | None = None,
+        device_label: str = "",
     ) -> None:
         self.hub_url = hub_url.rstrip("/")
         if identity is not None:
@@ -163,8 +171,11 @@ class WavvonClient:
         self._invite_code = invite_code
         self._certifications = certifications
         self.store: StateStore = store or MemoryStore()
-        """DH pins, DM ratchet sessions and group chains. In memory by default; pass
-        `store` to keep them across restarts."""
+        """This install's device key, the pins, the DM ratchet sessions and the
+        plaintext already read. In memory by default; pass `store` to keep them
+        across restarts."""
+        self.device_label = device_label
+        self._devices: Devices | None = None
         self._dms: Dms | None = None
         self._retry = retry
         self._transport = transport or httpx.AsyncHTTPTransport()
@@ -303,17 +314,7 @@ class WavvonClient:
         body = SetMeAppSubscriptionsBody(subscriptions=items)
         ok(await set_me_app_subscriptions.asyncio_detailed(client=self.rest, body=body))
 
-    # ---- E2E: DH key, DMs ----
-
-    def _dh_secret(self) -> bytes:
-        fn = getattr(self.identity, "dh_secret", None)
-        if fn is None:
-            raise WavvonError("DMs and voice need an identity that can derive the DH key; build it with a seed")
-        return cast(bytes, fn())
-
-    def dh_public_key_hex(self) -> str:
-        """The X25519 public key peers wrap voice keys and DMs to (vector master_dh_pubkey)."""
-        return x25519_pub(self._dh_secret()).hex()
+    # ---- E2E: devices, DMs ----
 
     async def json_call(
         self, method: str, path: str, *, params: Mapping[str, Any] | None = None, json: Any = None
@@ -326,36 +327,43 @@ class WavvonClient:
             raise HubError(res.status_code, res.text)
         return res.json() if res.content else None
 
-    async def publish_dh_key(self) -> bool:
-        """Publishes this program's DH key on this hub, once per hub. Without it
-        nobody can wrap a voice key or encrypt a DM to the program, and the
-        program cannot unwrap theirs. False when the hub already held this key."""
-        return await dhkey.publish_dh_key(self)
+    async def hub_call(self, hub: str, method: str, path: str, *, json: Any = None, quick: bool = False) -> Any:
+        """One unauthenticated request to any hub (a home hub of this program or
+        of a peer), with the same retry rules; `quick` gives up after two
+        attempts. A 2xx answer is returned decoded (None when empty); a 4xx
+        other than 429 is HubError."""
+        retry = self._retry or RetryOptions()
+        if quick:
+            retry = replace(retry, max_attempts=min(retry.max_attempts, 2))
+        url = hub.rstrip("/") + path
 
-    async def peer_dh_key(self, pubkey: str) -> bytes:
-        """A peer's verified, pinned DH key. The first key seen is pinned; a
-        different validly signed one is DhKeyChangedError and is not used. A 404
-        is RecipientHasNoKeyError; 429, 5xx and timeouts are retried and surface
-        as HubUnavailableError, never as either."""
-        return await dhkey.peer_dh_key(self, pubkey)
+        async def attempt() -> httpx.Response:
+            return await self._plain.request(method, url, json=json)
 
-    async def accept_dh_key(self, pubkey: str) -> None:
-        """Re-pins what the hub now holds for `pubkey`, after the program checked a
-        changed key. When to call it is the program's policy."""
-        await dhkey.accept_dh_key(self, pubkey)
+        res = await fetch_with_retry(attempt, retry)
+        if res.status_code >= 300:
+            raise HubError(res.status_code, res.text)
+        return res.json() if res.content else None
 
     async def join_voice(
         self, channel_id: str, *, pcm: bool = False, music: bool = False, bitrate: int | None = None
     ) -> Voice:
-        """Joins a voice channel: publishes the DH key, joins the room and opens the
-        audio session (see `wavvon.voice`)."""
+        """Joins a voice channel: publishes the device key, joins the room with
+        the device record and opens the audio session (see `wavvon.voice`)."""
         from .voice import Voice
 
         return await Voice.join(self, channel_id, pcm=pcm, music=music, bitrate=bitrate)
 
+    def devices(self) -> Devices:
+        """This install's device layer; the same object every time. Call
+        `start()` on connect and hand every socket event to `handle_event`."""
+        if self._devices is None:
+            self._devices = Devices(self)
+        return self._devices
+
     def dms(self) -> Dms:
-        """This client's E2E DMs; the same object every time, its sessions and
-        caches are shared. Publish the DH key first."""
+        """This client's E2E DMs, sealing with `devices()`; the same object
+        every time, its sessions and caches are shared."""
         if self._dms is None:
             self._dms = Dms(self)
         return self._dms

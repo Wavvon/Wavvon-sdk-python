@@ -6,19 +6,28 @@ import httpx
 
 from ... import errors
 from ...client import AuthenticatedClient, Client
-from ...models.get_poll_response_200 import GetPollResponse200
-from ...types import Response
+from ...models.poll_detail import PollDetail
+from ...types import UNSET, Response, Unset
 
 
 def _get_kwargs(
     poll_id: str,
+    *,
+    channel_id: str | Unset = UNSET,
 ) -> dict[str, Any]:
+
+    params: dict[str, Any] = {}
+
+    params["channel_id"] = channel_id
+
+    params = {k: v for k, v in params.items() if v is not UNSET and v is not None}
 
     _kwargs: dict[str, Any] = {
         "method": "get",
         "url": "/polls/{poll_id}".format(
             poll_id=quote(str(poll_id), safe=""),
         ),
+        "params": params,
     }
 
     return _kwargs
@@ -26,9 +35,9 @@ def _get_kwargs(
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> GetPollResponse200 | None:
+) -> PollDetail | None:
     if response.status_code == 200:
-        response_200 = GetPollResponse200.from_dict(response.json())
+        response_200 = PollDetail.from_dict(response.json())
 
         return response_200
 
@@ -40,7 +49,7 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Response[GetPollResponse200]:
+) -> Response[PollDetail]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -53,22 +62,25 @@ def sync_detailed(
     poll_id: str,
     *,
     client: AuthenticatedClient | Client,
-) -> Response[GetPollResponse200]:
+    channel_id: str | Unset = UNSET,
+) -> Response[PollDetail]:
     """Get a poll with vote totals and the caller's vote
 
     Args:
         poll_id (str):
+        channel_id (str | Unset):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[GetPollResponse200]
+        Response[PollDetail]
     """
 
     kwargs = _get_kwargs(
         poll_id=poll_id,
+        channel_id=channel_id,
     )
 
     response = client.get_httpx_client().request(
@@ -82,23 +94,26 @@ def sync(
     poll_id: str,
     *,
     client: AuthenticatedClient | Client,
-) -> GetPollResponse200 | None:
+    channel_id: str | Unset = UNSET,
+) -> PollDetail | None:
     """Get a poll with vote totals and the caller's vote
 
     Args:
         poll_id (str):
+        channel_id (str | Unset):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        GetPollResponse200
+        PollDetail
     """
 
     return sync_detailed(
         poll_id=poll_id,
         client=client,
+        channel_id=channel_id,
     ).parsed
 
 
@@ -106,22 +121,25 @@ async def asyncio_detailed(
     poll_id: str,
     *,
     client: AuthenticatedClient | Client,
-) -> Response[GetPollResponse200]:
+    channel_id: str | Unset = UNSET,
+) -> Response[PollDetail]:
     """Get a poll with vote totals and the caller's vote
 
     Args:
         poll_id (str):
+        channel_id (str | Unset):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[GetPollResponse200]
+        Response[PollDetail]
     """
 
     kwargs = _get_kwargs(
         poll_id=poll_id,
+        channel_id=channel_id,
     )
 
     response = await client.get_async_httpx_client().request(**kwargs)
@@ -133,23 +151,26 @@ async def asyncio(
     poll_id: str,
     *,
     client: AuthenticatedClient | Client,
-) -> GetPollResponse200 | None:
+    channel_id: str | Unset = UNSET,
+) -> PollDetail | None:
     """Get a poll with vote totals and the caller's vote
 
     Args:
         poll_id (str):
+        channel_id (str | Unset):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        GetPollResponse200
+        PollDetail
     """
 
     return (
         await asyncio_detailed(
             poll_id=poll_id,
             client=client,
+            channel_id=channel_id,
         )
     ).parsed

@@ -6,7 +6,7 @@ import httpx
 
 from ... import errors
 from ...client import AuthenticatedClient, Client
-from ...models.get_join_invite_response_200 import GetJoinInviteResponse200
+from ...models.invite_preview import InvitePreview
 from ...types import Response
 
 
@@ -26,9 +26,9 @@ def _get_kwargs(
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Any | GetJoinInviteResponse200 | None:
+) -> Any | InvitePreview | None:
     if response.status_code == 200:
-        response_200 = GetJoinInviteResponse200.from_dict(response.json())
+        response_200 = InvitePreview.from_dict(response.json())
 
         return response_200
 
@@ -48,7 +48,7 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Response[Any | GetJoinInviteResponse200]:
+) -> Response[Any | InvitePreview]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -61,8 +61,14 @@ def sync_detailed(
     code: str,
     *,
     client: AuthenticatedClient | Client,
-) -> Response[Any | GetJoinInviteResponse200]:
+) -> Response[Any | InvitePreview]:
     """Preview an invite (public)
+
+     A caller that does not accept HTML gets the preview below. A browser gets the hub's own page
+    instead: the hosted web client straight away when the hub hosts one and the admin lists no other
+    client (or with `?client=hosted`), otherwise an "Open with..." page listing the hosted client and
+    the entries of `GET /invite-clients`, or the hub's address when there is nothing to list. A retired
+    code is 404 either way.
 
     Args:
         code (str):
@@ -72,7 +78,7 @@ def sync_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[Any | GetJoinInviteResponse200]
+        Response[Any | InvitePreview]
     """
 
     kwargs = _get_kwargs(
@@ -90,8 +96,14 @@ def sync(
     code: str,
     *,
     client: AuthenticatedClient | Client,
-) -> Any | GetJoinInviteResponse200 | None:
+) -> Any | InvitePreview | None:
     """Preview an invite (public)
+
+     A caller that does not accept HTML gets the preview below. A browser gets the hub's own page
+    instead: the hosted web client straight away when the hub hosts one and the admin lists no other
+    client (or with `?client=hosted`), otherwise an "Open with..." page listing the hosted client and
+    the entries of `GET /invite-clients`, or the hub's address when there is nothing to list. A retired
+    code is 404 either way.
 
     Args:
         code (str):
@@ -101,7 +113,7 @@ def sync(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Any | GetJoinInviteResponse200
+        Any | InvitePreview
     """
 
     return sync_detailed(
@@ -114,8 +126,14 @@ async def asyncio_detailed(
     code: str,
     *,
     client: AuthenticatedClient | Client,
-) -> Response[Any | GetJoinInviteResponse200]:
+) -> Response[Any | InvitePreview]:
     """Preview an invite (public)
+
+     A caller that does not accept HTML gets the preview below. A browser gets the hub's own page
+    instead: the hosted web client straight away when the hub hosts one and the admin lists no other
+    client (or with `?client=hosted`), otherwise an "Open with..." page listing the hosted client and
+    the entries of `GET /invite-clients`, or the hub's address when there is nothing to list. A retired
+    code is 404 either way.
 
     Args:
         code (str):
@@ -125,7 +143,7 @@ async def asyncio_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[Any | GetJoinInviteResponse200]
+        Response[Any | InvitePreview]
     """
 
     kwargs = _get_kwargs(
@@ -141,8 +159,14 @@ async def asyncio(
     code: str,
     *,
     client: AuthenticatedClient | Client,
-) -> Any | GetJoinInviteResponse200 | None:
+) -> Any | InvitePreview | None:
     """Preview an invite (public)
+
+     A caller that does not accept HTML gets the preview below. A browser gets the hub's own page
+    instead: the hosted web client straight away when the hub hosts one and the admin lists no other
+    client (or with `?client=hosted`), otherwise an "Open with..." page listing the hosted client and
+    the entries of `GET /invite-clients`, or the hub's address when there is nothing to list. A retired
+    code is 404 either way.
 
     Args:
         code (str):
@@ -152,7 +176,7 @@ async def asyncio(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Any | GetJoinInviteResponse200
+        Any | InvitePreview
     """
 
     return (

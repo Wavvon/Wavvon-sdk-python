@@ -6,6 +6,7 @@ import httpx
 
 from ... import errors
 from ...client import AuthenticatedClient, Client
+from ...models.channel_voice_mute import ChannelVoiceMute
 from ...models.create_channel_voice_mute_body import CreateChannelVoiceMuteBody
 from ...types import Response
 
@@ -34,9 +35,11 @@ def _get_kwargs(
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Any | None:
+) -> ChannelVoiceMute | None:
     if response.status_code == 201:
-        return None
+        response_201 = ChannelVoiceMute.from_dict(response.json())
+
+        return response_201
 
     if client.raise_on_unexpected_status:
         raise errors.UnexpectedStatus(response.status_code, response.content)
@@ -46,7 +49,7 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Response[Any]:
+) -> Response[ChannelVoiceMute]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -60,7 +63,7 @@ def sync_detailed(
     *,
     client: AuthenticatedClient | Client,
     body: CreateChannelVoiceMuteBody,
-) -> Response[Any]:
+) -> Response[ChannelVoiceMute]:
     """Voice-mute a user in a channel (mute_members)
 
     Args:
@@ -72,7 +75,7 @@ def sync_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[Any]
+        Response[ChannelVoiceMute]
     """
 
     kwargs = _get_kwargs(
@@ -87,12 +90,12 @@ def sync_detailed(
     return _build_response(client=client, response=response)
 
 
-async def asyncio_detailed(
+def sync(
     channel_id: str,
     *,
     client: AuthenticatedClient | Client,
     body: CreateChannelVoiceMuteBody,
-) -> Response[Any]:
+) -> ChannelVoiceMute | None:
     """Voice-mute a user in a channel (mute_members)
 
     Args:
@@ -104,7 +107,34 @@ async def asyncio_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[Any]
+        ChannelVoiceMute
+    """
+
+    return sync_detailed(
+        channel_id=channel_id,
+        client=client,
+        body=body,
+    ).parsed
+
+
+async def asyncio_detailed(
+    channel_id: str,
+    *,
+    client: AuthenticatedClient | Client,
+    body: CreateChannelVoiceMuteBody,
+) -> Response[ChannelVoiceMute]:
+    """Voice-mute a user in a channel (mute_members)
+
+    Args:
+        channel_id (str):
+        body (CreateChannelVoiceMuteBody):
+
+    Raises:
+        errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
+        httpx.TimeoutException: If the request takes longer than Client.timeout.
+
+    Returns:
+        Response[ChannelVoiceMute]
     """
 
     kwargs = _get_kwargs(
@@ -115,3 +145,32 @@ async def asyncio_detailed(
     response = await client.get_async_httpx_client().request(**kwargs)
 
     return _build_response(client=client, response=response)
+
+
+async def asyncio(
+    channel_id: str,
+    *,
+    client: AuthenticatedClient | Client,
+    body: CreateChannelVoiceMuteBody,
+) -> ChannelVoiceMute | None:
+    """Voice-mute a user in a channel (mute_members)
+
+    Args:
+        channel_id (str):
+        body (CreateChannelVoiceMuteBody):
+
+    Raises:
+        errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
+        httpx.TimeoutException: If the request takes longer than Client.timeout.
+
+    Returns:
+        ChannelVoiceMute
+    """
+
+    return (
+        await asyncio_detailed(
+            channel_id=channel_id,
+            client=client,
+            body=body,
+        )
+    ).parsed

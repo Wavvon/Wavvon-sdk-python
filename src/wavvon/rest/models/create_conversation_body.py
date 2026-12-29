@@ -25,7 +25,8 @@ class CreateConversationBody:
     """
     Attributes:
         members (list[str]):
-        member_hubs (CreateConversationBodyMemberHubs | Unset):
+        member_hubs (CreateConversationBodyMemberHubs | Unset): Member key to the URL of the hub where they were met.
+            For a conversation that already exists it only fills in a missing address.
         member_masters (CreateConversationBodyMemberMasters | Unset):
     """
 

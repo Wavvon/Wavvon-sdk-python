@@ -13,7 +13,7 @@ T = TypeVar("T", bound="UpdateSoundboardSettingsBody")
 class UpdateSoundboardSettingsBody:
     """
     Attributes:
-        max_clip_secs (int):
+        max_clip_secs (int): 1 to 60, checked by the hub.
     """
 
     max_clip_secs: int

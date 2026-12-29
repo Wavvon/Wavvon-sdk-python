@@ -6,8 +6,8 @@ import httpx
 
 from ... import errors
 from ...client import AuthenticatedClient, Client
+from ...models.event_slot import EventSlot
 from ...models.update_event_slot_body import UpdateEventSlotBody
-from ...models.update_event_slot_response_200 import UpdateEventSlotResponse200
 from ...types import Response
 
 
@@ -37,9 +37,9 @@ def _get_kwargs(
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Any | UpdateEventSlotResponse200 | None:
+) -> Any | EventSlot | None:
     if response.status_code == 200:
-        response_200 = UpdateEventSlotResponse200.from_dict(response.json())
+        response_200 = EventSlot.from_dict(response.json())
 
         return response_200
 
@@ -55,7 +55,7 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Response[Any | UpdateEventSlotResponse200]:
+) -> Response[Any | EventSlot]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -70,7 +70,7 @@ def sync_detailed(
     *,
     client: AuthenticatedClient | Client,
     body: UpdateEventSlotBody,
-) -> Response[Any | UpdateEventSlotResponse200]:
+) -> Response[Any | EventSlot]:
     """Rename or resize a slot (creator or admin)
 
      Rejects shrinking capacity below the current claim count; demote claimants off the slot first.
@@ -85,7 +85,7 @@ def sync_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[Any | UpdateEventSlotResponse200]
+        Response[Any | EventSlot]
     """
 
     kwargs = _get_kwargs(
@@ -107,7 +107,7 @@ def sync(
     *,
     client: AuthenticatedClient | Client,
     body: UpdateEventSlotBody,
-) -> Any | UpdateEventSlotResponse200 | None:
+) -> Any | EventSlot | None:
     """Rename or resize a slot (creator or admin)
 
      Rejects shrinking capacity below the current claim count; demote claimants off the slot first.
@@ -122,7 +122,7 @@ def sync(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Any | UpdateEventSlotResponse200
+        Any | EventSlot
     """
 
     return sync_detailed(
@@ -139,7 +139,7 @@ async def asyncio_detailed(
     *,
     client: AuthenticatedClient | Client,
     body: UpdateEventSlotBody,
-) -> Response[Any | UpdateEventSlotResponse200]:
+) -> Response[Any | EventSlot]:
     """Rename or resize a slot (creator or admin)
 
      Rejects shrinking capacity below the current claim count; demote claimants off the slot first.
@@ -154,7 +154,7 @@ async def asyncio_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[Any | UpdateEventSlotResponse200]
+        Response[Any | EventSlot]
     """
 
     kwargs = _get_kwargs(
@@ -174,7 +174,7 @@ async def asyncio(
     *,
     client: AuthenticatedClient | Client,
     body: UpdateEventSlotBody,
-) -> Any | UpdateEventSlotResponse200 | None:
+) -> Any | EventSlot | None:
     """Rename or resize a slot (creator or admin)
 
      Rejects shrinking capacity below the current claim count; demote claimants off the slot first.
@@ -189,7 +189,7 @@ async def asyncio(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Any | UpdateEventSlotResponse200
+        Any | EventSlot
     """
 
     return (

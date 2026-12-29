@@ -6,8 +6,11 @@ from typing import Any, Self, TypeVar, cast
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
-from ..models.widget_input_lang import WidgetInputLang
+from ..models.widget_input_align import WidgetInputAlign
+from ..models.widget_input_button_place import WidgetInputButtonPlace
+from ..models.widget_input_density import WidgetInputDensity
 from ..models.widget_input_mode import WidgetInputMode
+from ..models.widget_input_order_item import WidgetInputOrderItem
 from ..models.widget_input_theme import WidgetInputTheme
 from ..types import UNSET, Unset
 
@@ -21,16 +24,24 @@ class WidgetInput:
 
         Attributes:
             mode (WidgetInputMode):
-            name (str | Unset): Required to save; a preview needs none.
+            name (str | Unset): 1 to 64 characters to save (the hub refuses an empty name with 400); a preview takes an
+                empty one.
             show_banner (bool | Unset):  Default: False.
             avatars (bool | Unset):  Default: False.
             max_names (int | Unset):  Default: 10.
             voice_rooms (list[str] | None | Unset): Existing channel ids of this hub.
             invite_code (None | str | Unset): Letters, digits, `-` and `_`, at most 64; empty is none.
-            button_label (None | str | Unset):
+            button_label (None | str | Unset): Trimmed; empty is none.
+            online_label (None | str | Unset): Trimmed; empty is none.
+            more_label (None | str | Unset): Trimmed; empty is none.
             accent (None | str | Unset):
             theme (WidgetInputTheme | Unset):  Default: WidgetInputTheme.LIGHT.
-            lang (WidgetInputLang | Unset):  Default: WidgetInputLang.EN.
+            order (list[WidgetInputOrderItem] | Unset): Capability `hub.widgets.layout`, as are the fields below and the two
+                labels above.
+            align (WidgetInputAlign | Unset):  Default: WidgetInputAlign.LEFT.
+            button_place (WidgetInputButtonPlace | Unset):  Default: WidgetInputButtonPlace.BELOW_COMPACT.
+            density (WidgetInputDensity | Unset):  Default: WidgetInputDensity.NORMAL.
+            note (None | str | Unset): Trimmed; empty is none.
             width (int | Unset):  Default: 320.
             height (int | Unset):  Default: 240.
     """
@@ -43,9 +54,15 @@ class WidgetInput:
     voice_rooms: list[str] | None | Unset = UNSET
     invite_code: None | str | Unset = UNSET
     button_label: None | str | Unset = UNSET
+    online_label: None | str | Unset = UNSET
+    more_label: None | str | Unset = UNSET
     accent: None | str | Unset = UNSET
     theme: WidgetInputTheme | Unset = WidgetInputTheme.LIGHT
-    lang: WidgetInputLang | Unset = WidgetInputLang.EN
+    order: list[WidgetInputOrderItem] | Unset = UNSET
+    align: WidgetInputAlign | Unset = WidgetInputAlign.LEFT
+    button_place: WidgetInputButtonPlace | Unset = WidgetInputButtonPlace.BELOW_COMPACT
+    density: WidgetInputDensity | Unset = WidgetInputDensity.NORMAL
+    note: None | str | Unset = UNSET
     width: int | Unset = 320
     height: int | Unset = 240
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
@@ -82,6 +99,18 @@ class WidgetInput:
         else:
             button_label = self.button_label
 
+        online_label: None | str | Unset
+        if isinstance(self.online_label, Unset):
+            online_label = UNSET
+        else:
+            online_label = self.online_label
+
+        more_label: None | str | Unset
+        if isinstance(self.more_label, Unset):
+            more_label = UNSET
+        else:
+            more_label = self.more_label
+
         accent: None | str | Unset
         if isinstance(self.accent, Unset):
             accent = UNSET
@@ -92,9 +121,30 @@ class WidgetInput:
         if not isinstance(self.theme, Unset):
             theme = self.theme.value
 
-        lang: str | Unset = UNSET
-        if not isinstance(self.lang, Unset):
-            lang = self.lang.value
+        order: list[str] | Unset = UNSET
+        if not isinstance(self.order, Unset):
+            order = []
+            for order_item_data in self.order:
+                order_item = order_item_data.value
+                order.append(order_item)
+
+        align: str | Unset = UNSET
+        if not isinstance(self.align, Unset):
+            align = self.align.value
+
+        button_place: str | Unset = UNSET
+        if not isinstance(self.button_place, Unset):
+            button_place = self.button_place.value
+
+        density: str | Unset = UNSET
+        if not isinstance(self.density, Unset):
+            density = self.density.value
+
+        note: None | str | Unset
+        if isinstance(self.note, Unset):
+            note = UNSET
+        else:
+            note = self.note
 
         width = self.width
 
@@ -121,12 +171,24 @@ class WidgetInput:
             field_dict["invite_code"] = invite_code
         if button_label is not UNSET:
             field_dict["button_label"] = button_label
+        if online_label is not UNSET:
+            field_dict["online_label"] = online_label
+        if more_label is not UNSET:
+            field_dict["more_label"] = more_label
         if accent is not UNSET:
             field_dict["accent"] = accent
         if theme is not UNSET:
             field_dict["theme"] = theme
-        if lang is not UNSET:
-            field_dict["lang"] = lang
+        if order is not UNSET:
+            field_dict["order"] = order
+        if align is not UNSET:
+            field_dict["align"] = align
+        if button_place is not UNSET:
+            field_dict["button_place"] = button_place
+        if density is not UNSET:
+            field_dict["density"] = density
+        if note is not UNSET:
+            field_dict["note"] = note
         if width is not UNSET:
             field_dict["width"] = width
         if height is not UNSET:
@@ -182,6 +244,24 @@ class WidgetInput:
 
         button_label = _parse_button_label(d.pop("button_label", UNSET))
 
+        def _parse_online_label(data: object) -> None | str | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(None | str | Unset, data)
+
+        online_label = _parse_online_label(d.pop("online_label", UNSET))
+
+        def _parse_more_label(data: object) -> None | str | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(None | str | Unset, data)
+
+        more_label = _parse_more_label(d.pop("more_label", UNSET))
+
         def _parse_accent(data: object) -> None | str | Unset:
             if data is None:
                 return data
@@ -198,12 +278,44 @@ class WidgetInput:
         else:
             theme = WidgetInputTheme(_theme)
 
-        _lang = d.pop("lang", UNSET)
-        lang: WidgetInputLang | Unset
-        if isinstance(_lang, Unset):
-            lang = UNSET
+        _order = d.pop("order", UNSET)
+        order: list[WidgetInputOrderItem] | Unset = UNSET
+        if _order is not UNSET:
+            order = []
+            for order_item_data in _order:
+                order_item = WidgetInputOrderItem(order_item_data)
+
+                order.append(order_item)
+
+        _align = d.pop("align", UNSET)
+        align: WidgetInputAlign | Unset
+        if isinstance(_align, Unset):
+            align = UNSET
         else:
-            lang = WidgetInputLang(_lang)
+            align = WidgetInputAlign(_align)
+
+        _button_place = d.pop("button_place", UNSET)
+        button_place: WidgetInputButtonPlace | Unset
+        if isinstance(_button_place, Unset):
+            button_place = UNSET
+        else:
+            button_place = WidgetInputButtonPlace(_button_place)
+
+        _density = d.pop("density", UNSET)
+        density: WidgetInputDensity | Unset
+        if isinstance(_density, Unset):
+            density = UNSET
+        else:
+            density = WidgetInputDensity(_density)
+
+        def _parse_note(data: object) -> None | str | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(None | str | Unset, data)
+
+        note = _parse_note(d.pop("note", UNSET))
 
         width = d.pop("width", UNSET)
 
@@ -218,9 +330,15 @@ class WidgetInput:
             voice_rooms=voice_rooms,
             invite_code=invite_code,
             button_label=button_label,
+            online_label=online_label,
+            more_label=more_label,
             accent=accent,
             theme=theme,
-            lang=lang,
+            order=order,
+            align=align,
+            button_place=button_place,
+            density=density,
+            note=note,
             width=width,
             height=height,
         )

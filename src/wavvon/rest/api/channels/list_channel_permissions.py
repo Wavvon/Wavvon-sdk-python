@@ -6,9 +6,7 @@ import httpx
 
 from ... import errors
 from ...client import AuthenticatedClient, Client
-from ...models.list_channel_permissions_response_200 import (
-    ListChannelPermissionsResponse200,
-)
+from ...models.channel_permissions import ChannelPermissions
 from ...types import Response
 
 
@@ -28,9 +26,9 @@ def _get_kwargs(
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> ListChannelPermissionsResponse200 | None:
+) -> ChannelPermissions | None:
     if response.status_code == 200:
-        response_200 = ListChannelPermissionsResponse200.from_dict(response.json())
+        response_200 = ChannelPermissions.from_dict(response.json())
 
         return response_200
 
@@ -42,7 +40,7 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Response[ListChannelPermissionsResponse200]:
+) -> Response[ChannelPermissions]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -55,7 +53,7 @@ def sync_detailed(
     channel_id: str,
     *,
     client: AuthenticatedClient | Client,
-) -> Response[ListChannelPermissionsResponse200]:
+) -> Response[ChannelPermissions]:
     """Get resolved permission overwrites for every role on a channel (manage_roles)
 
     Args:
@@ -66,7 +64,7 @@ def sync_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[ListChannelPermissionsResponse200]
+        Response[ChannelPermissions]
     """
 
     kwargs = _get_kwargs(
@@ -84,7 +82,7 @@ def sync(
     channel_id: str,
     *,
     client: AuthenticatedClient | Client,
-) -> ListChannelPermissionsResponse200 | None:
+) -> ChannelPermissions | None:
     """Get resolved permission overwrites for every role on a channel (manage_roles)
 
     Args:
@@ -95,7 +93,7 @@ def sync(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        ListChannelPermissionsResponse200
+        ChannelPermissions
     """
 
     return sync_detailed(
@@ -108,7 +106,7 @@ async def asyncio_detailed(
     channel_id: str,
     *,
     client: AuthenticatedClient | Client,
-) -> Response[ListChannelPermissionsResponse200]:
+) -> Response[ChannelPermissions]:
     """Get resolved permission overwrites for every role on a channel (manage_roles)
 
     Args:
@@ -119,7 +117,7 @@ async def asyncio_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[ListChannelPermissionsResponse200]
+        Response[ChannelPermissions]
     """
 
     kwargs = _get_kwargs(
@@ -135,7 +133,7 @@ async def asyncio(
     channel_id: str,
     *,
     client: AuthenticatedClient | Client,
-) -> ListChannelPermissionsResponse200 | None:
+) -> ChannelPermissions | None:
     """Get resolved permission overwrites for every role on a channel (manage_roles)
 
     Args:
@@ -146,7 +144,7 @@ async def asyncio(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        ListChannelPermissionsResponse200
+        ChannelPermissions
     """
 
     return (

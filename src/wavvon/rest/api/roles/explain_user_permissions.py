@@ -6,9 +6,7 @@ import httpx
 
 from ... import errors
 from ...client import AuthenticatedClient, Client
-from ...models.explain_user_permissions_response_200 import (
-    ExplainUserPermissionsResponse200,
-)
+from ...models.permission_explanation import PermissionExplanation
 from ...types import UNSET, Response, Unset
 
 
@@ -40,9 +38,9 @@ def _get_kwargs(
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Any | ExplainUserPermissionsResponse200 | None:
+) -> Any | PermissionExplanation | None:
     if response.status_code == 200:
-        response_200 = ExplainUserPermissionsResponse200.from_dict(response.json())
+        response_200 = PermissionExplanation.from_dict(response.json())
 
         return response_200
 
@@ -58,7 +56,7 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Response[Any | ExplainUserPermissionsResponse200]:
+) -> Response[Any | PermissionExplanation]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -73,7 +71,7 @@ def sync_detailed(
     client: AuthenticatedClient | Client,
     permission: str,
     channel_id: str | Unset = UNSET,
-) -> Response[Any | ExplainUserPermissionsResponse200]:
+) -> Response[Any | PermissionExplanation]:
     """Why this member can (or cannot) do X here
 
      Answers *role Moderators, allowed on #general*. Two axes are debuggable by reading and not by
@@ -94,7 +92,7 @@ def sync_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[Any | ExplainUserPermissionsResponse200]
+        Response[Any | PermissionExplanation]
     """
 
     kwargs = _get_kwargs(
@@ -116,7 +114,7 @@ def sync(
     client: AuthenticatedClient | Client,
     permission: str,
     channel_id: str | Unset = UNSET,
-) -> Any | ExplainUserPermissionsResponse200 | None:
+) -> Any | PermissionExplanation | None:
     """Why this member can (or cannot) do X here
 
      Answers *role Moderators, allowed on #general*. Two axes are debuggable by reading and not by
@@ -137,7 +135,7 @@ def sync(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Any | ExplainUserPermissionsResponse200
+        Any | PermissionExplanation
     """
 
     return sync_detailed(
@@ -154,7 +152,7 @@ async def asyncio_detailed(
     client: AuthenticatedClient | Client,
     permission: str,
     channel_id: str | Unset = UNSET,
-) -> Response[Any | ExplainUserPermissionsResponse200]:
+) -> Response[Any | PermissionExplanation]:
     """Why this member can (or cannot) do X here
 
      Answers *role Moderators, allowed on #general*. Two axes are debuggable by reading and not by
@@ -175,7 +173,7 @@ async def asyncio_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[Any | ExplainUserPermissionsResponse200]
+        Response[Any | PermissionExplanation]
     """
 
     kwargs = _get_kwargs(
@@ -195,7 +193,7 @@ async def asyncio(
     client: AuthenticatedClient | Client,
     permission: str,
     channel_id: str | Unset = UNSET,
-) -> Any | ExplainUserPermissionsResponse200 | None:
+) -> Any | PermissionExplanation | None:
     """Why this member can (or cannot) do X here
 
      Answers *role Moderators, allowed on #general*. Two axes are debuggable by reading and not by
@@ -216,7 +214,7 @@ async def asyncio(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Any | ExplainUserPermissionsResponse200
+        Any | PermissionExplanation
     """
 
     return (

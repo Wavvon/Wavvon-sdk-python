@@ -15,30 +15,35 @@ T = TypeVar("T", bound="Role")
 class Role:
     """
     Attributes:
-        id (str | Unset):
-        name (str | Unset):
-        permissions (list[str] | Unset):
-        priority (int | Unset):
-        display_separately (bool | Unset):
+        id (str):
+        name (str):
+        permissions (list[str]):
+        priority (int):
+        display_separately (bool):
+        created_at (int):
+        color (None | str):
+        icon (None | str):
+        category_id (None | str):
         mentionable (bool | Unset): Members may mention it as `@Name` (the whole name,
             case-insensitive), notifying its holders who can read the
             channel. Capability `mentions.roles`.
-        created_at (int | Unset):
-        color (None | str | Unset):
-        icon (None | str | Unset):
-        category_id (None | str | Unset):
+        talk_power (int | Unset): What this role adds to its holders' talk power. A voice channel
+            with a `min_talk_power` lets a member transmit when the highest
+            value across their roles reaches it. Capability
+            `roles.talkpower`; an older hub omits it.
     """
 
-    id: str | Unset = UNSET
-    name: str | Unset = UNSET
-    permissions: list[str] | Unset = UNSET
-    priority: int | Unset = UNSET
-    display_separately: bool | Unset = UNSET
+    id: str
+    name: str
+    permissions: list[str]
+    priority: int
+    display_separately: bool
+    created_at: int
+    color: None | str
+    icon: None | str
+    category_id: None | str
     mentionable: bool | Unset = UNSET
-    created_at: int | Unset = UNSET
-    color: None | str | Unset = UNSET
-    icon: None | str | Unset = UNSET
-    category_id: None | str | Unset = UNSET
+    talk_power: int | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -46,105 +51,88 @@ class Role:
 
         name = self.name
 
-        permissions: list[str] | Unset = UNSET
-        if not isinstance(self.permissions, Unset):
-            permissions = self.permissions
+        permissions = self.permissions
 
         priority = self.priority
 
         display_separately = self.display_separately
 
-        mentionable = self.mentionable
-
         created_at = self.created_at
 
-        color: None | str | Unset
-        if isinstance(self.color, Unset):
-            color = UNSET
-        else:
-            color = self.color
+        color: None | str
+        color = self.color
 
-        icon: None | str | Unset
-        if isinstance(self.icon, Unset):
-            icon = UNSET
-        else:
-            icon = self.icon
+        icon: None | str
+        icon = self.icon
 
-        category_id: None | str | Unset
-        if isinstance(self.category_id, Unset):
-            category_id = UNSET
-        else:
-            category_id = self.category_id
+        category_id: None | str
+        category_id = self.category_id
+
+        mentionable = self.mentionable
+
+        talk_power = self.talk_power
 
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
-        field_dict.update({})
-        if id is not UNSET:
-            field_dict["id"] = id
-        if name is not UNSET:
-            field_dict["name"] = name
-        if permissions is not UNSET:
-            field_dict["permissions"] = permissions
-        if priority is not UNSET:
-            field_dict["priority"] = priority
-        if display_separately is not UNSET:
-            field_dict["display_separately"] = display_separately
+        field_dict.update(
+            {
+                "id": id,
+                "name": name,
+                "permissions": permissions,
+                "priority": priority,
+                "display_separately": display_separately,
+                "created_at": created_at,
+                "color": color,
+                "icon": icon,
+                "category_id": category_id,
+            }
+        )
         if mentionable is not UNSET:
             field_dict["mentionable"] = mentionable
-        if created_at is not UNSET:
-            field_dict["created_at"] = created_at
-        if color is not UNSET:
-            field_dict["color"] = color
-        if icon is not UNSET:
-            field_dict["icon"] = icon
-        if category_id is not UNSET:
-            field_dict["category_id"] = category_id
+        if talk_power is not UNSET:
+            field_dict["talk_power"] = talk_power
 
         return field_dict
 
     @classmethod
     def from_dict(cls, src_dict: Mapping[str, Any]) -> Self:
         d = dict(src_dict)
-        id = d.pop("id", UNSET)
+        id = d.pop("id")
 
-        name = d.pop("name", UNSET)
+        name = d.pop("name")
 
-        permissions = cast(list[str], d.pop("permissions", UNSET))
+        permissions = cast(list[str], d.pop("permissions"))
 
-        priority = d.pop("priority", UNSET)
+        priority = d.pop("priority")
 
-        display_separately = d.pop("display_separately", UNSET)
+        display_separately = d.pop("display_separately")
+
+        created_at = d.pop("created_at")
+
+        def _parse_color(data: object) -> None | str:
+            if data is None:
+                return data
+            return cast(None | str, data)
+
+        color = _parse_color(d.pop("color"))
+
+        def _parse_icon(data: object) -> None | str:
+            if data is None:
+                return data
+            return cast(None | str, data)
+
+        icon = _parse_icon(d.pop("icon"))
+
+        def _parse_category_id(data: object) -> None | str:
+            if data is None:
+                return data
+            return cast(None | str, data)
+
+        category_id = _parse_category_id(d.pop("category_id"))
 
         mentionable = d.pop("mentionable", UNSET)
 
-        created_at = d.pop("created_at", UNSET)
-
-        def _parse_color(data: object) -> None | str | Unset:
-            if data is None:
-                return data
-            if isinstance(data, Unset):
-                return data
-            return cast(None | str | Unset, data)
-
-        color = _parse_color(d.pop("color", UNSET))
-
-        def _parse_icon(data: object) -> None | str | Unset:
-            if data is None:
-                return data
-            if isinstance(data, Unset):
-                return data
-            return cast(None | str | Unset, data)
-
-        icon = _parse_icon(d.pop("icon", UNSET))
-
-        def _parse_category_id(data: object) -> None | str | Unset:
-            if data is None:
-                return data
-            if isinstance(data, Unset):
-                return data
-            return cast(None | str | Unset, data)
-
-        category_id = _parse_category_id(d.pop("category_id", UNSET))
+        talk_power = d.pop("talk_power", UNSET)
 
         role = cls(
             id=id,
@@ -152,11 +140,12 @@ class Role:
             permissions=permissions,
             priority=priority,
             display_separately=display_separately,
-            mentionable=mentionable,
             created_at=created_at,
             color=color,
             icon=icon,
             category_id=category_id,
+            mentionable=mentionable,
+            talk_power=talk_power,
         )
 
         role.additional_properties = d

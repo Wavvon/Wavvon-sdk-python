@@ -5,10 +5,8 @@ import httpx
 
 from ... import errors
 from ...client import AuthenticatedClient, Client
+from ...models.soundboard_settings import SoundboardSettings
 from ...models.update_soundboard_settings_body import UpdateSoundboardSettingsBody
-from ...models.update_soundboard_settings_response_200 import (
-    UpdateSoundboardSettingsResponse200,
-)
 from ...types import Response
 
 
@@ -33,9 +31,9 @@ def _get_kwargs(
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Any | UpdateSoundboardSettingsResponse200 | None:
+) -> Any | SoundboardSettings | None:
     if response.status_code == 200:
-        response_200 = UpdateSoundboardSettingsResponse200.from_dict(response.json())
+        response_200 = SoundboardSettings.from_dict(response.json())
 
         return response_200
 
@@ -55,7 +53,7 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Response[Any | UpdateSoundboardSettingsResponse200]:
+) -> Response[Any | SoundboardSettings]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -68,7 +66,7 @@ def sync_detailed(
     *,
     client: AuthenticatedClient | Client,
     body: UpdateSoundboardSettingsBody,
-) -> Response[Any | UpdateSoundboardSettingsResponse200]:
+) -> Response[Any | SoundboardSettings]:
     """Set the maximum clip duration (manage_soundboard)
 
      Lowering it leaves clips already in the library alone; it applies to later uploads.
@@ -81,7 +79,7 @@ def sync_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[Any | UpdateSoundboardSettingsResponse200]
+        Response[Any | SoundboardSettings]
     """
 
     kwargs = _get_kwargs(
@@ -99,7 +97,7 @@ def sync(
     *,
     client: AuthenticatedClient | Client,
     body: UpdateSoundboardSettingsBody,
-) -> Any | UpdateSoundboardSettingsResponse200 | None:
+) -> Any | SoundboardSettings | None:
     """Set the maximum clip duration (manage_soundboard)
 
      Lowering it leaves clips already in the library alone; it applies to later uploads.
@@ -112,7 +110,7 @@ def sync(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Any | UpdateSoundboardSettingsResponse200
+        Any | SoundboardSettings
     """
 
     return sync_detailed(
@@ -125,7 +123,7 @@ async def asyncio_detailed(
     *,
     client: AuthenticatedClient | Client,
     body: UpdateSoundboardSettingsBody,
-) -> Response[Any | UpdateSoundboardSettingsResponse200]:
+) -> Response[Any | SoundboardSettings]:
     """Set the maximum clip duration (manage_soundboard)
 
      Lowering it leaves clips already in the library alone; it applies to later uploads.
@@ -138,7 +136,7 @@ async def asyncio_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[Any | UpdateSoundboardSettingsResponse200]
+        Response[Any | SoundboardSettings]
     """
 
     kwargs = _get_kwargs(
@@ -154,7 +152,7 @@ async def asyncio(
     *,
     client: AuthenticatedClient | Client,
     body: UpdateSoundboardSettingsBody,
-) -> Any | UpdateSoundboardSettingsResponse200 | None:
+) -> Any | SoundboardSettings | None:
     """Set the maximum clip duration (manage_soundboard)
 
      Lowering it leaves clips already in the library alone; it applies to later uploads.
@@ -167,7 +165,7 @@ async def asyncio(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Any | UpdateSoundboardSettingsResponse200
+        Any | SoundboardSettings
     """
 
     return (

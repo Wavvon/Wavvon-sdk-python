@@ -6,8 +6,6 @@ from typing import Any, Self, TypeVar
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
-from ..types import UNSET, Unset
-
 T = TypeVar("T", bound="ListFederationBadgeRevocationsResponse200Item")
 
 
@@ -15,16 +13,16 @@ T = TypeVar("T", bound="ListFederationBadgeRevocationsResponse200Item")
 class ListFederationBadgeRevocationsResponse200Item:
     """
     Attributes:
-        id (str | Unset):
-        recipient_hub_pubkey (str | Unset):
-        label (str | Unset):
-        revoked_at (str | Unset):
+        id (str):
+        recipient_hub_pubkey (str):
+        label (str):
+        revoked_at (str):
     """
 
-    id: str | Unset = UNSET
-    recipient_hub_pubkey: str | Unset = UNSET
-    label: str | Unset = UNSET
-    revoked_at: str | Unset = UNSET
+    id: str
+    recipient_hub_pubkey: str
+    label: str
+    revoked_at: str
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -38,28 +36,27 @@ class ListFederationBadgeRevocationsResponse200Item:
 
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
-        field_dict.update({})
-        if id is not UNSET:
-            field_dict["id"] = id
-        if recipient_hub_pubkey is not UNSET:
-            field_dict["recipient_hub_pubkey"] = recipient_hub_pubkey
-        if label is not UNSET:
-            field_dict["label"] = label
-        if revoked_at is not UNSET:
-            field_dict["revoked_at"] = revoked_at
+        field_dict.update(
+            {
+                "id": id,
+                "recipient_hub_pubkey": recipient_hub_pubkey,
+                "label": label,
+                "revoked_at": revoked_at,
+            }
+        )
 
         return field_dict
 
     @classmethod
     def from_dict(cls, src_dict: Mapping[str, Any]) -> Self:
         d = dict(src_dict)
-        id = d.pop("id", UNSET)
+        id = d.pop("id")
 
-        recipient_hub_pubkey = d.pop("recipient_hub_pubkey", UNSET)
+        recipient_hub_pubkey = d.pop("recipient_hub_pubkey")
 
-        label = d.pop("label", UNSET)
+        label = d.pop("label")
 
-        revoked_at = d.pop("revoked_at", UNSET)
+        revoked_at = d.pop("revoked_at")
 
         list_federation_badge_revocations_response_200_item = cls(
             id=id,

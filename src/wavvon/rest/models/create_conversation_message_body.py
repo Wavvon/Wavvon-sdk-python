@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import TYPE_CHECKING, Any, Self, TypeVar
+from typing import TYPE_CHECKING, Any, Self, TypeVar, cast
 from uuid import UUID
 
 from attrs import define as _attrs_define
@@ -11,7 +11,7 @@ from ..types import UNSET, Unset
 
 if TYPE_CHECKING:
     from ..models.attachment import Attachment
-    from ..models.encrypted_dm_envelope import EncryptedDmEnvelope
+    from ..models.dm_envelope_v3 import DmEnvelopeV3
     from ..models.subkey_cert import SubkeyCert
 
 
@@ -24,19 +24,30 @@ class CreateConversationMessageBody:
     Attributes:
         content (str | Unset):
         attachments (list[Attachment] | Unset):
-        encrypted_envelope (EncryptedDmEnvelope | Unset):
+        encrypted_envelope (DmEnvelopeV3 | Unset): One body sealed once, its key wrapped per device. `message_id` is a
+            fresh UUID chosen by the sender and becomes the message id. The hub stores it verbatim and checks only its
+            shape, the signature and the device set.
+        left_out_devices (list[str] | Unset): With an encrypted_envelope: the device_ids the sender deliberately leaves
+            out of the slots, outside the signed envelope. A device the sender blocked (a known device_id whose key changed,
+            multi-device-dms.md §7) goes here, and the hub accepts the send without a slot for it. Each id must be a live
+            device of a conversation member, as far as this hub knows the lists, must not also have a slot, and may appear
+            once. Ignored without an encrypted_envelope.
         plaintext_signature (str | Unset): Hex Ed25519 signature over the federated plaintext DM bytes (wire-format.md,
             v2 on a hub advertising dms.plaintext.v2). A recipient on another hub refuses an unsigned plaintext DM.
-        message_id (UUID | Unset): With a v2 plaintext_signature: the id the client chose and signed. The hub adopts it.
-            Required alongside a signature on a dms.plaintext.v2 hub.
+        message_id (UUID | Unset): The id the client chose for a plaintext DM, covered by a v2 plaintext_signature and
+            required alongside one. The hub adopts it, as it adopts the `message_id` of an encrypted_envelope: the same
+            message sent again answers with what is stored, and an id used by someone else or in another conversation is 409
+            `id_taken`.
         created_at (int | Unset): With a v2 plaintext_signature: the unix time the client signed, within five minutes of
             the hub's clock. The hub adopts it.
-        plaintext_signer_cert (SubkeyCert | Unset):
+        plaintext_signer_cert (SubkeyCert | Unset): Signed by the controller key of the identity's control chain (wire-
+            format.md). Live when signed in the head's era or carried by the head.
     """
 
     content: str | Unset = UNSET
     attachments: list[Attachment] | Unset = UNSET
-    encrypted_envelope: EncryptedDmEnvelope | Unset = UNSET
+    encrypted_envelope: DmEnvelopeV3 | Unset = UNSET
+    left_out_devices: list[str] | Unset = UNSET
     plaintext_signature: str | Unset = UNSET
     message_id: UUID | Unset = UNSET
     created_at: int | Unset = UNSET
@@ -56,6 +67,10 @@ class CreateConversationMessageBody:
         encrypted_envelope: dict[str, Any] | Unset = UNSET
         if not isinstance(self.encrypted_envelope, Unset):
             encrypted_envelope = self.encrypted_envelope.to_dict()
+
+        left_out_devices: list[str] | Unset = UNSET
+        if not isinstance(self.left_out_devices, Unset):
+            left_out_devices = self.left_out_devices
 
         plaintext_signature = self.plaintext_signature
 
@@ -78,6 +93,8 @@ class CreateConversationMessageBody:
             field_dict["attachments"] = attachments
         if encrypted_envelope is not UNSET:
             field_dict["encrypted_envelope"] = encrypted_envelope
+        if left_out_devices is not UNSET:
+            field_dict["left_out_devices"] = left_out_devices
         if plaintext_signature is not UNSET:
             field_dict["plaintext_signature"] = plaintext_signature
         if message_id is not UNSET:
@@ -92,7 +109,7 @@ class CreateConversationMessageBody:
     @classmethod
     def from_dict(cls, src_dict: Mapping[str, Any]) -> Self:
         from ..models.attachment import Attachment
-        from ..models.encrypted_dm_envelope import EncryptedDmEnvelope
+        from ..models.dm_envelope_v3 import DmEnvelopeV3
         from ..models.subkey_cert import SubkeyCert
 
         d = dict(src_dict)
@@ -108,11 +125,13 @@ class CreateConversationMessageBody:
                 attachments.append(attachments_item)
 
         _encrypted_envelope = d.pop("encrypted_envelope", UNSET)
-        encrypted_envelope: EncryptedDmEnvelope | Unset
+        encrypted_envelope: DmEnvelopeV3 | Unset
         if isinstance(_encrypted_envelope, Unset):
             encrypted_envelope = UNSET
         else:
-            encrypted_envelope = EncryptedDmEnvelope.from_dict(_encrypted_envelope)
+            encrypted_envelope = DmEnvelopeV3.from_dict(_encrypted_envelope)
+
+        left_out_devices = cast(list[str], d.pop("left_out_devices", UNSET))
 
         plaintext_signature = d.pop("plaintext_signature", UNSET)
 
@@ -136,6 +155,7 @@ class CreateConversationMessageBody:
             content=content,
             attachments=attachments,
             encrypted_envelope=encrypted_envelope,
+            left_out_devices=left_out_devices,
             plaintext_signature=plaintext_signature,
             message_id=message_id,
             created_at=created_at,

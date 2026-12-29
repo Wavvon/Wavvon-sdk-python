@@ -5,7 +5,7 @@ import inspect
 import json
 import logging
 from collections.abc import Awaitable, Callable
-from typing import TYPE_CHECKING, Any, Literal, Protocol, TypedDict, cast
+from typing import TYPE_CHECKING, Any, Literal, NotRequired, Protocol, TypedDict, cast
 
 from .errors import HubError
 from .retry import RetryOptions, backoff_delay
@@ -110,10 +110,20 @@ class TypingEvent(TypedDict):
 class DmEvent(TypedDict):
     type: Literal["dm"]
     conversation_id: str
+    message_id: NotRequired[str]
+    """Missing from a hub before 0.13."""
     sender: str
     sender_name: str | None
     content: str
     timestamp: int
+
+
+class DmDeliveryFailedEvent(TypedDict):
+    """No home hub of the recipient took a DM of yours, after about 35 minutes of tries."""
+
+    type: Literal["dm_delivery_failed"]
+    conversation_id: str
+    message_id: str
 
 
 class DmMemberChangedEvent(TypedDict):
@@ -123,6 +133,55 @@ class DmMemberChangedEvent(TypedDict):
     conversation_id: str
     added: list[str]
     removed: list[str]
+
+
+class DmDevicesChangedEvent(TypedDict):
+    """An identity's device list changed: drop its cached list
+    (`Devices.handle_event` does). The hub keeps the old field name `master`;
+    it carries the identity id."""
+
+    type: Literal["dm_devices_changed"]
+    master: str
+
+
+class IdentityControlChangedEvent(TypedDict):
+    """An identity this program talks to has a new control record: fetch its
+    chain again (`Devices.handle_event` does)."""
+
+    type: Literal["identity_control_changed"]
+    identity_id: str
+    sequence: int
+
+
+class IdentityRecoveryRequestedEvent(TypedDict):
+    """Someone opened a recovery of this program's identity at a home hub. A
+    program has no recovery policy, so this is a notice only."""
+
+    type: Literal["identity_recovery_requested"]
+    identity_id: str
+    request_id: str
+    request_hash: str
+    running_hub: str
+    device_label: str
+    opened_at: int
+    wait_ends_at: int | None
+
+
+class RecoveryApprovalRequestedEvent(TypedDict):
+    """This identity is a friend guardian of `identity_id`, whose recovery asks
+    for its approval. The SDK signs no approval: answering is a person's
+    decision."""
+
+    type: Literal["recovery_approval_requested"]
+    friend_id: str
+    identity_id: str
+    request_id: str
+    request_hash: str
+    factor_id: str
+    salt: str
+    running_hub_url: str
+    device_label: str
+    opened_at: int
 
 
 class ReplayCompleteEvent(TypedDict):
@@ -189,7 +248,12 @@ KnownEvent = (
     | ReactionsUpdatedEvent
     | TypingEvent
     | DmEvent
+    | DmDeliveryFailedEvent
     | DmMemberChangedEvent
+    | DmDevicesChangedEvent
+    | IdentityControlChangedEvent
+    | IdentityRecoveryRequestedEvent
+    | RecoveryApprovalRequestedEvent
     | HubEvent
     | ReplayCompleteEvent
     | ReplayUnavailableEvent
@@ -213,7 +277,12 @@ KNOWN_TYPES = frozenset(
         "reactions_updated",
         "typing",
         "dm",
+        "dm_delivery_failed",
         "dm_member_changed",
+        "dm_devices_changed",
+        "identity_control_changed",
+        "identity_recovery_requested",
+        "recovery_approval_requested",
         "hub_event",
         "replay_complete",
         "replay_unavailable",

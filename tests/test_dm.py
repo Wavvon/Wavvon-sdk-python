@@ -7,7 +7,8 @@ import pytest
 from wavvon import DmError, DmErrorReason, MemoryStore
 from wavvon import _crypto as c
 from wavvon.dm import MAX_SKIP, _Session, verify_envelope
-from wavvon.wire import dr_envelope_signing_bytes
+from wavvon.identity import create_program_identity
+from wavvon.wire import envelope_signing_bytes
 
 
 def pair() -> tuple[_Session, _Session]:
@@ -62,21 +63,48 @@ def test_envelope_must_be_signed_by_its_sender() -> None:
     from wavvon import identity_from_seed
 
     me, other = identity_from_seed(os.urandom(32)), identity_from_seed(os.urandom(32))
-    sig = me.sign(dr_envelope_signing_bytes("conv", 0, 0, "aa", "bb")).hex()
     env = {
+        "v": 3,
+        "conv_id": "conv",
+        "message_id": "m1",
         "sender_pubkey": me.public_key,
-        "v": 2,
-        "message_index": 0,
-        "prev_count": 0,
-        "ciphertext_hex": "aa",
-        "dh_pubkey_hex": "bb",
-        "signature_hex": sig,
+        "sender_device_id": "a" * 32,
+        "body_nonce_hex": "00" * 12,
+        "body_ct_hex": "aa",
+        "slots": [
+            {"device_id": "b" * 32, "dh_pubkey_hex": "cc", "message_index": 0, "prev_count": 0, "key_ct_hex": "dd"}
+        ],
     }
-    verify_envelope("conv", env, me.public_key)
-    for bad_env, sender in ((env, other.public_key), ({**env, "ciphertext_hex": "ab"}, me.public_key)):
+    signed = {**env, "signature_hex": me.sign(envelope_signing_bytes(env)).hex()}
+    assert verify_envelope("conv", signed, me.public_key) == me.public_key
+    bad_cases = (
+        (signed, other.public_key),
+        ({**signed, "body_ct_hex": "ab"}, me.public_key),
+        ({**signed, "conv_id": "other"}, me.public_key),
+    )
+    for bad_env, sender in bad_cases:
         with pytest.raises(DmError) as e:
             verify_envelope("conv", bad_env, sender)
         assert e.value.reason is DmErrorReason.NOT_SIGNED_BY_SENDER
+
+    # Signed by a device subkey whose cert is live under the sender's chain.
+    ident = create_program_identity("phone")
+    cert, sender = ident.cert, ident.identity_id
+    from_device = {**env, "sender_pubkey": sender}
+    by_device = {
+        **from_device,
+        "signer_cert": cert,
+        "signature_hex": ident.sign(envelope_signing_bytes(from_device)).hex(),
+    }
+    assert verify_envelope("conv", by_device, sender, ident.chain) == ident.public_key
+    rejected = (
+        (by_device, None),
+        ({**by_device, "signer_cert": {**cert, "device_label": "laptop"}}, ident.chain),
+        (by_device, create_program_identity().chain),
+    )
+    for bad_env, chain in rejected:
+        with pytest.raises(DmError):
+            verify_envelope("conv", bad_env, sender, chain)
 
 
 def test_memory_store_roundtrip() -> None:

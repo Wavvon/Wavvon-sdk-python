@@ -5,7 +5,7 @@ import httpx
 
 from ... import errors
 from ...client import AuthenticatedClient, Client
-from ...models.get_preview_response_200 import GetPreviewResponse200
+from ...models.link_preview import LinkPreview
 from ...types import UNSET, Response
 
 
@@ -31,9 +31,9 @@ def _get_kwargs(
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Any | GetPreviewResponse200 | None:
+) -> Any | LinkPreview | None:
     if response.status_code == 200:
-        response_200 = GetPreviewResponse200.from_dict(response.json())
+        response_200 = LinkPreview.from_dict(response.json())
 
         return response_200
 
@@ -49,7 +49,7 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Response[Any | GetPreviewResponse200]:
+) -> Response[Any | LinkPreview]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -62,7 +62,7 @@ def sync_detailed(
     *,
     client: AuthenticatedClient | Client,
     url_query: str,
-) -> Response[Any | GetPreviewResponse200]:
+) -> Response[Any | LinkPreview]:
     """Fetch a link preview (title/description/image) for a URL
 
      Server-side fetch with SSRF protection (private/loopback/link-local targets rejected, DNS result
@@ -77,7 +77,7 @@ def sync_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[Any | GetPreviewResponse200]
+        Response[Any | LinkPreview]
     """
 
     kwargs = _get_kwargs(
@@ -95,7 +95,7 @@ def sync(
     *,
     client: AuthenticatedClient | Client,
     url_query: str,
-) -> Any | GetPreviewResponse200 | None:
+) -> Any | LinkPreview | None:
     """Fetch a link preview (title/description/image) for a URL
 
      Server-side fetch with SSRF protection (private/loopback/link-local targets rejected, DNS result
@@ -110,7 +110,7 @@ def sync(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Any | GetPreviewResponse200
+        Any | LinkPreview
     """
 
     return sync_detailed(
@@ -123,7 +123,7 @@ async def asyncio_detailed(
     *,
     client: AuthenticatedClient | Client,
     url_query: str,
-) -> Response[Any | GetPreviewResponse200]:
+) -> Response[Any | LinkPreview]:
     """Fetch a link preview (title/description/image) for a URL
 
      Server-side fetch with SSRF protection (private/loopback/link-local targets rejected, DNS result
@@ -138,7 +138,7 @@ async def asyncio_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[Any | GetPreviewResponse200]
+        Response[Any | LinkPreview]
     """
 
     kwargs = _get_kwargs(
@@ -154,7 +154,7 @@ async def asyncio(
     *,
     client: AuthenticatedClient | Client,
     url_query: str,
-) -> Any | GetPreviewResponse200 | None:
+) -> Any | LinkPreview | None:
     """Fetch a link preview (title/description/image) for a URL
 
      Server-side fetch with SSRF protection (private/loopback/link-local targets rejected, DNS result
@@ -169,7 +169,7 @@ async def asyncio(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Any | GetPreviewResponse200
+        Any | LinkPreview
     """
 
     return (

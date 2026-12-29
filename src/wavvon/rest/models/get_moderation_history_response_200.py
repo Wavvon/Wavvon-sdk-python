@@ -6,12 +6,8 @@ from typing import TYPE_CHECKING, Any, Self, TypeVar
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
-from ..types import UNSET, Unset
-
 if TYPE_CHECKING:
-    from ..models.get_moderation_history_response_200_entries_item import (
-        GetModerationHistoryResponse200EntriesItem,
-    )
+    from ..models.moderation_history_entry import ModerationHistoryEntry
 
 
 T = TypeVar("T", bound="GetModerationHistoryResponse200")
@@ -21,45 +17,39 @@ T = TypeVar("T", bound="GetModerationHistoryResponse200")
 class GetModerationHistoryResponse200:
     """
     Attributes:
-        entries (list[GetModerationHistoryResponse200EntriesItem] | Unset):
+        entries (list[ModerationHistoryEntry]):
     """
 
-    entries: list[GetModerationHistoryResponse200EntriesItem] | Unset = UNSET
+    entries: list[ModerationHistoryEntry]
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
-        entries: list[dict[str, Any]] | Unset = UNSET
-        if not isinstance(self.entries, Unset):
-            entries = []
-            for entries_item_data in self.entries:
-                entries_item = entries_item_data.to_dict()
-                entries.append(entries_item)
+        entries = []
+        for entries_item_data in self.entries:
+            entries_item = entries_item_data.to_dict()
+            entries.append(entries_item)
 
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
-        field_dict.update({})
-        if entries is not UNSET:
-            field_dict["entries"] = entries
+        field_dict.update(
+            {
+                "entries": entries,
+            }
+        )
 
         return field_dict
 
     @classmethod
     def from_dict(cls, src_dict: Mapping[str, Any]) -> Self:
-        from ..models.get_moderation_history_response_200_entries_item import (
-            GetModerationHistoryResponse200EntriesItem,
-        )
+        from ..models.moderation_history_entry import ModerationHistoryEntry
 
         d = dict(src_dict)
-        _entries = d.pop("entries", UNSET)
-        entries: list[GetModerationHistoryResponse200EntriesItem] | Unset = UNSET
-        if _entries is not UNSET:
-            entries = []
-            for entries_item_data in _entries:
-                entries_item = GetModerationHistoryResponse200EntriesItem.from_dict(
-                    entries_item_data
-                )
+        entries = []
+        _entries = d.pop("entries")
+        for entries_item_data in _entries:
+            entries_item = ModerationHistoryEntry.from_dict(entries_item_data)
 
-                entries.append(entries_item)
+            entries.append(entries_item)
 
         get_moderation_history_response_200 = cls(
             entries=entries,

@@ -1,7 +1,8 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import TYPE_CHECKING, Any, Self, TypeVar
+from typing import TYPE_CHECKING, Any, Self, TypeVar, cast
+from uuid import UUID
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
@@ -22,10 +23,12 @@ class CreateEventBody:
         channel_id (str):
         title (str):
         starts_at (int): Unix timestamp
-        description (str | Unset):
-        ends_at (int | Unset):
-        location (str | Unset):
-        reminder_minutes (int | Unset):
+        id (UUID | Unset): Made by the client and adopted by the hub, which makes one when it is absent. The same
+            request sent again answers with what is stored; an id used by someone else or somewhere else is 409 `id_taken`.
+        description (None | str | Unset):
+        ends_at (int | None | Unset):
+        location (None | str | Unset):
+        reminder_minutes (int | None | Unset):
         slots (list[CreateSlotRequest] | Unset):
         hub_wide (bool | Unset):
         propagate_to_children (bool | Unset):
@@ -34,10 +37,11 @@ class CreateEventBody:
     channel_id: str
     title: str
     starts_at: int
-    description: str | Unset = UNSET
-    ends_at: int | Unset = UNSET
-    location: str | Unset = UNSET
-    reminder_minutes: int | Unset = UNSET
+    id: UUID | Unset = UNSET
+    description: None | str | Unset = UNSET
+    ends_at: int | None | Unset = UNSET
+    location: None | str | Unset = UNSET
+    reminder_minutes: int | None | Unset = UNSET
     slots: list[CreateSlotRequest] | Unset = UNSET
     hub_wide: bool | Unset = UNSET
     propagate_to_children: bool | Unset = UNSET
@@ -50,13 +54,33 @@ class CreateEventBody:
 
         starts_at = self.starts_at
 
-        description = self.description
+        id: str | Unset = UNSET
+        if not isinstance(self.id, Unset):
+            id = str(self.id)
 
-        ends_at = self.ends_at
+        description: None | str | Unset
+        if isinstance(self.description, Unset):
+            description = UNSET
+        else:
+            description = self.description
 
-        location = self.location
+        ends_at: int | None | Unset
+        if isinstance(self.ends_at, Unset):
+            ends_at = UNSET
+        else:
+            ends_at = self.ends_at
 
-        reminder_minutes = self.reminder_minutes
+        location: None | str | Unset
+        if isinstance(self.location, Unset):
+            location = UNSET
+        else:
+            location = self.location
+
+        reminder_minutes: int | None | Unset
+        if isinstance(self.reminder_minutes, Unset):
+            reminder_minutes = UNSET
+        else:
+            reminder_minutes = self.reminder_minutes
 
         slots: list[dict[str, Any]] | Unset = UNSET
         if not isinstance(self.slots, Unset):
@@ -78,6 +102,8 @@ class CreateEventBody:
                 "starts_at": starts_at,
             }
         )
+        if id is not UNSET:
+            field_dict["id"] = id
         if description is not UNSET:
             field_dict["description"] = description
         if ends_at is not UNSET:
@@ -106,13 +132,48 @@ class CreateEventBody:
 
         starts_at = d.pop("starts_at")
 
-        description = d.pop("description", UNSET)
+        _id = d.pop("id", UNSET)
+        id: UUID | Unset
+        if isinstance(_id, Unset):
+            id = UNSET
+        else:
+            id = UUID(_id)
 
-        ends_at = d.pop("ends_at", UNSET)
+        def _parse_description(data: object) -> None | str | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(None | str | Unset, data)
 
-        location = d.pop("location", UNSET)
+        description = _parse_description(d.pop("description", UNSET))
 
-        reminder_minutes = d.pop("reminder_minutes", UNSET)
+        def _parse_ends_at(data: object) -> int | None | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(int | None | Unset, data)
+
+        ends_at = _parse_ends_at(d.pop("ends_at", UNSET))
+
+        def _parse_location(data: object) -> None | str | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(None | str | Unset, data)
+
+        location = _parse_location(d.pop("location", UNSET))
+
+        def _parse_reminder_minutes(data: object) -> int | None | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(int | None | Unset, data)
+
+        reminder_minutes = _parse_reminder_minutes(d.pop("reminder_minutes", UNSET))
 
         _slots = d.pop("slots", UNSET)
         slots: list[CreateSlotRequest] | Unset = UNSET
@@ -131,6 +192,7 @@ class CreateEventBody:
             channel_id=channel_id,
             title=title,
             starts_at=starts_at,
+            id=id,
             description=description,
             ends_at=ends_at,
             location=location,

@@ -10,7 +10,7 @@ from ..types import UNSET, Unset
 
 if TYPE_CHECKING:
     from ..models.attachment import Attachment
-    from ..models.encrypted_dm_envelope import EncryptedDmEnvelope
+    from ..models.dm_envelope_v3 import DmEnvelopeV3
     from ..models.subkey_cert import SubkeyCert
 
 
@@ -27,12 +27,17 @@ class CreateFederationDmBody:
         sender (str):
         members (list[str]):
         created_at (int):
+        sender_name (str | Unset): The sender's name on the sending hub, shown where the sender has none on the
+            receiving one. A claim of the sending hub, not signed by the sender.
         content (str | Unset):
         attachments (list[Attachment] | Unset):
         signature (str | Unset):
-        encrypted_envelope (EncryptedDmEnvelope | Unset):
+        encrypted_envelope (DmEnvelopeV3 | Unset): One body sealed once, its key wrapped per device. `message_id` is a
+            fresh UUID chosen by the sender and becomes the message id. The hub stores it verbatim and checks only its
+            shape, the signature and the device set.
         sender_hub_url (str | Unset):
-        signer_cert (SubkeyCert | Unset):
+        signer_cert (SubkeyCert | Unset): Signed by the controller key of the identity's control chain (wire-format.md).
+            Live when signed in the head's era or carried by the head.
         mirror (bool | Unset):
     """
 
@@ -42,10 +47,11 @@ class CreateFederationDmBody:
     sender: str
     members: list[str]
     created_at: int
+    sender_name: str | Unset = UNSET
     content: str | Unset = UNSET
     attachments: list[Attachment] | Unset = UNSET
     signature: str | Unset = UNSET
-    encrypted_envelope: EncryptedDmEnvelope | Unset = UNSET
+    encrypted_envelope: DmEnvelopeV3 | Unset = UNSET
     sender_hub_url: str | Unset = UNSET
     signer_cert: SubkeyCert | Unset = UNSET
     mirror: bool | Unset = UNSET
@@ -63,6 +69,8 @@ class CreateFederationDmBody:
         members = self.members
 
         created_at = self.created_at
+
+        sender_name = self.sender_name
 
         content = self.content
 
@@ -99,6 +107,8 @@ class CreateFederationDmBody:
                 "created_at": created_at,
             }
         )
+        if sender_name is not UNSET:
+            field_dict["sender_name"] = sender_name
         if content is not UNSET:
             field_dict["content"] = content
         if attachments is not UNSET:
@@ -119,7 +129,7 @@ class CreateFederationDmBody:
     @classmethod
     def from_dict(cls, src_dict: Mapping[str, Any]) -> Self:
         from ..models.attachment import Attachment
-        from ..models.encrypted_dm_envelope import EncryptedDmEnvelope
+        from ..models.dm_envelope_v3 import DmEnvelopeV3
         from ..models.subkey_cert import SubkeyCert
 
         d = dict(src_dict)
@@ -135,6 +145,8 @@ class CreateFederationDmBody:
 
         created_at = d.pop("created_at")
 
+        sender_name = d.pop("sender_name", UNSET)
+
         content = d.pop("content", UNSET)
 
         _attachments = d.pop("attachments", UNSET)
@@ -149,11 +161,11 @@ class CreateFederationDmBody:
         signature = d.pop("signature", UNSET)
 
         _encrypted_envelope = d.pop("encrypted_envelope", UNSET)
-        encrypted_envelope: EncryptedDmEnvelope | Unset
+        encrypted_envelope: DmEnvelopeV3 | Unset
         if isinstance(_encrypted_envelope, Unset):
             encrypted_envelope = UNSET
         else:
-            encrypted_envelope = EncryptedDmEnvelope.from_dict(_encrypted_envelope)
+            encrypted_envelope = DmEnvelopeV3.from_dict(_encrypted_envelope)
 
         sender_hub_url = d.pop("sender_hub_url", UNSET)
 
@@ -173,6 +185,7 @@ class CreateFederationDmBody:
             sender=sender,
             members=members,
             created_at=created_at,
+            sender_name=sender_name,
             content=content,
             attachments=attachments,
             signature=signature,

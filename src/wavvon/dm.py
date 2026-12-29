@@ -1,6 +1,10 @@
-"""End-to-end encrypted DMs for a program (sdk-dm.md): 1:1 double ratchet (v2
-send, v2 and v1 receive); direct messages are 1:1 only. Nothing here ever falls back
-to plaintext: that is the separate, explicit `send_plaintext`."""
+"""End-to-end encrypted DMs for a program (sdk-dm.md, multi-device-dms.md):
+every linked device reads and writes every conversation. A message is sealed
+once under a fresh key K (envelope v3), and K is wrapped in one slot per device
+of the peer and of this program's own other devices, each through a double
+ratchet between the two device keys. Direct messages are 1:1 only. Nothing
+here ever falls back to plaintext: that is the separate, explicit
+`send_plaintext`."""
 
 from __future__ import annotations
 
@@ -15,30 +19,34 @@ from typing import TYPE_CHECKING, Any
 from urllib.parse import quote
 
 from . import _crypto as c
+from ._kept import forget_sent, has_sent, keep_received, keep_sent, kept_plaintext
+from .control import ControlChain
+from .devices import DeviceList, LiveDevice, get_json, put_json
 from .errors import (
-    DhKeyChangedError,
-    DhKeyUnsignedError,
+    ControlRollbackError,
     DmError,
     DmErrorReason,
-    RecipientHasNoKeyError,
+    HubError,
+    IdentityConflictError,
+    RecipientHasNoDevicesError,
 )
+from .identity import ControlledIdentity
 from .wire import (
-    dm_envelope_signing_bytes,
-    dr_envelope_signing_bytes,
-    federated_plaintext_dm_signing_bytes,
+    envelope_signing_bytes,
     federated_plaintext_dm_v2_signing_bytes,
     verify_signature,
-    verify_subkey_cert,
 )
 
 if TYPE_CHECKING:
     from .client import WavvonClient
+    from .devices import Devices
 
 MAX_SKIP = 1000
 _PLAIN_CACHE = 2048
 _SEEN_CAP = 4096
+_SEND_ATTEMPTS = 4
 
-_PER_MESSAGE = (DmError, RecipientHasNoKeyError, DhKeyChangedError, DhKeyUnsignedError)
+_PER_MESSAGE = (DmError, RecipientHasNoDevicesError, IdentityConflictError, ControlRollbackError)
 
 Envelope = dict[str, Any]
 
@@ -73,7 +81,8 @@ class Conversation:
 @dataclass
 class DmMessage:
     """One message of a conversation as read. `error` is per message: a program
-    keeps going past one it cannot read. A row the hub stored in the clear has
+    keeps going past one it cannot read (NOT_FOR_THIS_DEVICE for one sealed
+    before this device was linked). A row the hub stored in the clear has
     `encrypted` False; what to do about that is the program's call."""
 
     id: str
@@ -82,10 +91,14 @@ class DmMessage:
     sender_name: str | None
     created_at: int
     encrypted: bool
+    sender_device_id: str = ""
+    """The device that sent an encrypted message."""
+    delivery_failed: bool = False
     content: DmPlaintext = field(default_factory=DmPlaintext)
     """Valid when `error` is None."""
     error: Exception | None = None
-    """Why it could not be read: a DmError, or a missing or changed key of the sender."""
+    """Why it could not be read: a DmError, or RecipientHasNoDevicesError,
+    IdentityConflictError or ControlRollbackError for the sender."""
 
 
 @dataclass
@@ -94,6 +107,11 @@ class Sent:
 
     id: str
     created_at: int
+    stashed: bool = False
+    """False when the message went out but this device's readable copy could
+    not be stored (always False for a plaintext send)."""
+    devices: int = 0
+    """How many devices it was sealed to: the peer's and this program's other ones."""
 
 
 def _err(reason: DmErrorReason, detail: str = "") -> DmError:
@@ -119,7 +137,8 @@ def _random32() -> bytes:
 
 
 class _Session:
-    """A double-ratchet session, persisted as JSON in the desktop client's shape."""
+    """A double ratchet between two device keys, persisted as JSON in the
+    desktop client's shape."""
 
     def __init__(self, d: dict[str, Any]) -> None:
         self.rk: str = d["rk"]
@@ -220,61 +239,36 @@ class _Session:
         return ck
 
 
-def _u32(env: Envelope, k: str) -> int | None:
-    v = env.get(k)
-    if isinstance(v, bool) or not isinstance(v, int) or not 0 <= v < 2**32:
-        return None
-    return v
-
-
-def _must_u32(env: Envelope, k: str) -> int:
-    v = _u32(env, k)
-    if v is None:
-        raise _err(DmErrorReason.MALFORMED, f"{k} missing")
-    return v
-
-
-def _hex_field(env: Envelope, k: str) -> bytes:
-    try:
-        return bytes.fromhex(str(env.get(k) or ""))
-    except ValueError as e:
-        raise _err(DmErrorReason.MALFORMED, f"{k} is not hex") from e
-
-
 def _is_direct(cv: Conversation) -> bool:
     return cv.conv_type == "dm" and len(cv.members) == 2
 
 
-def verify_envelope(conv: str, env: Envelope, sender: str) -> None:
-    """Checks that `sender` (the member the hub names) signed the envelope:
-    directly, or through a device whose SubkeyCert `sender` issued. The hub
-    checked too; a program does not rely on that."""
+def verify_envelope(conv: str, env: Envelope, sender: str, chain: ControlChain | None = None) -> str:
+    """Checks that `sender` (the member the hub names) signed an envelope v3:
+    directly, or through a cert for that identity live under `chain` (its
+    control chain, as pinned) whose subkey signed. Returns the signing key.
+    The hub checked too; a program does not rely on that."""
     bad = _err(DmErrorReason.NOT_SIGNED_BY_SENDER)
-    if env.get("sender_pubkey") != sender:
+    if env.get("v") != 3:
+        raise _err(DmErrorReason.MALFORMED, "not an envelope v3")
+    if env.get("sender_pubkey") != sender or env.get("conv_id") != conv:
         raise bad
-
-    def text(k: str) -> str:
-        return str(env.get(k) or "")
-
-    if env.get("v") == 2:
-        index, prev = _u32(env, "message_index"), _u32(env, "prev_count")
-        if index is None or prev is None:
-            raise bad
-        signed = dr_envelope_signing_bytes(conv, index, prev, text("ciphertext_hex"), text("dh_pubkey_hex"))
-    else:
-        signed = dm_envelope_signing_bytes(conv, text("ciphertext_hex"), text("nonce_hex"), text("dh_pubkey_hex"))
-    try:
-        sig = bytes.fromhex(text("signature_hex"))
-    except ValueError:
-        raise bad from None
     signer = sender
     cert = env.get("signer_cert")
     if cert is not None:
-        if not isinstance(cert, dict) or cert.get("master_pubkey") != sender or not verify_subkey_cert(cert):
+        if not isinstance(cert, dict) or chain is None or cert.get("identity_id") != sender:
+            raise bad
+        if not chain.cert_is_live(cert):
             raise bad
         signer = str(cert["subkey_pubkey"])
+    try:
+        signed = envelope_signing_bytes(env)
+        sig = bytes.fromhex(str(env.get("signature_hex") or ""))
+    except (KeyError, TypeError, ValueError) as e:
+        raise _err(DmErrorReason.MALFORMED, "envelope fields") from e
     if not verify_signature(signer, signed, sig):
         raise bad
+    return signer
 
 
 def _parse_plaintext(raw: bytes) -> DmPlaintext:
@@ -285,38 +279,48 @@ def _parse_plaintext(raw: bytes) -> DmPlaintext:
         raise _err(DmErrorReason.MALFORMED, f"plaintext JSON: {e}") from e
 
 
+def _session_key(conv: str, mine: str, theirs: str) -> str:
+    return f"dr3/{conv}/{mine}/{theirs}"
+
+
+def _prev_key(conv: str, mine: str, theirs: str) -> str:
+    return f"dr3prev/{conv}/{mine}/{theirs}"
+
+
 class Dms:
     """A program's DMs. Obtain it with `WavvonClient.dms()`."""
 
     def __init__(self, client: WavvonClient) -> None:
         self._c = client
+        self.devices: Devices = client.devices()
+        """The device layer these DMs seal with."""
         self._lock = asyncio.Lock()  # one ratchet is never advanced by two tasks at once
         self._plain: OrderedDict[str, DmPlaintext] = OrderedDict()
         self._seen: OrderedDict[str, None] = OrderedDict()
 
     def _me(self) -> str:
-        return self._c.identity.public_key
+        ident = self._c.identity
+        if isinstance(ident, ControlledIdentity):
+            return ident.identity_id
+        return self._c.canonical_pubkey or ident.public_key
 
-    def _get(self, key: str) -> dict[str, Any] | None:
-        raw = self._c.store.get(key)
-        if raw is None:
-            return None
-        try:
-            v = json.loads(raw)
-        except ValueError as e:
-            raise ValueError(f"wavvon: state {key} is not valid: {e}") from e
-        return v  # type: ignore[no-any-return]
+    def _identity_of(self, sender: str, me: str) -> str:
+        if sender == me:
+            return self.devices.own_identity() or sender
+        return sender
 
-    def _put(self, key: str, v: Any) -> None:
-        self._c.store.put(key, json.dumps(v if isinstance(v, dict) else v.__dict__).encode())
+    @property
+    def _store(self) -> Any:
+        return self._c.store
 
-    # ---- conversations and sending ----
+    # ---- conversations ----
 
     async def conversation(self, conv: str) -> Conversation:
         return Conversation.from_json(await self._c.json_call("GET", f"/conversations/{quote(conv, safe='')}"))
 
     async def conversations(self) -> list[Conversation]:
-        """Every conversation, paged to exhaustion where the hub pages (capability list.cursor.lists)."""
+        """Every direct conversation, paged to exhaustion where the hub pages
+        (capability list.cursor.lists)."""
         paged = await self._c.has_capability("list.cursor.lists")
         out: list[Conversation] = []
         while True:
@@ -328,88 +332,213 @@ class Dms:
             page = await self._c.json_call("GET", "/conversations", params=params)
             out += [Conversation.from_json(v) for v in page]
             if not paged or len(page) < 500:
-                # Direct messages are 1:1 only: a group an older hub still
-                # holds is not listed.
                 return [cv for cv in out if _is_direct(cv)]
 
-    async def create_conversation(self, member: str) -> Conversation:
-        """Creates a direct conversation with `member` (the hub adds the caller).
-        One with a member you already talk to is returned, not duplicated."""
-        return Conversation.from_json(await self._c.json_call("POST", "/conversations", json={"members": [member]}))
+    async def create_conversation(self, member: str, *, hub_url: str | None = None) -> Conversation:
+        """Creates a direct conversation with `member`, an identity id (the hub
+        adds the caller). One with a member you already talk to is returned,
+        not duplicated. For a person on another hub, `hub_url` says where they
+        are reached."""
+        body: dict[str, Any] = {"members": [member]}
+        if hub_url:
+            body["member_hubs"] = {member: hub_url}
+        cv = Conversation.from_json(await self._c.json_call("POST", "/conversations", json=body))
+        if hub_url:
+            self.devices.remember_peer(member, hub_url)
+        return cv
 
-    async def send_text(self, conv: str, text: str) -> Sent:
-        return await self.send(conv, DmPlaintext(content=text))
+    def _peer_of(self, cv: Conversation, me: str) -> str:
+        """The other member of a direct conversation, held to the one first seen."""
+        others = {m for m in cv.members if m != me}
+        if len(others) != 1:
+            raise _err(DmErrorReason.NO_PEER)
+        peer = others.pop()
+        key = "peer/" + cv.id
+        pinned = self._store.get(key)
+        if pinned is None:
+            self._store.put(key, peer.encode())
+        elif pinned.decode() != peer:
+            raise _err(DmErrorReason.PEER_CHANGED)
+        return peer
 
-    async def send(self, conv: str, message: DmPlaintext) -> Sent:
-        """Encrypts with the double ratchet and sends. Raises
-        RecipientHasNoKeyError or DhKeyChangedError rather than ever sending in
-        the clear."""
-        async with self._lock:
-            cv = await self.conversation(conv)
-            if not _is_direct(cv):
-                raise _err(DmErrorReason.MALFORMED, "not a direct conversation")
-            body = await self._seal_dr(cv, message.to_json())
-            return await self._post(conv, body)
+    async def peer_identity_conflict(self, cv: Conversation) -> IdentityConflictError | None:
+        """The IdentityConflictError that blocks the conversation because two
+        transfers extend the peer's control chain, or None. A failed lookup is
+        not a conflict: sending checks again and refuses then."""
+        me = self._me()
+        for m in cv.members:
+            if m == me:
+                continue
+            try:
+                await self.devices.list(m)
+            except IdentityConflictError as e:
+                return e
+            except Exception:
+                return None
+            return None
+        return None
 
-    async def send_plaintext(self, conv: str, content: str) -> Sent:
-        """The explicit, signed plaintext DM. Whether to ever call it is the
-        program's decision; `send` never does."""
+    async def accept_identity_head(self, identity_id: str) -> None:
+        """After an identity conflict, records that the user checked with the
+        peer and accepts the chain its hubs serve now."""
+        await self.devices.accept_identity_head(identity_id)
+
+    def accept_device_key(self, identity_id: str, device_id: str) -> None:
+        """Records that the user checked and accepts the new key of one known device."""
+        self.devices.accept_device_key(identity_id, device_id)
+
+    # ---- sending ----
+
+    async def send_text(self, conv: str, text: str, *, id: str | None = None) -> Sent:
+        return await self.send(conv, DmPlaintext(content=text), id=id)
+
+    async def send(self, conv: str, message: DmPlaintext, *, id: str | None = None) -> Sent:
+        """Seals the message once and wraps its key for every live device of the
+        peer and of this program's other devices, then sends. A devices_changed
+        answer refreshes the lists and seals again. Raises
+        RecipientHasNoDevicesError, IdentityConflictError, NoHomeHubError or a hub error (a
+        transient lookup failure included) rather than ever sending in the clear.
+
+        `id` is the message's UUID. After a send whose answer was lost, the same
+        id again stores nothing twice; without one, each call is a new message."""
+        await self._c.require_capability("dms.devices")
+        await self.devices.ensure_published()
+        me = self._me()
         cv = await self.conversation(conv)
-        v2 = await self._c.has_capability("dms.plaintext.v2")
-        message_id = str(uuid.uuid4())
-        created_at = int(time.time())
-        if v2:
-            signing = federated_plaintext_dm_v2_signing_bytes(
-                conv, cv.conv_type, content, message_id, created_at, cv.members
+        if not _is_direct(cv):
+            raise _err(DmErrorReason.MALFORMED, "not a direct conversation")
+        peer = self._peer_of(cv, me)
+        # A session of the shared-key model can never be read again.
+        self._store.delete("dr/" + conv)
+        plaintext = message.to_json()
+        cert = self.devices.own_cert()
+        own_identity = self.devices.own_identity()
+        message_id = id or str(uuid.uuid4())
+        fresh = False
+        for _ in range(_SEND_ATTEMPTS):
+            mine = await self.devices.list(own_identity, fresh=fresh)
+            theirs = await self.devices.list(peer, fresh=fresh)
+            async with self._lock:
+                env = self._seal(cv.id, me, message_id, peer, mine, theirs, plaintext)
+            env["signer_cert"] = cert
+            env["signature_hex"] = self._c.identity.sign(envelope_signing_bytes(env)).hex()
+            # A blocked device has no slot; naming it lets the hub accept the
+            # send for the others instead of answering devices_changed.
+            own_id = self.devices.own_key().device_id
+            left_out = [
+                t.record["device_id"]
+                for t in [*theirs.devices, *mine.devices]
+                if t.blocked and t.record["device_id"] != own_id
+            ]
+            # Kept before the hub is asked: the answer may be what gets lost.
+            is_new = not has_sent(self._store, message_id)
+            stashed = keep_sent(self._store, message_id, message.content, message.attachments)
+            try:
+                v = await self._c.json_call(
+                    "POST",
+                    f"/conversations/{quote(conv, safe='')}/messages",
+                    json={"encrypted_envelope": env, "left_out_devices": left_out},
+                )
+            except HubError as e:
+                if e.status != 409:
+                    raise
+                # `message_id_taken` on an older hub.
+                if "id_taken" in e.body:
+                    # The id is another message's: ours must not be read in its place.
+                    if is_new:
+                        forget_sent(self._store, message_id)
+                    if id is not None:
+                        raise
+                    message_id = str(uuid.uuid4())
+                    continue
+                try:
+                    body = json.loads(e.body)
+                except ValueError:
+                    raise e from None
+                if isinstance(body, dict) and body.get("error") == "devices_changed":
+                    # The hub still names the map `masters`; it is keyed by identity id.
+                    await self.devices.ingest_from_conflict(body.get("masters") or {})
+                    fresh = True
+                    continue
+                raise
+            mid = v["id"]
+            return Sent(id=mid, created_at=v.get("created_at", 0), stashed=stashed, devices=len(env["slots"]))
+        raise _err(DmErrorReason.DEVICES_CHANGED)
+
+    def _seal(
+        self, conv: str, me: str, message_id: str, peer: str, mine: DeviceList, theirs: DeviceList, plaintext: bytes
+    ) -> Envelope:
+        """The envelope, unsigned. The caller holds the lock."""
+        own = self.devices.own_key()
+        secret = self.devices._secret()
+        targets: list[LiveDevice] = [t for t in theirs.devices if not t.blocked]
+        if not targets:
+            raise RecipientHasNoDevicesError(peer)
+        targets += [t for t in mine.devices if not t.blocked and t.record["device_id"] != own.device_id]
+        k = os.urandom(32)
+        nonce = os.urandom(12)
+        body = c.dm_v3_body_seal(k, nonce, conv, message_id, plaintext)
+        slots = []
+        for t in targets:
+            theirs_id = t.record["device_id"]
+            sk = _session_key(conv, own.device_id, theirs_id)
+            stored = get_json(self._store, sk)
+            if stored is None:
+                session = _Session.initiator(secret, _h32(t.record["dh_pubkey_hex"]), conv, _random32())
+            else:
+                session = _Session(stored)
+            dh_pub = session.dhs_pub
+            key_ct, index, prev = session.seal(k)
+            # Persisted before the POST: a key is never used twice, and a failed
+            # send leaves a gap the receiver skips over.
+            put_json(self._store, sk, session.__dict__)
+            slots.append(
+                {
+                    "device_id": theirs_id,
+                    "dh_pubkey_hex": dh_pub,
+                    "message_index": index,
+                    "prev_count": prev,
+                    "key_ct_hex": key_ct.hex(),
+                }
             )
-        else:
-            signing = federated_plaintext_dm_signing_bytes(conv, cv.conv_type, content)
+        return {
+            "v": 3,
+            "conv_id": conv,
+            "message_id": message_id,
+            "sender_pubkey": me,
+            "sender_device_id": own.device_id,
+            "body_nonce_hex": nonce.hex(),
+            "body_ct_hex": body.hex(),
+            "slots": slots,
+        }
+
+    async def send_plaintext(self, conv: str, content: str, *, id: str | None = None) -> Sent:
+        """The explicit, signed plaintext DM. Whether to ever call it is the
+        program's decision; `send` never does. A program identity signs it with
+        its device subkey and sends the cert beside it. `id` is as for `send`."""
+        cv = await self.conversation(conv)
+        await self._c.require_capability("dms.plaintext.v2")
+        ident = self._c.identity
+        cert = ident.cert if isinstance(ident, ControlledIdentity) else None
+        if cert is not None:
+            await self._c.require_capability("dms.plaintext.signercert")
+        message_id = id or str(uuid.uuid4())
+        # The hub refuses a time far from its own clock, and this machine's may be off.
+        created_at = int((await self._c.info(refresh=True)).get("now") or time.time())
+        signing = federated_plaintext_dm_v2_signing_bytes(
+            conv, cv.conv_type, content, message_id, created_at, cv.members
+        )
         body: dict[str, Any] = {
             "content": content,
             "attachments": [],
-            "plaintext_signature": self._c.identity.sign(signing).hex(),
+            "plaintext_signature": ident.sign(signing).hex(),
+            "message_id": message_id,
+            "created_at": created_at,
         }
-        if v2:
-            body["message_id"] = message_id
-            body["created_at"] = created_at
-        return await self._post(conv, body)
-
-    async def _post(self, conv: str, body: Any) -> Sent:
+        if cert is not None:
+            body["plaintext_signer_cert"] = cert
         v = await self._c.json_call("POST", f"/conversations/{quote(conv, safe='')}/messages", json=body)
         return Sent(id=v["id"], created_at=v.get("created_at", 0))
-
-    async def _seal_dr(self, cv: Conversation, plaintext: bytes) -> dict[str, Any]:
-        me = self._me()
-        peer = next((m for m in cv.members if m != me), None)
-        if peer is None:
-            raise _err(DmErrorReason.MALFORMED, "conversation has no other member")
-        key = f"dr/{cv.id}"
-        stored = self._get(key)
-        if stored is None:
-            their = await self._c.peer_dh_key(peer)
-            session = _Session.initiator(self._c._dh_secret(), their, cv.id, _random32())
-        else:
-            session = _Session(stored)
-        dh_pub = session.dhs_pub
-        ct, index, prev = session.seal(plaintext)
-        # Persisted before the POST: a key is never used twice, and a failed
-        # send leaves a gap the receiver skips over.
-        self._put(key, session)
-        ct_hex = ct.hex()
-        sig = self._c.identity.sign(dr_envelope_signing_bytes(cv.id, index, prev, ct_hex, dh_pub)).hex()
-        return {
-            "encrypted_envelope": {
-                "sender_pubkey": me,
-                "conv_id": cv.id,
-                "ciphertext_hex": ct_hex,
-                "nonce_hex": "",
-                "dh_pubkey_hex": dh_pub,
-                "signature_hex": sig,
-                "v": 2,
-                "message_index": index,
-                "prev_count": prev,
-            }
-        }
 
     # ---- receiving ----
 
@@ -451,65 +580,175 @@ class Dms:
             self._seen.popitem(last=False)
 
     async def _read_row(self, conv: str, row: dict[str, Any]) -> DmMessage:
+        env = row.get("encrypted_envelope")
         m = DmMessage(
             id=row["id"],
             conversation_id=row.get("conversation_id", conv),
             sender=row["sender"],
             sender_name=row.get("sender_name"),
             created_at=row.get("created_at", 0),
-            encrypted=row.get("encrypted_envelope") is not None,
+            encrypted=bool(row.get("is_encrypted")) or env is not None,
+            sender_device_id=str(env.get("sender_device_id") or "") if isinstance(env, dict) else "",
+            delivery_failed=bool(row.get("delivery_failed")),
         )
         try:
-            m.content = await self._open_row(conv, row)
+            m.content = await self._open_row(conv, row, m.encrypted)
         except _PER_MESSAGE as e:
             m.error = e
         return m
 
-    async def _open_row(self, conv: str, row: dict[str, Any]) -> DmPlaintext:
-        hit = self._plain.get(row["id"])
+    async def _open_row(self, conv: str, row: dict[str, Any], encrypted: bool) -> DmPlaintext:
+        if not encrypted:
+            return DmPlaintext(content=row.get("content") or "", attachments=list(row.get("attachments") or []))
+        return self._already_read(row["id"]) or await self._decrypt(conv, row)
+
+    def _already_read(self, message_id: str) -> DmPlaintext | None:
+        hit = self._plain.get(message_id)
         if hit is not None:
             return hit
+        kept = kept_plaintext(self._store, message_id)
+        return None if kept is None else _parse_plaintext(kept)
+
+    def _keep_read(self, message_id: str, plain: DmPlaintext) -> None:
+        self._plain[message_id] = plain
+        while len(self._plain) > _PLAIN_CACHE:
+            self._plain.popitem(last=False)
+        keep_received(self._store, message_id, plain.content, plain.attachments)
+
+    async def _decrypt(self, conv: str, row: dict[str, Any]) -> DmPlaintext:
+        env = row.get("encrypted_envelope")
+        if not isinstance(env, dict):
+            raise _err(DmErrorReason.MALFORMED, "the hub sent an encrypted message without its envelope")
+        if env.get("message_id") != row["id"]:
+            raise _err(DmErrorReason.NOT_SIGNED_BY_SENDER)
+        me = self._me()
+        chain = await self._sender_chain(row["sender"], me) if env.get("signer_cert") is not None else None
+        signer = verify_envelope(conv, env, row["sender"], chain)
+        own = self.devices.own_key()
+        if row["sender"] == me and env.get("sender_device_id") == own.device_id:
+            raise _err(DmErrorReason.NOT_FOR_THIS_DEVICE)
+        sender_dh = await self._sender_device(row["sender"], me, env, signer)
+        slot = next((x for x in env.get("slots") or [] if x.get("device_id") == own.device_id), None)
+        if slot is None:
+            raise _err(DmErrorReason.NOT_FOR_THIS_DEVICE)
+        try:
+            nonce = bytes.fromhex(env["body_nonce_hex"])
+            ct = bytes.fromhex(env["body_ct_hex"])
+        except (KeyError, TypeError, ValueError) as e:
+            raise _err(DmErrorReason.MALFORMED, "body is not hex") from e
+        # A ratchet message key is spent by its first read, so the plaintext is
+        # kept before the lock goes: a second read at the same moment finds it.
         async with self._lock:
-            e: Envelope | None = row.get("encrypted_envelope")
-            if e is not None:
-                verify_envelope(conv, e, row["sender"])
-                if row["sender"] == self._me():
-                    raise _err(DmErrorReason.OWN_MESSAGE)
-                if e.get("v") == 2:
-                    raw = await self._open_dr(conv, e, row["sender"])
-                else:
-                    raw = self._open_v1(conv, e)
-                plain = _parse_plaintext(raw)
-            else:
-                plain = DmPlaintext(content=row.get("content") or "", attachments=list(row.get("attachments") or []))
-            self._plain[row["id"]] = plain
-            while len(self._plain) > _PLAIN_CACHE:
-                self._plain.popitem(last=False)
+            read = self._already_read(row["id"])
+            if read is not None:
+                return read
+            k = self._open_slot(conv, own.device_id, str(env["sender_device_id"]), sender_dh, slot)
+            try:
+                raw = c.dm_v3_body_open(k, nonce, conv, str(env["message_id"]), ct)
+            except c.DecryptionError as e:
+                raise _err(DmErrorReason.DECRYPTION_FAILED) from e
+            plain = _parse_plaintext(raw)
+            self._keep_read(row["id"], plain)
             return plain
 
-    def _open_v1(self, conv: str, env: Envelope) -> bytes:
-        their = _h32(env.get("dh_pubkey_hex"))
+    async def _sender_chain(self, sender: str, me: str) -> ControlChain:
+        """The sender's control chain as pinned (refreshed through its device
+        list), to check an envelope's cert against."""
+        identity_id = self._identity_of(sender, me)
         try:
-            key = c.dm_key_v1(self._c._dh_secret(), their, conv)
-            return c.aead_open(key, _hex_field(env, "nonce_hex"), _hex_field(env, "ciphertext_hex"))
-        except c.DecryptionError as e:
-            raise _err(DmErrorReason.DECRYPTION_FAILED) from e
-        except ValueError as e:
-            raise _crypto_err(e) from e
+            return (await self.devices.list(identity_id)).chain
+        except IdentityConflictError as e:
+            raise _err(DmErrorReason.IDENTITY_CONFLICT, str(e)) from e
+        except (RecipientHasNoDevicesError, ControlRollbackError):
+            pass
+        pinned = self.devices.pinned_chain(identity_id)
+        if pinned is None:
+            raise _err(DmErrorReason.UNKNOWN_DEVICE)
+        return pinned
 
-    async def _open_dr(self, conv: str, env: Envelope, sender: str) -> bytes:
-        key = f"dr/{conv}"
-        dh_pub = str(env.get("dh_pubkey_hex") or "")
-        stored = self._get(key)
-        if stored is None:
-            # First inbound message of a conversation this side never sent in:
-            # responder-init from the sender's published key.
-            their = await self._c.peer_dh_key(sender)
-            session = _Session.responder(self._c._dh_secret(), their, conv, dh_pub, _random32())
-        else:
-            session = _Session(stored)
-        index = _must_u32(env, "message_index")
-        prev = _u32(env, "prev_count") or 0
-        plain = session.open(dh_pub, index, prev, _hex_field(env, "ciphertext_hex"))
-        self._put(key, session)
-        return plain
+    async def _sender_device(self, sender: str, me: str, env: Envelope, signer: str) -> str:
+        """The sending device's DM key: a device of the sender's identity, whose
+        record is signed by the key that signed the envelope, and not one whose
+        key changed. One that has left the list since is read from its pin."""
+        identity_id = self._identity_of(sender, me)
+        device_id = env.get("sender_device_id")
+        lst: DeviceList | None
+        try:
+            lst = await self.devices.list(identity_id)
+        except IdentityConflictError as e:
+            raise _err(DmErrorReason.IDENTITY_CONFLICT, str(e)) from e
+        except RecipientHasNoDevicesError:
+            lst = None
+        cert = env.get("signer_cert")
+        if isinstance(cert, dict) and cert.get("identity_id") != identity_id:
+            raise _err(DmErrorReason.NOT_SIGNED_BY_SENDER, "the envelope is certified for another identity")
+        gone = None
+        if lst is not None:
+            for live in lst.devices:
+                if live.record["device_id"] != device_id:
+                    continue
+                if live.blocked:
+                    raise _err(DmErrorReason.DEVICE_BLOCKED)
+                if live.record["signer_pubkey"] != signer:
+                    raise _err(DmErrorReason.NOT_SIGNED_BY_SENDER)
+                return str(live.record["dh_pubkey_hex"])
+            for x in lst.detached:
+                if x.record["device_id"] == device_id:
+                    gone = x.record
+        pin = self.devices.pinned_device(identity_id, str(device_id))
+        if gone is not None and (pin is None or pin.dh == gone["dh_pubkey_hex"]) and gone["signer_pubkey"] == signer:
+            return str(gone["dh_pubkey_hex"])
+        if pin is not None and not pin.blocked and (not pin.signer or pin.signer == signer):
+            return pin.dh
+        raise _err(DmErrorReason.UNKNOWN_DEVICE)
+
+    def _open_slot(self, conv: str, mine: str, theirs: str, their_dh: str, slot: dict[str, Any]) -> bytes:
+        """Opens this device's slot to K. The caller holds the lock."""
+        secret = self.devices._secret()
+        try:
+            key_ct = bytes.fromhex(slot["key_ct_hex"])
+            dh_pub = str(slot["dh_pubkey_hex"])
+            index = int(slot["message_index"])
+            prev = int(slot.get("prev_count") or 0)
+        except (KeyError, TypeError, ValueError) as e:
+            raise _err(DmErrorReason.MALFORMED, "slot fields") from e
+        sk, pk = _session_key(conv, mine, theirs), _prev_key(conv, mine, theirs)
+        current = get_json(self._store, sk)
+        previous = get_json(self._store, pk)
+        failure: Exception | None = None
+
+        def attempt(d: dict[str, Any] | _Session) -> tuple[_Session, bytes] | None:
+            nonlocal failure
+            s = _Session(json.loads(json.dumps(d if isinstance(d, dict) else d.__dict__)))
+            try:
+                out = s.open(dh_pub, index, prev, key_ct)
+                if len(out) != 32:
+                    raise _err(DmErrorReason.MALFORMED, "slot key is not 32 bytes")
+            except DmError as e:
+                failure = failure or e
+                return None
+            return s, out
+
+        if current is not None and (r := attempt(current)) is not None:
+            put_json(self._store, sk, r[0].__dict__)
+            return r[1]
+        if previous is not None and (r := attempt(previous)) is not None:
+            put_json(self._store, pk, r[0].__dict__)
+            return r[1]
+        # A chain that never took a DH-ratchet step is a fresh start from the two
+        # device keys: the first message of this pair, or both sides starting at
+        # once, where the incoming session is adopted and ours kept for what is
+        # in flight.
+        known = any(s is not None and s.get("dhr") == dh_pub for s in (current, previous))
+        if prev == 0 and not known:
+            try:
+                fresh = _Session.responder(secret, _h32(their_dh), conv, dh_pub, _random32())
+            except DmError as e:
+                failure = failure or e
+            else:
+                if (r := attempt(fresh)) is not None:
+                    if current is not None:
+                        put_json(self._store, pk, current)
+                    put_json(self._store, sk, r[0].__dict__)
+                    return r[1]
+        raise failure or _err(DmErrorReason.DECRYPTION_FAILED)

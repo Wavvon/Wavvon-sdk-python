@@ -17,12 +17,12 @@ class UpdateChannelPostBody:
     Attributes:
         title (str | Unset):
         body (str | Unset):
-        tag_ids (list[str] | Unset):
+        tag_ids (list[str] | None | Unset): An empty list clears every tag; absent or null keeps them.
     """
 
     title: str | Unset = UNSET
     body: str | Unset = UNSET
-    tag_ids: list[str] | Unset = UNSET
+    tag_ids: list[str] | None | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -30,8 +30,13 @@ class UpdateChannelPostBody:
 
         body = self.body
 
-        tag_ids: list[str] | Unset = UNSET
-        if not isinstance(self.tag_ids, Unset):
+        tag_ids: list[str] | None | Unset
+        if isinstance(self.tag_ids, Unset):
+            tag_ids = UNSET
+        elif isinstance(self.tag_ids, list):
+            tag_ids = self.tag_ids
+
+        else:
             tag_ids = self.tag_ids
 
         field_dict: dict[str, Any] = {}
@@ -53,7 +58,22 @@ class UpdateChannelPostBody:
 
         body = d.pop("body", UNSET)
 
-        tag_ids = cast(list[str], d.pop("tag_ids", UNSET))
+        def _parse_tag_ids(data: object) -> list[str] | None | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            try:
+                if not isinstance(data, list):
+                    raise TypeError()
+                tag_ids_type_0 = cast(list[str], data)
+
+                return tag_ids_type_0
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            return cast(list[str] | None | Unset, data)
+
+        tag_ids = _parse_tag_ids(d.pop("tag_ids", UNSET))
 
         update_channel_post_body = cls(
             title=title,

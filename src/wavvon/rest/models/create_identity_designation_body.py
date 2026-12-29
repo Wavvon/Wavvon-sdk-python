@@ -13,14 +13,16 @@ T = TypeVar("T", bound="CreateIdentityDesignationBody")
 class CreateIdentityDesignationBody:
     """
     Attributes:
-        master_pubkey (str):
+        identity_id (str):
+        control_seq (int):
         hubs (list[str]):
         issued_at (int):
         sequence (int):
         signature (str):
     """
 
-    master_pubkey: str
+    identity_id: str
+    control_seq: int
     hubs: list[str]
     issued_at: int
     sequence: int
@@ -28,7 +30,9 @@ class CreateIdentityDesignationBody:
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
-        master_pubkey = self.master_pubkey
+        identity_id = self.identity_id
+
+        control_seq = self.control_seq
 
         hubs = self.hubs
 
@@ -42,7 +46,8 @@ class CreateIdentityDesignationBody:
         field_dict.update(self.additional_properties)
         field_dict.update(
             {
-                "master_pubkey": master_pubkey,
+                "identity_id": identity_id,
+                "control_seq": control_seq,
                 "hubs": hubs,
                 "issued_at": issued_at,
                 "sequence": sequence,
@@ -55,7 +60,9 @@ class CreateIdentityDesignationBody:
     @classmethod
     def from_dict(cls, src_dict: Mapping[str, Any]) -> Self:
         d = dict(src_dict)
-        master_pubkey = d.pop("master_pubkey")
+        identity_id = d.pop("identity_id")
+
+        control_seq = d.pop("control_seq")
 
         hubs = cast(list[str], d.pop("hubs"))
 
@@ -66,7 +73,8 @@ class CreateIdentityDesignationBody:
         signature = d.pop("signature")
 
         create_identity_designation_body = cls(
-            master_pubkey=master_pubkey,
+            identity_id=identity_id,
+            control_seq=control_seq,
             hubs=hubs,
             issued_at=issued_at,
             sequence=sequence,

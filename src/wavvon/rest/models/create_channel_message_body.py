@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from typing import TYPE_CHECKING, Any, Self, TypeVar, cast
+from uuid import UUID
 
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
@@ -20,6 +21,8 @@ class CreateChannelMessageBody:
     """
     Attributes:
         content (str):
+        id (UUID | Unset): Made by the client and adopted by the hub, which makes one when it is absent. The same
+            request sent again answers with what is stored; an id used by someone else or somewhere else is 409 `id_taken`.
         attachment_ids (list[str] | Unset): Ids from `POST /channels/{channel_id}/upload`, shown in this order. Each
             must be the sender's own upload to this channel, not linked yet and not a tombstone, and the count within
             `max_attachments_per_message`: otherwise 400 (not found, too many, duplicate), 409 (already linked) or 410
@@ -31,6 +34,7 @@ class CreateChannelMessageBody:
     """
 
     content: str
+    id: UUID | Unset = UNSET
     attachment_ids: list[str] | Unset = UNSET
     reply_to: str | Unset = UNSET
     game: GameLaunchCard | Unset = UNSET
@@ -39,6 +43,10 @@ class CreateChannelMessageBody:
 
     def to_dict(self) -> dict[str, Any]:
         content = self.content
+
+        id: str | Unset = UNSET
+        if not isinstance(self.id, Unset):
+            id = str(self.id)
 
         attachment_ids: list[str] | Unset = UNSET
         if not isinstance(self.attachment_ids, Unset):
@@ -59,6 +67,8 @@ class CreateChannelMessageBody:
                 "content": content,
             }
         )
+        if id is not UNSET:
+            field_dict["id"] = id
         if attachment_ids is not UNSET:
             field_dict["attachment_ids"] = attachment_ids
         if reply_to is not UNSET:
@@ -77,6 +87,13 @@ class CreateChannelMessageBody:
         d = dict(src_dict)
         content = d.pop("content")
 
+        _id = d.pop("id", UNSET)
+        id: UUID | Unset
+        if isinstance(_id, Unset):
+            id = UNSET
+        else:
+            id = UUID(_id)
+
         attachment_ids = cast(list[str], d.pop("attachment_ids", UNSET))
 
         reply_to = d.pop("reply_to", UNSET)
@@ -92,6 +109,7 @@ class CreateChannelMessageBody:
 
         create_channel_message_body = cls(
             content=content,
+            id=id,
             attachment_ids=attachment_ids,
             reply_to=reply_to,
             game=game,

@@ -5,9 +5,7 @@ import httpx
 
 from ... import errors
 from ...client import AuthenticatedClient, Client
-from ...models.list_admin_banlist_entries_response_200_item import (
-    ListAdminBanlistEntriesResponse200Item,
-)
+from ...models.federated_ban import FederatedBan
 from ...types import UNSET, Response, Unset
 
 
@@ -39,14 +37,12 @@ def _get_kwargs(
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> list[ListAdminBanlistEntriesResponse200Item] | None:
+) -> list[FederatedBan] | None:
     if response.status_code == 200:
         response_200 = []
         _response_200 = response.json()
         for response_200_item_data in _response_200:
-            response_200_item = ListAdminBanlistEntriesResponse200Item.from_dict(
-                response_200_item_data
-            )
+            response_200_item = FederatedBan.from_dict(response_200_item_data)
 
             response_200.append(response_200_item)
 
@@ -60,7 +56,7 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Response[list[ListAdminBanlistEntriesResponse200Item]]:
+) -> Response[list[FederatedBan]]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -75,7 +71,7 @@ def sync_detailed(
     source: str | Unset = UNSET,
     limit: int | Unset = 100,
     cursor: str | Unset = UNSET,
-) -> Response[list[ListAdminBanlistEntriesResponse200Item]]:
+) -> Response[list[FederatedBan]]:
     """List synced federated ban entries (admin)
 
     Args:
@@ -88,7 +84,7 @@ def sync_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[list[ListAdminBanlistEntriesResponse200Item]]
+        Response[list[FederatedBan]]
     """
 
     kwargs = _get_kwargs(
@@ -110,7 +106,7 @@ def sync(
     source: str | Unset = UNSET,
     limit: int | Unset = 100,
     cursor: str | Unset = UNSET,
-) -> list[ListAdminBanlistEntriesResponse200Item] | None:
+) -> list[FederatedBan] | None:
     """List synced federated ban entries (admin)
 
     Args:
@@ -123,7 +119,7 @@ def sync(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        list[ListAdminBanlistEntriesResponse200Item]
+        list[FederatedBan]
     """
 
     return sync_detailed(
@@ -140,7 +136,7 @@ async def asyncio_detailed(
     source: str | Unset = UNSET,
     limit: int | Unset = 100,
     cursor: str | Unset = UNSET,
-) -> Response[list[ListAdminBanlistEntriesResponse200Item]]:
+) -> Response[list[FederatedBan]]:
     """List synced federated ban entries (admin)
 
     Args:
@@ -153,7 +149,7 @@ async def asyncio_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[list[ListAdminBanlistEntriesResponse200Item]]
+        Response[list[FederatedBan]]
     """
 
     kwargs = _get_kwargs(
@@ -173,7 +169,7 @@ async def asyncio(
     source: str | Unset = UNSET,
     limit: int | Unset = 100,
     cursor: str | Unset = UNSET,
-) -> list[ListAdminBanlistEntriesResponse200Item] | None:
+) -> list[FederatedBan] | None:
     """List synced federated ban entries (admin)
 
     Args:
@@ -186,7 +182,7 @@ async def asyncio(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        list[ListAdminBanlistEntriesResponse200Item]
+        list[FederatedBan]
     """
 
     return (

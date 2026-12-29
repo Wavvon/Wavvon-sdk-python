@@ -5,9 +5,7 @@ import httpx
 
 from ... import errors
 from ...client import AuthenticatedClient, Client
-from ...models.get_federation_listing_response_200 import (
-    GetFederationListingResponse200,
-)
+from ...models.hub_listing import HubListing
 from ...types import Response
 
 
@@ -23,9 +21,9 @@ def _get_kwargs() -> dict[str, Any]:
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> GetFederationListingResponse200 | None:
+) -> HubListing | None:
     if response.status_code == 200:
-        response_200 = GetFederationListingResponse200.from_dict(response.json())
+        response_200 = HubListing.from_dict(response.json())
 
         return response_200
 
@@ -37,7 +35,7 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Response[GetFederationListingResponse200]:
+) -> Response[HubListing]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -49,7 +47,7 @@ def _build_response(
 def sync_detailed(
     *,
     client: AuthenticatedClient | Client,
-) -> Response[GetFederationListingResponse200]:
+) -> Response[HubListing]:
     """Hub discovery metadata (public)
 
      Always returns 200 with all fields, even when `listed` is false, so clients can probe any hub URL.
@@ -59,7 +57,7 @@ def sync_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[GetFederationListingResponse200]
+        Response[HubListing]
     """
 
     kwargs = _get_kwargs()
@@ -74,7 +72,7 @@ def sync_detailed(
 def sync(
     *,
     client: AuthenticatedClient | Client,
-) -> GetFederationListingResponse200 | None:
+) -> HubListing | None:
     """Hub discovery metadata (public)
 
      Always returns 200 with all fields, even when `listed` is false, so clients can probe any hub URL.
@@ -84,7 +82,7 @@ def sync(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        GetFederationListingResponse200
+        HubListing
     """
 
     return sync_detailed(
@@ -95,7 +93,7 @@ def sync(
 async def asyncio_detailed(
     *,
     client: AuthenticatedClient | Client,
-) -> Response[GetFederationListingResponse200]:
+) -> Response[HubListing]:
     """Hub discovery metadata (public)
 
      Always returns 200 with all fields, even when `listed` is false, so clients can probe any hub URL.
@@ -105,7 +103,7 @@ async def asyncio_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[GetFederationListingResponse200]
+        Response[HubListing]
     """
 
     kwargs = _get_kwargs()
@@ -118,7 +116,7 @@ async def asyncio_detailed(
 async def asyncio(
     *,
     client: AuthenticatedClient | Client,
-) -> GetFederationListingResponse200 | None:
+) -> HubListing | None:
     """Hub discovery metadata (public)
 
      Always returns 200 with all fields, even when `listed` is false, so clients can probe any hub URL.
@@ -128,7 +126,7 @@ async def asyncio(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        GetFederationListingResponse200
+        HubListing
     """
 
     return (

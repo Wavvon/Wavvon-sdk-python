@@ -6,8 +6,6 @@ from typing import Any, Self, TypeVar, cast
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
-from ..types import UNSET, Unset
-
 T = TypeVar("T", bound="AllianceRole")
 
 
@@ -17,18 +15,18 @@ class AllianceRole:
     Attributes:
         id (str):
         name (str):
+        colour (None | str):
         builtin (bool): True for "Alleati" only
         holders_here (int):
         holders_total (int):
-        colour (None | str | Unset):
     """
 
     id: str
     name: str
+    colour: None | str
     builtin: bool
     holders_here: int
     holders_total: int
-    colour: None | str | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -36,17 +34,14 @@ class AllianceRole:
 
         name = self.name
 
+        colour: None | str
+        colour = self.colour
+
         builtin = self.builtin
 
         holders_here = self.holders_here
 
         holders_total = self.holders_total
-
-        colour: None | str | Unset
-        if isinstance(self.colour, Unset):
-            colour = UNSET
-        else:
-            colour = self.colour
 
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
@@ -54,13 +49,12 @@ class AllianceRole:
             {
                 "id": id,
                 "name": name,
+                "colour": colour,
                 "builtin": builtin,
                 "holders_here": holders_here,
                 "holders_total": holders_total,
             }
         )
-        if colour is not UNSET:
-            field_dict["colour"] = colour
 
         return field_dict
 
@@ -71,28 +65,26 @@ class AllianceRole:
 
         name = d.pop("name")
 
+        def _parse_colour(data: object) -> None | str:
+            if data is None:
+                return data
+            return cast(None | str, data)
+
+        colour = _parse_colour(d.pop("colour"))
+
         builtin = d.pop("builtin")
 
         holders_here = d.pop("holders_here")
 
         holders_total = d.pop("holders_total")
 
-        def _parse_colour(data: object) -> None | str | Unset:
-            if data is None:
-                return data
-            if isinstance(data, Unset):
-                return data
-            return cast(None | str | Unset, data)
-
-        colour = _parse_colour(d.pop("colour", UNSET))
-
         alliance_role = cls(
             id=id,
             name=name,
+            colour=colour,
             builtin=builtin,
             holders_here=holders_here,
             holders_total=holders_total,
-            colour=colour,
         )
 
         alliance_role.additional_properties = d

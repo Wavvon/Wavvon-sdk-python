@@ -8,9 +8,7 @@ from attrs import field as _attrs_field
 
 if TYPE_CHECKING:
     from ..models.attachment import Attachment
-    from ..models.dm_message_encrypted_envelope_type_0 import (
-        DmMessageEncryptedEnvelopeType0,
-    )
+    from ..models.dm_envelope_v3 import DmEnvelopeV3
 
 
 T = TypeVar("T", bound="DmMessage")
@@ -29,7 +27,7 @@ class DmMessage:
         attachments (list[Attachment]):
         delivery_failed (bool):
         is_encrypted (bool):
-        encrypted_envelope (DmMessageEncryptedEnvelopeType0 | None): 1-on-1 encrypted envelope (docs/wire-format.md).
+        encrypted_envelope (DmEnvelopeV3 | None): 1-on-1 encrypted envelope, v3 (wire-format.md).
     """
 
     id: str
@@ -41,13 +39,11 @@ class DmMessage:
     attachments: list[Attachment]
     delivery_failed: bool
     is_encrypted: bool
-    encrypted_envelope: DmMessageEncryptedEnvelopeType0 | None
+    encrypted_envelope: DmEnvelopeV3 | None
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
-        from ..models.dm_message_encrypted_envelope_type_0 import (
-            DmMessageEncryptedEnvelopeType0,
-        )
+        from ..models.dm_envelope_v3 import DmEnvelopeV3
 
         id = self.id
 
@@ -73,7 +69,7 @@ class DmMessage:
         is_encrypted = self.is_encrypted
 
         encrypted_envelope: dict[str, Any] | None
-        if isinstance(self.encrypted_envelope, DmMessageEncryptedEnvelopeType0):
+        if isinstance(self.encrypted_envelope, DmEnvelopeV3):
             encrypted_envelope = self.encrypted_envelope.to_dict()
         else:
             encrypted_envelope = self.encrypted_envelope
@@ -100,9 +96,7 @@ class DmMessage:
     @classmethod
     def from_dict(cls, src_dict: Mapping[str, Any]) -> Self:
         from ..models.attachment import Attachment
-        from ..models.dm_message_encrypted_envelope_type_0 import (
-            DmMessageEncryptedEnvelopeType0,
-        )
+        from ..models.dm_envelope_v3 import DmEnvelopeV3
 
         d = dict(src_dict)
         id = d.pop("id")
@@ -138,22 +132,18 @@ class DmMessage:
 
         is_encrypted = d.pop("is_encrypted")
 
-        def _parse_encrypted_envelope(
-            data: object,
-        ) -> DmMessageEncryptedEnvelopeType0 | None:
+        def _parse_encrypted_envelope(data: object) -> DmEnvelopeV3 | None:
             if data is None:
                 return data
             try:
                 if not isinstance(data, dict):
                     raise TypeError()
-                encrypted_envelope_type_0 = DmMessageEncryptedEnvelopeType0.from_dict(
-                    data
-                )
+                encrypted_envelope_type_1 = DmEnvelopeV3.from_dict(data)
 
-                return encrypted_envelope_type_0
+                return encrypted_envelope_type_1
             except (TypeError, ValueError, AttributeError, KeyError):
                 pass
-            return cast(DmMessageEncryptedEnvelopeType0 | None, data)
+            return cast(DmEnvelopeV3 | None, data)
 
         encrypted_envelope = _parse_encrypted_envelope(d.pop("encrypted_envelope"))
 

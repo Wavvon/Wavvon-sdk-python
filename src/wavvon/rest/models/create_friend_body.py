@@ -16,7 +16,8 @@ class CreateFriendBody:
     """
     Attributes:
         target_public_key (str):
-        hub_url (str | Unset): Required for federated (cross-hub) friends
+        hub_url (str | Unset): A hub where the person was met: their home hub list is read from it when this hub does
+            not hold it, and it is kept as their address.
         display_name (str | Unset):
     """
 

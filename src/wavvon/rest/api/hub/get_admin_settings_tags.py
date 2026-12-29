@@ -5,9 +5,7 @@ import httpx
 
 from ... import errors
 from ...client import AuthenticatedClient, Client
-from ...models.get_admin_settings_tags_response_200 import (
-    GetAdminSettingsTagsResponse200,
-)
+from ...models.hub_self_tags import HubSelfTags
 from ...types import Response
 
 
@@ -23,9 +21,9 @@ def _get_kwargs() -> dict[str, Any]:
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> GetAdminSettingsTagsResponse200 | None:
+) -> HubSelfTags | None:
     if response.status_code == 200:
-        response_200 = GetAdminSettingsTagsResponse200.from_dict(response.json())
+        response_200 = HubSelfTags.from_dict(response.json())
 
         return response_200
 
@@ -37,7 +35,7 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Response[GetAdminSettingsTagsResponse200]:
+) -> Response[HubSelfTags]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -49,7 +47,7 @@ def _build_response(
 def sync_detailed(
     *,
     client: AuthenticatedClient | Client,
-) -> Response[GetAdminSettingsTagsResponse200]:
+) -> Response[HubSelfTags]:
     """Get hub self-tags and NSFW flag (admin)
 
     Raises:
@@ -57,7 +55,7 @@ def sync_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[GetAdminSettingsTagsResponse200]
+        Response[HubSelfTags]
     """
 
     kwargs = _get_kwargs()
@@ -72,7 +70,7 @@ def sync_detailed(
 def sync(
     *,
     client: AuthenticatedClient | Client,
-) -> GetAdminSettingsTagsResponse200 | None:
+) -> HubSelfTags | None:
     """Get hub self-tags and NSFW flag (admin)
 
     Raises:
@@ -80,7 +78,7 @@ def sync(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        GetAdminSettingsTagsResponse200
+        HubSelfTags
     """
 
     return sync_detailed(
@@ -91,7 +89,7 @@ def sync(
 async def asyncio_detailed(
     *,
     client: AuthenticatedClient | Client,
-) -> Response[GetAdminSettingsTagsResponse200]:
+) -> Response[HubSelfTags]:
     """Get hub self-tags and NSFW flag (admin)
 
     Raises:
@@ -99,7 +97,7 @@ async def asyncio_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[GetAdminSettingsTagsResponse200]
+        Response[HubSelfTags]
     """
 
     kwargs = _get_kwargs()
@@ -112,7 +110,7 @@ async def asyncio_detailed(
 async def asyncio(
     *,
     client: AuthenticatedClient | Client,
-) -> GetAdminSettingsTagsResponse200 | None:
+) -> HubSelfTags | None:
     """Get hub self-tags and NSFW flag (admin)
 
     Raises:
@@ -120,7 +118,7 @@ async def asyncio(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        GetAdminSettingsTagsResponse200
+        HubSelfTags
     """
 
     return (

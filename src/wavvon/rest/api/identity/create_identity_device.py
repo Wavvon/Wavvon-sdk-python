@@ -63,9 +63,13 @@ def sync_detailed(
 ) -> Response[Any]:
     """Register a new device subkey
 
+     The session must be the identity itself. The cert is verified against the control chain (**403**
+    when it is not live); **409** when the subkey already belongs to another identity.
+
     Args:
         pubkey (str):
-        body (SubkeyCert):
+        body (SubkeyCert): Signed by the controller key of the identity's control chain (wire-
+            format.md). Live when signed in the head's era or carried by the head.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -95,9 +99,13 @@ async def asyncio_detailed(
 ) -> Response[Any]:
     """Register a new device subkey
 
+     The session must be the identity itself. The cert is verified against the control chain (**403**
+    when it is not live); **409** when the subkey already belongs to another identity.
+
     Args:
         pubkey (str):
-        body (SubkeyCert):
+        body (SubkeyCert): Signed by the controller key of the identity's control chain (wire-
+            format.md). Live when signed in the head's era or carried by the head.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.

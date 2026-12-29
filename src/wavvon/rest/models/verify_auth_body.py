@@ -11,6 +11,7 @@ from ..types import UNSET, Unset
 if TYPE_CHECKING:
     from ..models.alliance_voice_grant import AllianceVoiceGrant
     from ..models.certification import Certification
+    from ..models.control_record import ControlRecord
     from ..models.subkey_cert import SubkeyCert
 
 
@@ -31,7 +32,9 @@ class VerifyAuthBody:
             held pending.
         security_nonce (int | Unset): PoW nonce
         security_level (int | Unset): Claimed PoW level
-        subkey_cert (SubkeyCert | Unset):
+        subkey_cert (SubkeyCert | Unset): Signed by the controller key of the identity's control chain (wire-format.md).
+            Live when signed in the head's era or carried by the head.
+        control_chain (list[ControlRecord] | Unset): The control chain the cert was issued under, genesis first.
         challenge_token (str | Unset): Token from POST /challenge/verify (required when challenge_mode != off)
         is_hub (bool | Unset): Set by a hub authenticating to federate; yields a `peer` session unless the key is
             already a member
@@ -46,6 +49,7 @@ class VerifyAuthBody:
     security_nonce: int | Unset = UNSET
     security_level: int | Unset = UNSET
     subkey_cert: SubkeyCert | Unset = UNSET
+    control_chain: list[ControlRecord] | Unset = UNSET
     challenge_token: str | Unset = UNSET
     is_hub: bool | Unset = UNSET
     certifications: list[Certification] | Unset = UNSET
@@ -68,6 +72,13 @@ class VerifyAuthBody:
         subkey_cert: dict[str, Any] | Unset = UNSET
         if not isinstance(self.subkey_cert, Unset):
             subkey_cert = self.subkey_cert.to_dict()
+
+        control_chain: list[dict[str, Any]] | Unset = UNSET
+        if not isinstance(self.control_chain, Unset):
+            control_chain = []
+            for control_chain_item_data in self.control_chain:
+                control_chain_item = control_chain_item_data.to_dict()
+                control_chain.append(control_chain_item)
 
         challenge_token = self.challenge_token
 
@@ -101,6 +112,8 @@ class VerifyAuthBody:
             field_dict["security_level"] = security_level
         if subkey_cert is not UNSET:
             field_dict["subkey_cert"] = subkey_cert
+        if control_chain is not UNSET:
+            field_dict["control_chain"] = control_chain
         if challenge_token is not UNSET:
             field_dict["challenge_token"] = challenge_token
         if is_hub is not UNSET:
@@ -116,6 +129,7 @@ class VerifyAuthBody:
     def from_dict(cls, src_dict: Mapping[str, Any]) -> Self:
         from ..models.alliance_voice_grant import AllianceVoiceGrant
         from ..models.certification import Certification
+        from ..models.control_record import ControlRecord
         from ..models.subkey_cert import SubkeyCert
 
         d = dict(src_dict)
@@ -137,6 +151,15 @@ class VerifyAuthBody:
             subkey_cert = UNSET
         else:
             subkey_cert = SubkeyCert.from_dict(_subkey_cert)
+
+        _control_chain = d.pop("control_chain", UNSET)
+        control_chain: list[ControlRecord] | Unset = UNSET
+        if _control_chain is not UNSET:
+            control_chain = []
+            for control_chain_item_data in _control_chain:
+                control_chain_item = ControlRecord.from_dict(control_chain_item_data)
+
+                control_chain.append(control_chain_item)
 
         challenge_token = d.pop("challenge_token", UNSET)
 
@@ -166,6 +189,7 @@ class VerifyAuthBody:
             security_nonce=security_nonce,
             security_level=security_level,
             subkey_cert=subkey_cert,
+            control_chain=control_chain,
             challenge_token=challenge_token,
             is_hub=is_hub,
             certifications=certifications,

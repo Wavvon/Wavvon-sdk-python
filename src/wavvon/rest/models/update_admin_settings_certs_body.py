@@ -13,8 +13,8 @@ from ..types import UNSET, Unset
 
 if TYPE_CHECKING:
     from ..models.trusted_cert_type import TrustedCertType
-    from ..models.update_admin_settings_certs_body_cert_issuer_urls import (
-        UpdateAdminSettingsCertsBodyCertIssuerUrls,
+    from ..models.update_admin_settings_certs_body_cert_issuer_urls_type_0 import (
+        UpdateAdminSettingsCertsBodyCertIssuerUrlsType0,
     )
 
 
@@ -28,25 +28,33 @@ class UpdateAdminSettingsCertsBody:
         cert_auto_issue (bool | str | Unset):
         cert_min_age_days (int | str | Unset):
         cert_validity_days (int | str | Unset):
-        cert_trusted_issuers (list[str] | Unset):
-        cert_trusted_types (list[TrustedCertType] | Unset):
+        cert_trusted_issuers (list[str] | None | Unset): Replaces the whole list; empty trusts no hub. Null is read as
+            absent.
+        cert_trusted_types (list[TrustedCertType] | None | Unset): Replaces the whole list; empty trusts no type. Null
+            is read as absent.
         cert_others (UpdateAdminSettingsCertsBodyCertOthers | Unset):
         cert_replaces_invite (bool | str | Unset):
-        cert_issuer_urls (UpdateAdminSettingsCertsBodyCertIssuerUrls | Unset): Replaces the whole map, like the trust
-            list it accompanies.
+        cert_issuer_urls (None | Unset | UpdateAdminSettingsCertsBodyCertIssuerUrlsType0): Replaces the whole map, like
+            the trust list it accompanies. Null is read as absent.
     """
 
     cert_auto_issue: bool | str | Unset = UNSET
     cert_min_age_days: int | str | Unset = UNSET
     cert_validity_days: int | str | Unset = UNSET
-    cert_trusted_issuers: list[str] | Unset = UNSET
-    cert_trusted_types: list[TrustedCertType] | Unset = UNSET
+    cert_trusted_issuers: list[str] | None | Unset = UNSET
+    cert_trusted_types: list[TrustedCertType] | None | Unset = UNSET
     cert_others: UpdateAdminSettingsCertsBodyCertOthers | Unset = UNSET
     cert_replaces_invite: bool | str | Unset = UNSET
-    cert_issuer_urls: UpdateAdminSettingsCertsBodyCertIssuerUrls | Unset = UNSET
+    cert_issuer_urls: None | Unset | UpdateAdminSettingsCertsBodyCertIssuerUrlsType0 = (
+        UNSET
+    )
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
+        from ..models.update_admin_settings_certs_body_cert_issuer_urls_type_0 import (
+            UpdateAdminSettingsCertsBodyCertIssuerUrlsType0,
+        )
+
         cert_auto_issue: bool | str | Unset
         if isinstance(self.cert_auto_issue, Unset):
             cert_auto_issue = UNSET
@@ -65,16 +73,28 @@ class UpdateAdminSettingsCertsBody:
         else:
             cert_validity_days = self.cert_validity_days
 
-        cert_trusted_issuers: list[str] | Unset = UNSET
-        if not isinstance(self.cert_trusted_issuers, Unset):
+        cert_trusted_issuers: list[str] | None | Unset
+        if isinstance(self.cert_trusted_issuers, Unset):
+            cert_trusted_issuers = UNSET
+        elif isinstance(self.cert_trusted_issuers, list):
             cert_trusted_issuers = self.cert_trusted_issuers
 
-        cert_trusted_types: list[dict[str, Any]] | Unset = UNSET
-        if not isinstance(self.cert_trusted_types, Unset):
+        else:
+            cert_trusted_issuers = self.cert_trusted_issuers
+
+        cert_trusted_types: list[dict[str, Any]] | None | Unset
+        if isinstance(self.cert_trusted_types, Unset):
+            cert_trusted_types = UNSET
+        elif isinstance(self.cert_trusted_types, list):
             cert_trusted_types = []
-            for cert_trusted_types_item_data in self.cert_trusted_types:
-                cert_trusted_types_item = cert_trusted_types_item_data.to_dict()
-                cert_trusted_types.append(cert_trusted_types_item)
+            for cert_trusted_types_type_0_item_data in self.cert_trusted_types:
+                cert_trusted_types_type_0_item = (
+                    cert_trusted_types_type_0_item_data.to_dict()
+                )
+                cert_trusted_types.append(cert_trusted_types_type_0_item)
+
+        else:
+            cert_trusted_types = self.cert_trusted_types
 
         cert_others: str | Unset = UNSET
         if not isinstance(self.cert_others, Unset):
@@ -86,9 +106,15 @@ class UpdateAdminSettingsCertsBody:
         else:
             cert_replaces_invite = self.cert_replaces_invite
 
-        cert_issuer_urls: dict[str, Any] | Unset = UNSET
-        if not isinstance(self.cert_issuer_urls, Unset):
+        cert_issuer_urls: dict[str, Any] | None | Unset
+        if isinstance(self.cert_issuer_urls, Unset):
+            cert_issuer_urls = UNSET
+        elif isinstance(
+            self.cert_issuer_urls, UpdateAdminSettingsCertsBodyCertIssuerUrlsType0
+        ):
             cert_issuer_urls = self.cert_issuer_urls.to_dict()
+        else:
+            cert_issuer_urls = self.cert_issuer_urls
 
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
@@ -115,8 +141,8 @@ class UpdateAdminSettingsCertsBody:
     @classmethod
     def from_dict(cls, src_dict: Mapping[str, Any]) -> Self:
         from ..models.trusted_cert_type import TrustedCertType
-        from ..models.update_admin_settings_certs_body_cert_issuer_urls import (
-            UpdateAdminSettingsCertsBodyCertIssuerUrls,
+        from ..models.update_admin_settings_certs_body_cert_issuer_urls_type_0 import (
+            UpdateAdminSettingsCertsBodyCertIssuerUrlsType0,
         )
 
         d = dict(src_dict)
@@ -144,18 +170,52 @@ class UpdateAdminSettingsCertsBody:
             d.pop("cert_validity_days", UNSET)
         )
 
-        cert_trusted_issuers = cast(list[str], d.pop("cert_trusted_issuers", UNSET))
+        def _parse_cert_trusted_issuers(data: object) -> list[str] | None | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            try:
+                if not isinstance(data, list):
+                    raise TypeError()
+                cert_trusted_issuers_type_0 = cast(list[str], data)
 
-        _cert_trusted_types = d.pop("cert_trusted_types", UNSET)
-        cert_trusted_types: list[TrustedCertType] | Unset = UNSET
-        if _cert_trusted_types is not UNSET:
-            cert_trusted_types = []
-            for cert_trusted_types_item_data in _cert_trusted_types:
-                cert_trusted_types_item = TrustedCertType.from_dict(
-                    cert_trusted_types_item_data
-                )
+                return cert_trusted_issuers_type_0
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            return cast(list[str] | None | Unset, data)
 
-                cert_trusted_types.append(cert_trusted_types_item)
+        cert_trusted_issuers = _parse_cert_trusted_issuers(
+            d.pop("cert_trusted_issuers", UNSET)
+        )
+
+        def _parse_cert_trusted_types(
+            data: object,
+        ) -> list[TrustedCertType] | None | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            try:
+                if not isinstance(data, list):
+                    raise TypeError()
+                cert_trusted_types_type_0 = []
+                _cert_trusted_types_type_0 = data
+                for cert_trusted_types_type_0_item_data in _cert_trusted_types_type_0:
+                    cert_trusted_types_type_0_item = TrustedCertType.from_dict(
+                        cert_trusted_types_type_0_item_data
+                    )
+
+                    cert_trusted_types_type_0.append(cert_trusted_types_type_0_item)
+
+                return cert_trusted_types_type_0
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            return cast(list[TrustedCertType] | None | Unset, data)
+
+        cert_trusted_types = _parse_cert_trusted_types(
+            d.pop("cert_trusted_types", UNSET)
+        )
 
         _cert_others = d.pop("cert_others", UNSET)
         cert_others: UpdateAdminSettingsCertsBodyCertOthers | Unset
@@ -173,14 +233,28 @@ class UpdateAdminSettingsCertsBody:
             d.pop("cert_replaces_invite", UNSET)
         )
 
-        _cert_issuer_urls = d.pop("cert_issuer_urls", UNSET)
-        cert_issuer_urls: UpdateAdminSettingsCertsBodyCertIssuerUrls | Unset
-        if isinstance(_cert_issuer_urls, Unset):
-            cert_issuer_urls = UNSET
-        else:
-            cert_issuer_urls = UpdateAdminSettingsCertsBodyCertIssuerUrls.from_dict(
-                _cert_issuer_urls
+        def _parse_cert_issuer_urls(
+            data: object,
+        ) -> None | Unset | UpdateAdminSettingsCertsBodyCertIssuerUrlsType0:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            try:
+                if not isinstance(data, dict):
+                    raise TypeError()
+                cert_issuer_urls_type_0 = (
+                    UpdateAdminSettingsCertsBodyCertIssuerUrlsType0.from_dict(data)
+                )
+
+                return cert_issuer_urls_type_0
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            return cast(
+                None | Unset | UpdateAdminSettingsCertsBodyCertIssuerUrlsType0, data
             )
+
+        cert_issuer_urls = _parse_cert_issuer_urls(d.pop("cert_issuer_urls", UNSET))
 
         update_admin_settings_certs_body = cls(
             cert_auto_issue=cert_auto_issue,

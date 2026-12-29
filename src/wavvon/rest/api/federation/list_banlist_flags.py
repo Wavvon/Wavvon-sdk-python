@@ -5,9 +5,7 @@ import httpx
 
 from ... import errors
 from ...client import AuthenticatedClient, Client
-from ...models.list_banlist_flags_response_200_item import (
-    ListBanlistFlagsResponse200Item,
-)
+from ...models.banlist_flag import BanlistFlag
 from ...models.list_banlist_flags_status import ListBanlistFlagsStatus
 from ...types import UNSET, Response, Unset
 
@@ -44,14 +42,12 @@ def _get_kwargs(
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Any | list[ListBanlistFlagsResponse200Item] | None:
+) -> Any | list[BanlistFlag] | None:
     if response.status_code == 200:
         response_200 = []
         _response_200 = response.json()
         for response_200_item_data in _response_200:
-            response_200_item = ListBanlistFlagsResponse200Item.from_dict(
-                response_200_item_data
-            )
+            response_200_item = BanlistFlag.from_dict(response_200_item_data)
 
             response_200.append(response_200_item)
 
@@ -69,7 +65,7 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Response[Any | list[ListBanlistFlagsResponse200Item]]:
+) -> Response[Any | list[BanlistFlag]]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -84,7 +80,7 @@ def sync_detailed(
     status: ListBanlistFlagsStatus | Unset = ListBanlistFlagsStatus.PENDING,
     limit: int | Unset = 50,
     cursor: str | Unset = UNSET,
-) -> Response[Any | list[ListBanlistFlagsResponse200Item]]:
+) -> Response[Any | list[BanlistFlag]]:
     """Members a soft-flag ban-list source lists (moderation items)
 
      Raised by the hub when someone a `soft-flag` source lists is admitted, or when a sync finds a member
@@ -102,7 +98,7 @@ def sync_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[Any | list[ListBanlistFlagsResponse200Item]]
+        Response[Any | list[BanlistFlag]]
     """
 
     kwargs = _get_kwargs(
@@ -124,7 +120,7 @@ def sync(
     status: ListBanlistFlagsStatus | Unset = ListBanlistFlagsStatus.PENDING,
     limit: int | Unset = 50,
     cursor: str | Unset = UNSET,
-) -> Any | list[ListBanlistFlagsResponse200Item] | None:
+) -> Any | list[BanlistFlag] | None:
     """Members a soft-flag ban-list source lists (moderation items)
 
      Raised by the hub when someone a `soft-flag` source lists is admitted, or when a sync finds a member
@@ -142,7 +138,7 @@ def sync(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Any | list[ListBanlistFlagsResponse200Item]
+        Any | list[BanlistFlag]
     """
 
     return sync_detailed(
@@ -159,7 +155,7 @@ async def asyncio_detailed(
     status: ListBanlistFlagsStatus | Unset = ListBanlistFlagsStatus.PENDING,
     limit: int | Unset = 50,
     cursor: str | Unset = UNSET,
-) -> Response[Any | list[ListBanlistFlagsResponse200Item]]:
+) -> Response[Any | list[BanlistFlag]]:
     """Members a soft-flag ban-list source lists (moderation items)
 
      Raised by the hub when someone a `soft-flag` source lists is admitted, or when a sync finds a member
@@ -177,7 +173,7 @@ async def asyncio_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[Any | list[ListBanlistFlagsResponse200Item]]
+        Response[Any | list[BanlistFlag]]
     """
 
     kwargs = _get_kwargs(
@@ -197,7 +193,7 @@ async def asyncio(
     status: ListBanlistFlagsStatus | Unset = ListBanlistFlagsStatus.PENDING,
     limit: int | Unset = 50,
     cursor: str | Unset = UNSET,
-) -> Any | list[ListBanlistFlagsResponse200Item] | None:
+) -> Any | list[BanlistFlag] | None:
     """Members a soft-flag ban-list source lists (moderation items)
 
      Raised by the hub when someone a `soft-flag` source lists is admitted, or when a sync finds a member
@@ -215,7 +211,7 @@ async def asyncio(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Any | list[ListBanlistFlagsResponse200Item]
+        Any | list[BanlistFlag]
     """
 
     return (

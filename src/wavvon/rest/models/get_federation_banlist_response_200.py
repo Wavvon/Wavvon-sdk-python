@@ -6,8 +6,6 @@ from typing import TYPE_CHECKING, Any, Self, TypeVar
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
-from ..types import UNSET, Unset
-
 if TYPE_CHECKING:
     from ..models.get_federation_banlist_response_200_payload import (
         GetFederationBanlistResponse200Payload,
@@ -21,28 +19,27 @@ T = TypeVar("T", bound="GetFederationBanlistResponse200")
 class GetFederationBanlistResponse200:
     """
     Attributes:
-        payload (GetFederationBanlistResponse200Payload | Unset):
-        signature (str | Unset):
+        payload (GetFederationBanlistResponse200Payload):
+        signature (str):
     """
 
-    payload: GetFederationBanlistResponse200Payload | Unset = UNSET
-    signature: str | Unset = UNSET
+    payload: GetFederationBanlistResponse200Payload
+    signature: str
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
-        payload: dict[str, Any] | Unset = UNSET
-        if not isinstance(self.payload, Unset):
-            payload = self.payload.to_dict()
+        payload = self.payload.to_dict()
 
         signature = self.signature
 
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
-        field_dict.update({})
-        if payload is not UNSET:
-            field_dict["payload"] = payload
-        if signature is not UNSET:
-            field_dict["signature"] = signature
+        field_dict.update(
+            {
+                "payload": payload,
+                "signature": signature,
+            }
+        )
 
         return field_dict
 
@@ -53,14 +50,9 @@ class GetFederationBanlistResponse200:
         )
 
         d = dict(src_dict)
-        _payload = d.pop("payload", UNSET)
-        payload: GetFederationBanlistResponse200Payload | Unset
-        if isinstance(_payload, Unset):
-            payload = UNSET
-        else:
-            payload = GetFederationBanlistResponse200Payload.from_dict(_payload)
+        payload = GetFederationBanlistResponse200Payload.from_dict(d.pop("payload"))
 
-        signature = d.pop("signature", UNSET)
+        signature = d.pop("signature")
 
         get_federation_banlist_response_200 = cls(
             payload=payload,

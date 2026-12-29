@@ -6,8 +6,6 @@ from typing import Any, Self, TypeVar
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
-from ..types import UNSET, Unset
-
 T = TypeVar("T", bound="SetAdminOutgoingWebhookSubscriptionsResponse200")
 
 
@@ -15,10 +13,10 @@ T = TypeVar("T", bound="SetAdminOutgoingWebhookSubscriptionsResponse200")
 class SetAdminOutgoingWebhookSubscriptionsResponse200:
     """
     Attributes:
-        count (int | Unset):
+        count (int):
     """
 
-    count: int | Unset = UNSET
+    count: int
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -26,16 +24,18 @@ class SetAdminOutgoingWebhookSubscriptionsResponse200:
 
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
-        field_dict.update({})
-        if count is not UNSET:
-            field_dict["count"] = count
+        field_dict.update(
+            {
+                "count": count,
+            }
+        )
 
         return field_dict
 
     @classmethod
     def from_dict(cls, src_dict: Mapping[str, Any]) -> Self:
         d = dict(src_dict)
-        count = d.pop("count", UNSET)
+        count = d.pop("count")
 
         set_admin_outgoing_webhook_subscriptions_response_200 = cls(
             count=count,

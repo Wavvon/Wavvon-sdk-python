@@ -17,7 +17,7 @@ class UpdateChannelBody:
     """
     Attributes:
         name (str | Unset):
-        description (str | Unset):
+        description (None | str | Unset): Absent keeps it; null or an empty string clears it.
         parent_id (None | str | Unset):
         icon (None | str | Unset):
         color (None | str | Unset):
@@ -36,7 +36,7 @@ class UpdateChannelBody:
     """
 
     name: str | Unset = UNSET
-    description: str | Unset = UNSET
+    description: None | str | Unset = UNSET
     parent_id: None | str | Unset = UNSET
     icon: None | str | Unset = UNSET
     color: None | str | Unset = UNSET
@@ -55,7 +55,11 @@ class UpdateChannelBody:
     def to_dict(self) -> dict[str, Any]:
         name = self.name
 
-        description = self.description
+        description: None | str | Unset
+        if isinstance(self.description, Unset):
+            description = UNSET
+        else:
+            description = self.description
 
         parent_id: None | str | Unset
         if isinstance(self.parent_id, Unset):
@@ -150,7 +154,14 @@ class UpdateChannelBody:
         d = dict(src_dict)
         name = d.pop("name", UNSET)
 
-        description = d.pop("description", UNSET)
+        def _parse_description(data: object) -> None | str | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(None | str | Unset, data)
+
+        description = _parse_description(d.pop("description", UNSET))
 
         def _parse_parent_id(data: object) -> None | str | Unset:
             if data is None:

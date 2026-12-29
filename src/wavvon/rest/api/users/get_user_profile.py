@@ -6,19 +6,28 @@ import httpx
 
 from ... import errors
 from ...client import AuthenticatedClient, Client
-from ...models.get_user_profile_response_200 import GetUserProfileResponse200
-from ...types import Response
+from ...models.user_profile import UserProfile
+from ...types import UNSET, Response, Unset
 
 
 def _get_kwargs(
     pubkey: str,
+    *,
+    channel_id: str | Unset = UNSET,
 ) -> dict[str, Any]:
+
+    params: dict[str, Any] = {}
+
+    params["channel_id"] = channel_id
+
+    params = {k: v for k, v in params.items() if v is not UNSET and v is not None}
 
     _kwargs: dict[str, Any] = {
         "method": "get",
         "url": "/users/{pubkey}/profile".format(
             pubkey=quote(str(pubkey), safe=""),
         ),
+        "params": params,
     }
 
     return _kwargs
@@ -26,9 +35,9 @@ def _get_kwargs(
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> GetUserProfileResponse200 | None:
+) -> UserProfile | None:
     if response.status_code == 200:
-        response_200 = GetUserProfileResponse200.from_dict(response.json())
+        response_200 = UserProfile.from_dict(response.json())
 
         return response_200
 
@@ -40,7 +49,7 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Response[GetUserProfileResponse200]:
+) -> Response[UserProfile]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -53,22 +62,25 @@ def sync_detailed(
     pubkey: str,
     *,
     client: AuthenticatedClient | Client,
-) -> Response[GetUserProfileResponse200]:
+    channel_id: str | Unset = UNSET,
+) -> Response[UserProfile]:
     """Get a user's hub profile (roles + badges)
 
     Args:
         pubkey (str):
+        channel_id (str | Unset):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[GetUserProfileResponse200]
+        Response[UserProfile]
     """
 
     kwargs = _get_kwargs(
         pubkey=pubkey,
+        channel_id=channel_id,
     )
 
     response = client.get_httpx_client().request(
@@ -82,23 +94,26 @@ def sync(
     pubkey: str,
     *,
     client: AuthenticatedClient | Client,
-) -> GetUserProfileResponse200 | None:
+    channel_id: str | Unset = UNSET,
+) -> UserProfile | None:
     """Get a user's hub profile (roles + badges)
 
     Args:
         pubkey (str):
+        channel_id (str | Unset):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        GetUserProfileResponse200
+        UserProfile
     """
 
     return sync_detailed(
         pubkey=pubkey,
         client=client,
+        channel_id=channel_id,
     ).parsed
 
 
@@ -106,22 +121,25 @@ async def asyncio_detailed(
     pubkey: str,
     *,
     client: AuthenticatedClient | Client,
-) -> Response[GetUserProfileResponse200]:
+    channel_id: str | Unset = UNSET,
+) -> Response[UserProfile]:
     """Get a user's hub profile (roles + badges)
 
     Args:
         pubkey (str):
+        channel_id (str | Unset):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[GetUserProfileResponse200]
+        Response[UserProfile]
     """
 
     kwargs = _get_kwargs(
         pubkey=pubkey,
+        channel_id=channel_id,
     )
 
     response = await client.get_async_httpx_client().request(**kwargs)
@@ -133,23 +151,26 @@ async def asyncio(
     pubkey: str,
     *,
     client: AuthenticatedClient | Client,
-) -> GetUserProfileResponse200 | None:
+    channel_id: str | Unset = UNSET,
+) -> UserProfile | None:
     """Get a user's hub profile (roles + badges)
 
     Args:
         pubkey (str):
+        channel_id (str | Unset):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        GetUserProfileResponse200
+        UserProfile
     """
 
     return (
         await asyncio_detailed(
             pubkey=pubkey,
             client=client,
+            channel_id=channel_id,
         )
     ).parsed

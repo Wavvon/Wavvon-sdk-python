@@ -6,6 +6,7 @@ import httpx
 
 from ... import errors
 from ...client import AuthenticatedClient, Client
+from ...models.public_hub_profile import PublicHubProfile
 from ...types import Response
 
 
@@ -25,9 +26,11 @@ def _get_kwargs(
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Any | None:
+) -> PublicHubProfile | None:
     if response.status_code == 200:
-        return None
+        response_200 = PublicHubProfile.from_dict(response.json())
+
+        return response_200
 
     if client.raise_on_unexpected_status:
         raise errors.UnexpectedStatus(response.status_code, response.content)
@@ -37,7 +40,7 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Response[Any]:
+) -> Response[PublicHubProfile]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -50,7 +53,7 @@ def sync_detailed(
     pubkey: str,
     *,
     client: AuthenticatedClient | Client,
-) -> Response[Any]:
+) -> Response[PublicHubProfile]:
     """Get public hub-list profile for a user
 
     Args:
@@ -61,7 +64,7 @@ def sync_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[Any]
+        Response[PublicHubProfile]
     """
 
     kwargs = _get_kwargs(
@@ -75,11 +78,11 @@ def sync_detailed(
     return _build_response(client=client, response=response)
 
 
-async def asyncio_detailed(
+def sync(
     pubkey: str,
     *,
     client: AuthenticatedClient | Client,
-) -> Response[Any]:
+) -> PublicHubProfile | None:
     """Get public hub-list profile for a user
 
     Args:
@@ -90,7 +93,31 @@ async def asyncio_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[Any]
+        PublicHubProfile
+    """
+
+    return sync_detailed(
+        pubkey=pubkey,
+        client=client,
+    ).parsed
+
+
+async def asyncio_detailed(
+    pubkey: str,
+    *,
+    client: AuthenticatedClient | Client,
+) -> Response[PublicHubProfile]:
+    """Get public hub-list profile for a user
+
+    Args:
+        pubkey (str):
+
+    Raises:
+        errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
+        httpx.TimeoutException: If the request takes longer than Client.timeout.
+
+    Returns:
+        Response[PublicHubProfile]
     """
 
     kwargs = _get_kwargs(
@@ -100,3 +127,29 @@ async def asyncio_detailed(
     response = await client.get_async_httpx_client().request(**kwargs)
 
     return _build_response(client=client, response=response)
+
+
+async def asyncio(
+    pubkey: str,
+    *,
+    client: AuthenticatedClient | Client,
+) -> PublicHubProfile | None:
+    """Get public hub-list profile for a user
+
+    Args:
+        pubkey (str):
+
+    Raises:
+        errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
+        httpx.TimeoutException: If the request takes longer than Client.timeout.
+
+    Returns:
+        PublicHubProfile
+    """
+
+    return (
+        await asyncio_detailed(
+            pubkey=pubkey,
+            client=client,
+        )
+    ).parsed

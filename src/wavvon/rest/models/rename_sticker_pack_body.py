@@ -13,7 +13,7 @@ T = TypeVar("T", bound="RenameStickerPackBody")
 class RenameStickerPackBody:
     """
     Attributes:
-        name (str):
+        name (str): 1 to 64 characters, checked by the hub.
     """
 
     name: str

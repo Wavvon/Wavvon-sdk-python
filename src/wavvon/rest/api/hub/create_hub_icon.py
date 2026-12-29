@@ -1,11 +1,12 @@
 from http import HTTPStatus
-from typing import Any
+from typing import Any, cast
 
 import httpx
 
 from ... import errors
 from ...client import AuthenticatedClient, Client
 from ...models.create_hub_icon_body import CreateHubIconBody
+from ...models.hub_icon import HubIcon
 from ...types import Response
 
 
@@ -30,9 +31,19 @@ def _get_kwargs(
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Any | None:
+) -> Any | HubIcon | None:
     if response.status_code == 201:
-        return None
+        response_201 = HubIcon.from_dict(response.json())
+
+        return response_201
+
+    if response.status_code == 400:
+        response_400 = cast(Any, None)
+        return response_400
+
+    if response.status_code == 403:
+        response_403 = cast(Any, None)
+        return response_403
 
     if client.raise_on_unexpected_status:
         raise errors.UnexpectedStatus(response.status_code, response.content)
@@ -42,7 +53,7 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Response[Any]:
+) -> Response[Any | HubIcon]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -55,7 +66,7 @@ def sync_detailed(
     *,
     client: AuthenticatedClient | Client,
     body: CreateHubIconBody,
-) -> Response[Any]:
+) -> Response[Any | HubIcon]:
     """Upload a custom SVG icon (admin)
 
     Args:
@@ -66,7 +77,7 @@ def sync_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[Any]
+        Response[Any | HubIcon]
     """
 
     kwargs = _get_kwargs(
@@ -80,11 +91,11 @@ def sync_detailed(
     return _build_response(client=client, response=response)
 
 
-async def asyncio_detailed(
+def sync(
     *,
     client: AuthenticatedClient | Client,
     body: CreateHubIconBody,
-) -> Response[Any]:
+) -> Any | HubIcon | None:
     """Upload a custom SVG icon (admin)
 
     Args:
@@ -95,7 +106,31 @@ async def asyncio_detailed(
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[Any]
+        Any | HubIcon
+    """
+
+    return sync_detailed(
+        client=client,
+        body=body,
+    ).parsed
+
+
+async def asyncio_detailed(
+    *,
+    client: AuthenticatedClient | Client,
+    body: CreateHubIconBody,
+) -> Response[Any | HubIcon]:
+    """Upload a custom SVG icon (admin)
+
+    Args:
+        body (CreateHubIconBody):
+
+    Raises:
+        errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
+        httpx.TimeoutException: If the request takes longer than Client.timeout.
+
+    Returns:
+        Response[Any | HubIcon]
     """
 
     kwargs = _get_kwargs(
@@ -105,3 +140,29 @@ async def asyncio_detailed(
     response = await client.get_async_httpx_client().request(**kwargs)
 
     return _build_response(client=client, response=response)
+
+
+async def asyncio(
+    *,
+    client: AuthenticatedClient | Client,
+    body: CreateHubIconBody,
+) -> Any | HubIcon | None:
+    """Upload a custom SVG icon (admin)
+
+    Args:
+        body (CreateHubIconBody):
+
+    Raises:
+        errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
+        httpx.TimeoutException: If the request takes longer than Client.timeout.
+
+    Returns:
+        Any | HubIcon
+    """
+
+    return (
+        await asyncio_detailed(
+            client=client,
+            body=body,
+        )
+    ).parsed
