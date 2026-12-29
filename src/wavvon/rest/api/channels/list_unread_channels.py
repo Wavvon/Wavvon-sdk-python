@@ -55,6 +55,8 @@ def sync_detailed(
 ) -> Response[list[UnreadCount]]:
     """Unread message counts for every channel the caller can read
 
+     In a forum, the posts and replies others wrote.
+
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
         httpx.TimeoutException: If the request takes longer than Client.timeout.
@@ -78,6 +80,8 @@ def sync(
 ) -> list[UnreadCount] | None:
     """Unread message counts for every channel the caller can read
 
+     In a forum, the posts and replies others wrote.
+
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
         httpx.TimeoutException: If the request takes longer than Client.timeout.
@@ -96,6 +100,8 @@ async def asyncio_detailed(
     client: AuthenticatedClient | Client,
 ) -> Response[list[UnreadCount]]:
     """Unread message counts for every channel the caller can read
+
+     In a forum, the posts and replies others wrote.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -117,6 +123,8 @@ async def asyncio(
     client: AuthenticatedClient | Client,
 ) -> list[UnreadCount] | None:
     """Unread message counts for every channel the caller can read
+
+     In a forum, the posts and replies others wrote.
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.

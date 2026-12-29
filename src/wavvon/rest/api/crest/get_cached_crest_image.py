@@ -6,18 +6,27 @@ import httpx
 
 from ... import errors
 from ...client import AuthenticatedClient, Client
-from ...types import Response
+from ...types import UNSET, Response, Unset
 
 
 def _get_kwargs(
     hash_: str,
+    *,
+    from_: str | Unset = UNSET,
 ) -> dict[str, Any]:
+
+    params: dict[str, Any] = {}
+
+    params["from"] = from_
+
+    params = {k: v for k, v in params.items() if v is not UNSET and v is not None}
 
     _kwargs: dict[str, Any] = {
         "method": "get",
         "url": "/crests/image/{hash_}".format(
             hash_=quote(str(hash_), safe=""),
         ),
+        "params": params,
     }
 
     return _kwargs
@@ -53,11 +62,13 @@ def sync_detailed(
     hash_: str,
     *,
     client: AuthenticatedClient | Client,
+    from_: str | Unset = UNSET,
 ) -> Response[Any]:
     """This hub's copy of another hub's crest image (public, like a sticker; an img sends no token)
 
     Args:
         hash_ (str):
+        from_ (str | Unset):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -69,6 +80,7 @@ def sync_detailed(
 
     kwargs = _get_kwargs(
         hash_=hash_,
+        from_=from_,
     )
 
     response = client.get_httpx_client().request(
@@ -82,11 +94,13 @@ async def asyncio_detailed(
     hash_: str,
     *,
     client: AuthenticatedClient | Client,
+    from_: str | Unset = UNSET,
 ) -> Response[Any]:
     """This hub's copy of another hub's crest image (public, like a sticker; an img sends no token)
 
     Args:
         hash_ (str):
+        from_ (str | Unset):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -98,6 +112,7 @@ async def asyncio_detailed(
 
     kwargs = _get_kwargs(
         hash_=hash_,
+        from_=from_,
     )
 
     response = await client.get_async_httpx_client().request(**kwargs)

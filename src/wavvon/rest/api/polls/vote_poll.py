@@ -7,21 +7,29 @@ import httpx
 from ... import errors
 from ...client import AuthenticatedClient, Client
 from ...models.vote_poll_body import VotePollBody
-from ...types import Response
+from ...types import UNSET, Response, Unset
 
 
 def _get_kwargs(
     poll_id: str,
     *,
     body: VotePollBody,
+    channel_id: str | Unset = UNSET,
 ) -> dict[str, Any]:
     headers: dict[str, Any] = {}
+
+    params: dict[str, Any] = {}
+
+    params["channel_id"] = channel_id
+
+    params = {k: v for k, v in params.items() if v is not UNSET and v is not None}
 
     _kwargs: dict[str, Any] = {
         "method": "post",
         "url": "/polls/{poll_id}/vote".format(
             poll_id=quote(str(poll_id), safe=""),
         ),
+        "params": params,
     }
 
     _kwargs["json"] = body.to_dict()
@@ -63,11 +71,13 @@ def sync_detailed(
     *,
     client: AuthenticatedClient | Client,
     body: VotePollBody,
+    channel_id: str | Unset = UNSET,
 ) -> Response[Any]:
     """Cast or replace the caller's vote
 
     Args:
         poll_id (str):
+        channel_id (str | Unset):
         body (VotePollBody):
 
     Raises:
@@ -81,6 +91,7 @@ def sync_detailed(
     kwargs = _get_kwargs(
         poll_id=poll_id,
         body=body,
+        channel_id=channel_id,
     )
 
     response = client.get_httpx_client().request(
@@ -95,11 +106,13 @@ async def asyncio_detailed(
     *,
     client: AuthenticatedClient | Client,
     body: VotePollBody,
+    channel_id: str | Unset = UNSET,
 ) -> Response[Any]:
     """Cast or replace the caller's vote
 
     Args:
         poll_id (str):
+        channel_id (str | Unset):
         body (VotePollBody):
 
     Raises:
@@ -113,6 +126,7 @@ async def asyncio_detailed(
     kwargs = _get_kwargs(
         poll_id=poll_id,
         body=body,
+        channel_id=channel_id,
     )
 
     response = await client.get_async_httpx_client().request(**kwargs)

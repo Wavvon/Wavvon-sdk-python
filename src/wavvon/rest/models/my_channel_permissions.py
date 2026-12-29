@@ -18,11 +18,14 @@ class MyChannelPermissions:
         channel_id (str):
         permissions (list[str]):
         is_owner (bool | Unset): The hub's owner: every check passes.
+        member_of_owner (bool | Unset): Asked through an allied hub by a member of the hub that owns the channel. They
+            write there as themselves, so the list holds only reading and voice. Absent when false.
     """
 
     channel_id: str
     permissions: list[str]
     is_owner: bool | Unset = UNSET
+    member_of_owner: bool | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -31,6 +34,8 @@ class MyChannelPermissions:
         permissions = self.permissions
 
         is_owner = self.is_owner
+
+        member_of_owner = self.member_of_owner
 
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
@@ -42,6 +47,8 @@ class MyChannelPermissions:
         )
         if is_owner is not UNSET:
             field_dict["is_owner"] = is_owner
+        if member_of_owner is not UNSET:
+            field_dict["member_of_owner"] = member_of_owner
 
         return field_dict
 
@@ -54,10 +61,13 @@ class MyChannelPermissions:
 
         is_owner = d.pop("is_owner", UNSET)
 
+        member_of_owner = d.pop("member_of_owner", UNSET)
+
         my_channel_permissions = cls(
             channel_id=channel_id,
             permissions=permissions,
             is_owner=is_owner,
+            member_of_owner=member_of_owner,
         )
 
         my_channel_permissions.additional_properties = d

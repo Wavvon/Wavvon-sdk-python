@@ -1,49 +1,40 @@
 from http import HTTPStatus
-from typing import Any
+from typing import Any, cast
 from urllib.parse import quote
 
 import httpx
 
 from ... import errors
 from ...client import AuthenticatedClient, Client
-from ...models.create_alliance_channel_message_body import (
-    CreateAllianceChannelMessageBody,
-)
-from ...models.message import Message
+from ...models.user_profile import UserProfile
 from ...types import Response
 
 
 def _get_kwargs(
-    alliance_id: str,
-    channel_id: str,
-    *,
-    body: CreateAllianceChannelMessageBody,
+    pubkey: str,
 ) -> dict[str, Any]:
-    headers: dict[str, Any] = {}
 
     _kwargs: dict[str, Any] = {
-        "method": "post",
-        "url": "/alliances/{alliance_id}/channels/{channel_id}/messages".format(
-            alliance_id=quote(str(alliance_id), safe=""),
-            channel_id=quote(str(channel_id), safe=""),
+        "method": "get",
+        "url": "/federation/members/{pubkey}/profile".format(
+            pubkey=quote(str(pubkey), safe=""),
         ),
     }
 
-    _kwargs["json"] = body.to_dict()
-
-    headers["Content-Type"] = "application/json"
-
-    _kwargs["headers"] = headers
     return _kwargs
 
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Message | None:
-    if response.status_code == 201:
-        response_201 = Message.from_dict(response.json())
+) -> Any | UserProfile | None:
+    if response.status_code == 200:
+        response_200 = UserProfile.from_dict(response.json())
 
-        return response_201
+        return response_200
+
+    if response.status_code == 404:
+        response_404 = cast(Any, None)
+        return response_404
 
     if client.raise_on_unexpected_status:
         raise errors.UnexpectedStatus(response.status_code, response.content)
@@ -53,7 +44,7 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Response[Message]:
+) -> Response[Any | UserProfile]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -63,31 +54,27 @@ def _build_response(
 
 
 def sync_detailed(
-    alliance_id: str,
-    channel_id: str,
+    pubkey: str,
     *,
     client: AuthenticatedClient | Client,
-    body: CreateAllianceChannelMessageBody,
-) -> Response[Message]:
-    """Post to a federated alliance channel
+) -> Response[Any | UserProfile]:
+    """One of this hub's members, for an allied hub (hubs only)
+
+     Only for a member who can read a channel the calling hub shares.
 
     Args:
-        alliance_id (str):
-        channel_id (str):
-        body (CreateAllianceChannelMessageBody):
+        pubkey (str):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[Message]
+        Response[Any | UserProfile]
     """
 
     kwargs = _get_kwargs(
-        alliance_id=alliance_id,
-        channel_id=channel_id,
-        body=body,
+        pubkey=pubkey,
     )
 
     response = client.get_httpx_client().request(
@@ -98,61 +85,53 @@ def sync_detailed(
 
 
 def sync(
-    alliance_id: str,
-    channel_id: str,
+    pubkey: str,
     *,
     client: AuthenticatedClient | Client,
-    body: CreateAllianceChannelMessageBody,
-) -> Message | None:
-    """Post to a federated alliance channel
+) -> Any | UserProfile | None:
+    """One of this hub's members, for an allied hub (hubs only)
+
+     Only for a member who can read a channel the calling hub shares.
 
     Args:
-        alliance_id (str):
-        channel_id (str):
-        body (CreateAllianceChannelMessageBody):
+        pubkey (str):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Message
+        Any | UserProfile
     """
 
     return sync_detailed(
-        alliance_id=alliance_id,
-        channel_id=channel_id,
+        pubkey=pubkey,
         client=client,
-        body=body,
     ).parsed
 
 
 async def asyncio_detailed(
-    alliance_id: str,
-    channel_id: str,
+    pubkey: str,
     *,
     client: AuthenticatedClient | Client,
-    body: CreateAllianceChannelMessageBody,
-) -> Response[Message]:
-    """Post to a federated alliance channel
+) -> Response[Any | UserProfile]:
+    """One of this hub's members, for an allied hub (hubs only)
+
+     Only for a member who can read a channel the calling hub shares.
 
     Args:
-        alliance_id (str):
-        channel_id (str):
-        body (CreateAllianceChannelMessageBody):
+        pubkey (str):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[Message]
+        Response[Any | UserProfile]
     """
 
     kwargs = _get_kwargs(
-        alliance_id=alliance_id,
-        channel_id=channel_id,
-        body=body,
+        pubkey=pubkey,
     )
 
     response = await client.get_async_httpx_client().request(**kwargs)
@@ -161,32 +140,28 @@ async def asyncio_detailed(
 
 
 async def asyncio(
-    alliance_id: str,
-    channel_id: str,
+    pubkey: str,
     *,
     client: AuthenticatedClient | Client,
-    body: CreateAllianceChannelMessageBody,
-) -> Message | None:
-    """Post to a federated alliance channel
+) -> Any | UserProfile | None:
+    """One of this hub's members, for an allied hub (hubs only)
+
+     Only for a member who can read a channel the calling hub shares.
 
     Args:
-        alliance_id (str):
-        channel_id (str):
-        body (CreateAllianceChannelMessageBody):
+        pubkey (str):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Message
+        Any | UserProfile
     """
 
     return (
         await asyncio_detailed(
-            alliance_id=alliance_id,
-            channel_id=channel_id,
+            pubkey=pubkey,
             client=client,
-            body=body,
         )
     ).parsed

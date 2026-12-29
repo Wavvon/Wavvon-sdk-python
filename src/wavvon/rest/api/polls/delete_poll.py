@@ -6,18 +6,27 @@ import httpx
 
 from ... import errors
 from ...client import AuthenticatedClient, Client
-from ...types import Response
+from ...types import UNSET, Response, Unset
 
 
 def _get_kwargs(
     poll_id: str,
+    *,
+    channel_id: str | Unset = UNSET,
 ) -> dict[str, Any]:
+
+    params: dict[str, Any] = {}
+
+    params["channel_id"] = channel_id
+
+    params = {k: v for k, v in params.items() if v is not UNSET and v is not None}
 
     _kwargs: dict[str, Any] = {
         "method": "delete",
         "url": "/polls/{poll_id}".format(
             poll_id=quote(str(poll_id), safe=""),
         ),
+        "params": params,
     }
 
     return _kwargs
@@ -50,11 +59,13 @@ def sync_detailed(
     poll_id: str,
     *,
     client: AuthenticatedClient | Client,
+    channel_id: str | Unset = UNSET,
 ) -> Response[Any]:
     """Delete a poll (creator or admin)
 
     Args:
         poll_id (str):
+        channel_id (str | Unset):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -66,6 +77,7 @@ def sync_detailed(
 
     kwargs = _get_kwargs(
         poll_id=poll_id,
+        channel_id=channel_id,
     )
 
     response = client.get_httpx_client().request(
@@ -79,11 +91,13 @@ async def asyncio_detailed(
     poll_id: str,
     *,
     client: AuthenticatedClient | Client,
+    channel_id: str | Unset = UNSET,
 ) -> Response[Any]:
     """Delete a poll (creator or admin)
 
     Args:
         poll_id (str):
+        channel_id (str | Unset):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
@@ -95,6 +109,7 @@ async def asyncio_detailed(
 
     kwargs = _get_kwargs(
         poll_id=poll_id,
+        channel_id=channel_id,
     )
 
     response = await client.get_async_httpx_client().request(**kwargs)

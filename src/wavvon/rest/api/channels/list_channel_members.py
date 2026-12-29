@@ -6,30 +6,28 @@ import httpx
 
 from ... import errors
 from ...client import AuthenticatedClient, Client
-from ...models.poll_list_item import PollListItem
+from ...models.channel_member import ChannelMember
 from ...types import UNSET, Response, Unset
 
 
 def _get_kwargs(
-    alliance_id: str,
     channel_id: str,
     *,
-    cursor: str | Unset = UNSET,
     limit: int | Unset = UNSET,
+    cursor: str | Unset = UNSET,
 ) -> dict[str, Any]:
 
     params: dict[str, Any] = {}
 
-    params["cursor"] = cursor
-
     params["limit"] = limit
+
+    params["cursor"] = cursor
 
     params = {k: v for k, v in params.items() if v is not UNSET and v is not None}
 
     _kwargs: dict[str, Any] = {
         "method": "get",
-        "url": "/alliances/{alliance_id}/channels/{channel_id}/polls".format(
-            alliance_id=quote(str(alliance_id), safe=""),
+        "url": "/channels/{channel_id}/members".format(
             channel_id=quote(str(channel_id), safe=""),
         ),
         "params": params,
@@ -40,12 +38,12 @@ def _get_kwargs(
 
 def _parse_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Any | list[PollListItem] | None:
+) -> Any | list[ChannelMember] | None:
     if response.status_code == 200:
         response_200 = []
         _response_200 = response.json()
         for response_200_item_data in _response_200:
-            response_200_item = PollListItem.from_dict(response_200_item_data)
+            response_200_item = ChannelMember.from_dict(response_200_item_data)
 
             response_200.append(response_200_item)
 
@@ -55,9 +53,9 @@ def _parse_response(
         response_403 = cast(Any, None)
         return response_403
 
-    if response.status_code == 404:
-        response_404 = cast(Any, None)
-        return response_404
+    if response.status_code == 503:
+        response_503 = cast(Any, None)
+        return response_503
 
     if client.raise_on_unexpected_status:
         raise errors.UnexpectedStatus(response.status_code, response.content)
@@ -67,7 +65,7 @@ def _parse_response(
 
 def _build_response(
     *, client: AuthenticatedClient | Client, response: httpx.Response
-) -> Response[Any | list[PollListItem]]:
+) -> Response[Any | list[ChannelMember]]:
     return Response(
         status_code=HTTPStatus(response.status_code),
         content=response.content,
@@ -77,38 +75,36 @@ def _build_response(
 
 
 def sync_detailed(
-    alliance_id: str,
     channel_id: str,
     *,
     client: AuthenticatedClient | Client,
-    cursor: str | Unset = UNSET,
     limit: int | Unset = UNSET,
-) -> Response[Any | list[PollListItem]]:
-    """List the polls of an alliance-shared channel
+    cursor: str | Unset = UNSET,
+) -> Response[Any | list[ChannelMember]]:
+    """Everyone who can read a channel
 
-     Hub capability `alliance.polls`. For a partner's channel the caller's hub reads them from the owning
-    hub with the caller vouched for, so `voted` is the caller's own. Needs `messages.read` for the
-    visitor on the channel.
+     Behind `alliance.channels`. Members of this hub and, in a channel an
+    alliance shares, those of every hub in it, in one list: the ones online
+    first, by role, then the others. Changes are announced by the
+    `channel_members_changed` WebSocket message.
 
     Args:
-        alliance_id (str):
         channel_id (str):
-        cursor (str | Unset):
         limit (int | Unset):
+        cursor (str | Unset):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[Any | list[PollListItem]]
+        Response[Any | list[ChannelMember]]
     """
 
     kwargs = _get_kwargs(
-        alliance_id=alliance_id,
         channel_id=channel_id,
-        cursor=cursor,
         limit=limit,
+        cursor=cursor,
     )
 
     response = client.get_httpx_client().request(
@@ -119,75 +115,71 @@ def sync_detailed(
 
 
 def sync(
-    alliance_id: str,
     channel_id: str,
     *,
     client: AuthenticatedClient | Client,
-    cursor: str | Unset = UNSET,
     limit: int | Unset = UNSET,
-) -> Any | list[PollListItem] | None:
-    """List the polls of an alliance-shared channel
+    cursor: str | Unset = UNSET,
+) -> Any | list[ChannelMember] | None:
+    """Everyone who can read a channel
 
-     Hub capability `alliance.polls`. For a partner's channel the caller's hub reads them from the owning
-    hub with the caller vouched for, so `voted` is the caller's own. Needs `messages.read` for the
-    visitor on the channel.
+     Behind `alliance.channels`. Members of this hub and, in a channel an
+    alliance shares, those of every hub in it, in one list: the ones online
+    first, by role, then the others. Changes are announced by the
+    `channel_members_changed` WebSocket message.
 
     Args:
-        alliance_id (str):
         channel_id (str):
-        cursor (str | Unset):
         limit (int | Unset):
+        cursor (str | Unset):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Any | list[PollListItem]
+        Any | list[ChannelMember]
     """
 
     return sync_detailed(
-        alliance_id=alliance_id,
         channel_id=channel_id,
         client=client,
-        cursor=cursor,
         limit=limit,
+        cursor=cursor,
     ).parsed
 
 
 async def asyncio_detailed(
-    alliance_id: str,
     channel_id: str,
     *,
     client: AuthenticatedClient | Client,
-    cursor: str | Unset = UNSET,
     limit: int | Unset = UNSET,
-) -> Response[Any | list[PollListItem]]:
-    """List the polls of an alliance-shared channel
+    cursor: str | Unset = UNSET,
+) -> Response[Any | list[ChannelMember]]:
+    """Everyone who can read a channel
 
-     Hub capability `alliance.polls`. For a partner's channel the caller's hub reads them from the owning
-    hub with the caller vouched for, so `voted` is the caller's own. Needs `messages.read` for the
-    visitor on the channel.
+     Behind `alliance.channels`. Members of this hub and, in a channel an
+    alliance shares, those of every hub in it, in one list: the ones online
+    first, by role, then the others. Changes are announced by the
+    `channel_members_changed` WebSocket message.
 
     Args:
-        alliance_id (str):
         channel_id (str):
-        cursor (str | Unset):
         limit (int | Unset):
+        cursor (str | Unset):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Response[Any | list[PollListItem]]
+        Response[Any | list[ChannelMember]]
     """
 
     kwargs = _get_kwargs(
-        alliance_id=alliance_id,
         channel_id=channel_id,
-        cursor=cursor,
         limit=limit,
+        cursor=cursor,
     )
 
     response = await client.get_async_httpx_client().request(**kwargs)
@@ -196,39 +188,37 @@ async def asyncio_detailed(
 
 
 async def asyncio(
-    alliance_id: str,
     channel_id: str,
     *,
     client: AuthenticatedClient | Client,
-    cursor: str | Unset = UNSET,
     limit: int | Unset = UNSET,
-) -> Any | list[PollListItem] | None:
-    """List the polls of an alliance-shared channel
+    cursor: str | Unset = UNSET,
+) -> Any | list[ChannelMember] | None:
+    """Everyone who can read a channel
 
-     Hub capability `alliance.polls`. For a partner's channel the caller's hub reads them from the owning
-    hub with the caller vouched for, so `voted` is the caller's own. Needs `messages.read` for the
-    visitor on the channel.
+     Behind `alliance.channels`. Members of this hub and, in a channel an
+    alliance shares, those of every hub in it, in one list: the ones online
+    first, by role, then the others. Changes are announced by the
+    `channel_members_changed` WebSocket message.
 
     Args:
-        alliance_id (str):
         channel_id (str):
-        cursor (str | Unset):
         limit (int | Unset):
+        cursor (str | Unset):
 
     Raises:
         errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
         httpx.TimeoutException: If the request takes longer than Client.timeout.
 
     Returns:
-        Any | list[PollListItem]
+        Any | list[ChannelMember]
     """
 
     return (
         await asyncio_detailed(
-            alliance_id=alliance_id,
             channel_id=channel_id,
             client=client,
-            cursor=cursor,
             limit=limit,
+            cursor=cursor,
         )
     ).parsed

@@ -6,8 +6,6 @@ from typing import TYPE_CHECKING, Any, Self, TypeVar
 from attrs import define as _attrs_define
 from attrs import field as _attrs_field
 
-from ..types import UNSET, Unset
-
 if TYPE_CHECKING:
     from ..models.alliance_member import AllianceMember
 
@@ -24,7 +22,6 @@ class AllianceDetail:
         created_by (str):
         created_at (int):
         members (list[AllianceMember]):
-        people_visible (bool | Unset): Whether this hub shows its people to the alliance.
     """
 
     id: str
@@ -32,7 +29,6 @@ class AllianceDetail:
     created_by: str
     created_at: int
     members: list[AllianceMember]
-    people_visible: bool | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -49,8 +45,6 @@ class AllianceDetail:
             members_item = members_item_data.to_dict()
             members.append(members_item)
 
-        people_visible = self.people_visible
-
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
@@ -62,8 +56,6 @@ class AllianceDetail:
                 "members": members,
             }
         )
-        if people_visible is not UNSET:
-            field_dict["people_visible"] = people_visible
 
         return field_dict
 
@@ -87,15 +79,12 @@ class AllianceDetail:
 
             members.append(members_item)
 
-        people_visible = d.pop("people_visible", UNSET)
-
         alliance_detail = cls(
             id=id,
             name=name,
             created_by=created_by,
             created_at=created_at,
             members=members,
-            people_visible=people_visible,
         )
 
         alliance_detail.additional_properties = d

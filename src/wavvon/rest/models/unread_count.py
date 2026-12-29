@@ -23,12 +23,15 @@ class UnreadCount:
             `channels.browse`). A hidden channel is reported so
             Browse channels can mark new activity, but adds
             nothing to the hub's total.
+        last_read_at (int | Unset): Up to where the caller read (unix ms, 0 = never). An
+            allied hub counts its member's mentions from there.
     """
 
     channel_id: str
     unread_count: int
     mention_count: int | Unset = UNSET
     shown: bool | Unset = UNSET
+    last_read_at: int | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -39,6 +42,8 @@ class UnreadCount:
         mention_count = self.mention_count
 
         shown = self.shown
+
+        last_read_at = self.last_read_at
 
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
@@ -52,6 +57,8 @@ class UnreadCount:
             field_dict["mention_count"] = mention_count
         if shown is not UNSET:
             field_dict["shown"] = shown
+        if last_read_at is not UNSET:
+            field_dict["last_read_at"] = last_read_at
 
         return field_dict
 
@@ -66,11 +73,14 @@ class UnreadCount:
 
         shown = d.pop("shown", UNSET)
 
+        last_read_at = d.pop("last_read_at", UNSET)
+
         unread_count = cls(
             channel_id=channel_id,
             unread_count=unread_count,
             mention_count=mention_count,
             shown=shown,
+            last_read_at=last_read_at,
         )
 
         unread_count.additional_properties = d

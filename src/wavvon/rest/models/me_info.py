@@ -39,7 +39,6 @@ class MeInfo:
             show_hubs (bool | Unset):
             hidden_badges (list[str] | Unset): Badge ids hidden from other members on this card. Hubs advertising
                 `badges.hide`.
-            findable_by_allies (bool | Unset):
             widget_hidden (bool | Unset): Left out of the hub's public online widget. Hubs advertising `hub.widget`.
             birthday (None | str | Unset):
             name_color (None | str | Unset):
@@ -59,7 +58,6 @@ class MeInfo:
     favorite_hubs: list[MeInfoFavoriteHubsItem] | Unset = UNSET
     show_hubs: bool | Unset = UNSET
     hidden_badges: list[str] | Unset = UNSET
-    findable_by_allies: bool | Unset = UNSET
     widget_hidden: bool | Unset = UNSET
     birthday: None | str | Unset = UNSET
     name_color: None | str | Unset = UNSET
@@ -127,8 +125,6 @@ class MeInfo:
         if not isinstance(self.hidden_badges, Unset):
             hidden_badges = self.hidden_badges
 
-        findable_by_allies = self.findable_by_allies
-
         widget_hidden = self.widget_hidden
 
         birthday: None | str | Unset
@@ -171,8 +167,6 @@ class MeInfo:
             field_dict["show_hubs"] = show_hubs
         if hidden_badges is not UNSET:
             field_dict["hidden_badges"] = hidden_badges
-        if findable_by_allies is not UNSET:
-            field_dict["findable_by_allies"] = findable_by_allies
         if widget_hidden is not UNSET:
             field_dict["widget_hidden"] = widget_hidden
         if birthday is not UNSET:
@@ -280,8 +274,6 @@ class MeInfo:
 
         hidden_badges = cast(list[str], d.pop("hidden_badges", UNSET))
 
-        findable_by_allies = d.pop("findable_by_allies", UNSET)
-
         widget_hidden = d.pop("widget_hidden", UNSET)
 
         def _parse_birthday(data: object) -> None | str | Unset:
@@ -317,7 +309,6 @@ class MeInfo:
             favorite_hubs=favorite_hubs,
             show_hubs=show_hubs,
             hidden_badges=hidden_badges,
-            findable_by_allies=findable_by_allies,
             widget_hidden=widget_hidden,
             birthday=birthday,
             name_color=name_color,
