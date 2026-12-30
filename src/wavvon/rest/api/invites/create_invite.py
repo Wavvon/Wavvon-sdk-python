@@ -63,9 +63,11 @@ def sync_detailed(
     client: AuthenticatedClient | Client,
     body: CreateInviteBody,
 ) -> Response[Any | Invite]:
-    """Create an invite (manage_invites)
+    """Create an invite (invites.create)
 
-     With `bound_pubkey` set the invite admits that identity and nobody else, and `max_uses` is forced to
+     On a hub without the capability `invites.permissions` this takes `invites.manage`.
+
+    With `bound_pubkey` set the invite admits that identity and nobody else, and `max_uses` is forced to
     1 — a code that names its recipient and admits several people is a contradiction. On hubs
     advertising `invites.bound`; an older hub ignores the field and mints an ordinary bearer code, which
     is why a client must test for the string before offering it.
@@ -101,9 +103,11 @@ def sync(
     client: AuthenticatedClient | Client,
     body: CreateInviteBody,
 ) -> Any | Invite | None:
-    """Create an invite (manage_invites)
+    """Create an invite (invites.create)
 
-     With `bound_pubkey` set the invite admits that identity and nobody else, and `max_uses` is forced to
+     On a hub without the capability `invites.permissions` this takes `invites.manage`.
+
+    With `bound_pubkey` set the invite admits that identity and nobody else, and `max_uses` is forced to
     1 — a code that names its recipient and admits several people is a contradiction. On hubs
     advertising `invites.bound`; an older hub ignores the field and mints an ordinary bearer code, which
     is why a client must test for the string before offering it.
@@ -134,9 +138,11 @@ async def asyncio_detailed(
     client: AuthenticatedClient | Client,
     body: CreateInviteBody,
 ) -> Response[Any | Invite]:
-    """Create an invite (manage_invites)
+    """Create an invite (invites.create)
 
-     With `bound_pubkey` set the invite admits that identity and nobody else, and `max_uses` is forced to
+     On a hub without the capability `invites.permissions` this takes `invites.manage`.
+
+    With `bound_pubkey` set the invite admits that identity and nobody else, and `max_uses` is forced to
     1 — a code that names its recipient and admits several people is a contradiction. On hubs
     advertising `invites.bound`; an older hub ignores the field and mints an ordinary bearer code, which
     is why a client must test for the string before offering it.
@@ -170,9 +176,11 @@ async def asyncio(
     client: AuthenticatedClient | Client,
     body: CreateInviteBody,
 ) -> Any | Invite | None:
-    """Create an invite (manage_invites)
+    """Create an invite (invites.create)
 
-     With `bound_pubkey` set the invite admits that identity and nobody else, and `max_uses` is forced to
+     On a hub without the capability `invites.permissions` this takes `invites.manage`.
+
+    With `bound_pubkey` set the invite admits that identity and nobody else, and `max_uses` is forced to
     1 — a code that names its recipient and admits several people is a contradiction. On hubs
     advertising `invites.bound`; an older hub ignores the field and mints an ordinary bearer code, which
     is why a client must test for the string before offering it.

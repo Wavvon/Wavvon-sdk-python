@@ -25,13 +25,16 @@ class RecoveryRequestView:
         request_hash (str):
         state (str): Known values: `open`, `cancelled`, `void`, `completed`, `expired`. A newer hub may add a value:
             read an unknown one as not open.
-        locked (bool): Every guardian is proven: nobody can cancel it any more.
+        locked (bool): Every guardian is proven: nobody can cancel it any more. Never true for a policy with one
+            guardian, or one whose guardians a single home hub could all prove.
         threshold (int): How many guardians this request needs: the policy's K, or all of them when `earlier`.
         factor_count (int):
         wait_seconds (int):
         proven_factor_ids (list[str]):
         webauthn_challenge (str): SHA-256 of the request signing bytes, lowercase hex: the challenge a passkey ceremony
             signs.
+        cancellable (bool | Unset): The master may still cancel it (capability `recovery.simple`). Absent on older hubs,
+            where it is neither `locked` nor `earlier`.
         earlier (bool | Unset): The request starts from a policy that was replaced since (capability
             `recovery.anchored`): every guardian is needed. Absent on older hubs.
         clock_started_at (int | None | Unset): Null until the running hub has announced the request.
@@ -51,6 +54,7 @@ class RecoveryRequestView:
     wait_seconds: int
     proven_factor_ids: list[str]
     webauthn_challenge: str
+    cancellable: bool | Unset = UNSET
     earlier: bool | Unset = UNSET
     clock_started_at: int | None | Unset = UNSET
     wait_ends_at: int | None | Unset = UNSET
@@ -79,6 +83,8 @@ class RecoveryRequestView:
         proven_factor_ids = self.proven_factor_ids
 
         webauthn_challenge = self.webauthn_challenge
+
+        cancellable = self.cancellable
 
         earlier = self.earlier
 
@@ -135,6 +141,8 @@ class RecoveryRequestView:
                 "webauthn_challenge": webauthn_challenge,
             }
         )
+        if cancellable is not UNSET:
+            field_dict["cancellable"] = cancellable
         if earlier is not UNSET:
             field_dict["earlier"] = earlier
         if clock_started_at is not UNSET:
@@ -174,6 +182,8 @@ class RecoveryRequestView:
         proven_factor_ids = cast(list[str], d.pop("proven_factor_ids"))
 
         webauthn_challenge = d.pop("webauthn_challenge")
+
+        cancellable = d.pop("cancellable", UNSET)
 
         earlier = d.pop("earlier", UNSET)
 
@@ -253,6 +263,7 @@ class RecoveryRequestView:
             wait_seconds=wait_seconds,
             proven_factor_ids=proven_factor_ids,
             webauthn_challenge=webauthn_challenge,
+            cancellable=cancellable,
             earlier=earlier,
             clock_started_at=clock_started_at,
             wait_ends_at=wait_ends_at,

@@ -83,9 +83,10 @@ def sync_detailed(
 
      Verified against the policy: a phrase signature, a WebAuthn assertion, a friend's approval, or a hub
     attestation (TOTP, admin) signed by the right hub. The hub forwards a new proof to the other home
-    hubs. When every factor of the policy is proven the request is locked: no cancel, transfer or new
-    policy until it completes or expires. **409** when the request is not open (cancelled, void,
-    completed, expired) or its head or policy changed; **400** when the proof does not verify.
+    hubs. When every factor of the policy is proven the request is locked (unless there is only one, or
+    a single home hub could prove them all): no cancel, transfer or new policy until it completes or
+    expires. **409** when the request is not open (cancelled, void, completed, expired) or its head or
+    policy changed; **400** when the proof does not verify.
 
     Args:
         pubkey (str):
@@ -128,9 +129,10 @@ def sync(
 
      Verified against the policy: a phrase signature, a WebAuthn assertion, a friend's approval, or a hub
     attestation (TOTP, admin) signed by the right hub. The hub forwards a new proof to the other home
-    hubs. When every factor of the policy is proven the request is locked: no cancel, transfer or new
-    policy until it completes or expires. **409** when the request is not open (cancelled, void,
-    completed, expired) or its head or policy changed; **400** when the proof does not verify.
+    hubs. When every factor of the policy is proven the request is locked (unless there is only one, or
+    a single home hub could prove them all): no cancel, transfer or new policy until it completes or
+    expires. **409** when the request is not open (cancelled, void, completed, expired) or its head or
+    policy changed; **400** when the proof does not verify.
 
     Args:
         pubkey (str):
@@ -168,9 +170,10 @@ async def asyncio_detailed(
 
      Verified against the policy: a phrase signature, a WebAuthn assertion, a friend's approval, or a hub
     attestation (TOTP, admin) signed by the right hub. The hub forwards a new proof to the other home
-    hubs. When every factor of the policy is proven the request is locked: no cancel, transfer or new
-    policy until it completes or expires. **409** when the request is not open (cancelled, void,
-    completed, expired) or its head or policy changed; **400** when the proof does not verify.
+    hubs. When every factor of the policy is proven the request is locked (unless there is only one, or
+    a single home hub could prove them all): no cancel, transfer or new policy until it completes or
+    expires. **409** when the request is not open (cancelled, void, completed, expired) or its head or
+    policy changed; **400** when the proof does not verify.
 
     Args:
         pubkey (str):
@@ -211,9 +214,10 @@ async def asyncio(
 
      Verified against the policy: a phrase signature, a WebAuthn assertion, a friend's approval, or a hub
     attestation (TOTP, admin) signed by the right hub. The hub forwards a new proof to the other home
-    hubs. When every factor of the policy is proven the request is locked: no cancel, transfer or new
-    policy until it completes or expires. **409** when the request is not open (cancelled, void,
-    completed, expired) or its head or policy changed; **400** when the proof does not verify.
+    hubs. When every factor of the policy is proven the request is locked (unless there is only one, or
+    a single home hub could prove them all): no cancel, transfer or new policy until it completes or
+    expires. **409** when the request is not open (cancelled, void, completed, expired) or its head or
+    policy changed; **400** when the proof does not verify.
 
     Args:
         pubkey (str):

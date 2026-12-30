@@ -51,7 +51,7 @@ def sync_detailed(
     *,
     client: AuthenticatedClient | Client,
 ) -> Response[Any]:
-    """Revoke an invite (manage_invites)
+    """Revoke an invite (invites.revoke, for one's own too)
 
     Args:
         code (str):
@@ -80,7 +80,7 @@ async def asyncio_detailed(
     *,
     client: AuthenticatedClient | Client,
 ) -> Response[Any]:
-    """Revoke an invite (manage_invites)
+    """Revoke an invite (invites.revoke, for one's own too)
 
     Args:
         code (str):

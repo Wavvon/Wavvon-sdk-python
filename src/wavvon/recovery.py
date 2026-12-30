@@ -68,15 +68,14 @@ def _hubs(p: Mapping[str, Any]) -> list[str]:
 
 
 def validate_recovery_policy(p: Mapping[str, Any]) -> None:
-    """The rules every hub applies: at least 2 guardians, a threshold in
-    2..guardians, a wait of at least a day, well-formed guardian data, and no
-    single home hub able to reach the threshold alone."""
+    """The rules every hub applies: at least 1 guardian, a threshold in
+    1..guardians, a wait of at least a day and well-formed guardian data."""
     factors = list(p.get("factors") or [])
     threshold = p.get("threshold")
-    if len(factors) < 2:
-        raise ControlChainError("a policy needs at least 2 guardians")
-    if not isinstance(threshold, int) or threshold < 2 or threshold > len(factors):
-        raise ControlChainError("the threshold must be between 2 and the number of guardians")
+    if not factors:
+        raise ControlChainError("a policy needs at least 1 guardian")
+    if not isinstance(threshold, int) or threshold < 1 or threshold > len(factors):
+        raise ControlChainError("the threshold must be between 1 and the number of guardians")
     if not isinstance(p.get("wait_seconds"), int) or p["wait_seconds"] < MIN_RECOVERY_WAIT_SECONDS:
         raise ControlChainError("the waiting period is at least one day")
     hubs = _hubs(p)
@@ -85,19 +84,12 @@ def validate_recovery_policy(p: Mapping[str, Any]) -> None:
     if len(set(hubs)) != len(hubs) or not all(is_pubkey_hex(h) for h in hubs):
         raise ControlChainError("home hub keys must be distinct 64 hex strings")
     ids: set[str] = set()
-    totp = 0
     for f in factors:
         fid = f.get("factor_id")
         if not fid or fid in ids:
             raise ControlChainError("factor ids must be distinct and non-empty")
         ids.add(fid)
         _validate_factor(f, hubs)
-        if f.get("kind") == "totp":
-            totp += 1
-    for h in p.get("home_hubs") or []:
-        own = sum(1 for f in factors if f.get("kind") == "admin" and f.get("admin_hub") == h.get("hub_pubkey"))
-        if totp + own >= threshold:
-            raise ControlChainError(f"home hub {h.get('url')} could reach the threshold alone")
 
 
 def _validate_factor(f: Mapping[str, Any], hubs: list[str]) -> None:
