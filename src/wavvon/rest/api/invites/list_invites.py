@@ -72,10 +72,12 @@ def sync_detailed(
     limit: int | Unset = 100,
     cursor: str | Unset = UNSET,
 ) -> Response[list[Invite]]:
-    """List active invites (manage_invites)
+    """List active invites (invites.create or invites.revoke)
 
-     Newest first, and only the invites that can still admit someone — an expired or used-up one is
-    returned only with `include_inactive=true`. Paged only on hubs advertising `list.cursor.lists`.
+     With `invites.revoke` every invite; with `invites.create` alone only the caller's own (capability
+    `invites.permissions`; an older hub asks for `invites.manage` and lists all). Newest first, and only
+    the invites that can still admit someone — an expired or used-up one is returned only with
+    `include_inactive=true`. Paged only on hubs advertising `list.cursor.lists`.
 
     Args:
         include_inactive (bool | Unset):  Default: False.
@@ -110,10 +112,12 @@ def sync(
     limit: int | Unset = 100,
     cursor: str | Unset = UNSET,
 ) -> list[Invite] | None:
-    """List active invites (manage_invites)
+    """List active invites (invites.create or invites.revoke)
 
-     Newest first, and only the invites that can still admit someone — an expired or used-up one is
-    returned only with `include_inactive=true`. Paged only on hubs advertising `list.cursor.lists`.
+     With `invites.revoke` every invite; with `invites.create` alone only the caller's own (capability
+    `invites.permissions`; an older hub asks for `invites.manage` and lists all). Newest first, and only
+    the invites that can still admit someone — an expired or used-up one is returned only with
+    `include_inactive=true`. Paged only on hubs advertising `list.cursor.lists`.
 
     Args:
         include_inactive (bool | Unset):  Default: False.
@@ -143,10 +147,12 @@ async def asyncio_detailed(
     limit: int | Unset = 100,
     cursor: str | Unset = UNSET,
 ) -> Response[list[Invite]]:
-    """List active invites (manage_invites)
+    """List active invites (invites.create or invites.revoke)
 
-     Newest first, and only the invites that can still admit someone — an expired or used-up one is
-    returned only with `include_inactive=true`. Paged only on hubs advertising `list.cursor.lists`.
+     With `invites.revoke` every invite; with `invites.create` alone only the caller's own (capability
+    `invites.permissions`; an older hub asks for `invites.manage` and lists all). Newest first, and only
+    the invites that can still admit someone — an expired or used-up one is returned only with
+    `include_inactive=true`. Paged only on hubs advertising `list.cursor.lists`.
 
     Args:
         include_inactive (bool | Unset):  Default: False.
@@ -179,10 +185,12 @@ async def asyncio(
     limit: int | Unset = 100,
     cursor: str | Unset = UNSET,
 ) -> list[Invite] | None:
-    """List active invites (manage_invites)
+    """List active invites (invites.create or invites.revoke)
 
-     Newest first, and only the invites that can still admit someone — an expired or used-up one is
-    returned only with `include_inactive=true`. Paged only on hubs advertising `list.cursor.lists`.
+     With `invites.revoke` every invite; with `invites.create` alone only the caller's own (capability
+    `invites.permissions`; an older hub asks for `invites.manage` and lists all). Newest first, and only
+    the invites that can still admit someone — an expired or used-up one is returned only with
+    `include_inactive=true`. Paged only on hubs advertising `list.cursor.lists`.
 
     Args:
         include_inactive (bool | Unset):  Default: False.

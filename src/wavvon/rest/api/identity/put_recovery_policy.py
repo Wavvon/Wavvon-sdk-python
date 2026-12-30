@@ -79,11 +79,12 @@ def sync_detailed(
     chain must carry the policy's hash (capability `recovery.anchored`), so a client first posts a
     transfer to a new controller key that carries it. A higher `sequence` replaces the stored policy;
     open requests go on against the policy they name and then need every guardian. **422** when the
-    policy breaks the rules (fewer than 2 guardians, K outside 2..guardians, a wait under a day or over
-    90, or a single home hub able to reach K alone) or the chain does not carry it. **400** when the
-    signature is not a live controller's. **409** when the home hubs are not the stored home hub list,
-    the sequence does not exceed the stored one, or a locked request is running. **403** when this hub
-    is not a home hub in the policy.
+    policy breaks the rules (no guardians, K outside 1..guardians, a wait under a day or over 90) or the
+    chain does not carry it. A hub without the capability `recovery.simple` also answers it to fewer
+    than 2 guardians, K = 1 and a policy a single home hub could complete. **400** when the signature is
+    not a live controller's. **409** when the home hubs are not the stored home hub list, the sequence
+    does not exceed the stored one, or a locked request is running. **403** when this hub is not a home
+    hub in the policy.
 
     Args:
         pubkey (str):
@@ -122,11 +123,12 @@ async def asyncio_detailed(
     chain must carry the policy's hash (capability `recovery.anchored`), so a client first posts a
     transfer to a new controller key that carries it. A higher `sequence` replaces the stored policy;
     open requests go on against the policy they name and then need every guardian. **422** when the
-    policy breaks the rules (fewer than 2 guardians, K outside 2..guardians, a wait under a day or over
-    90, or a single home hub able to reach K alone) or the chain does not carry it. **400** when the
-    signature is not a live controller's. **409** when the home hubs are not the stored home hub list,
-    the sequence does not exceed the stored one, or a locked request is running. **403** when this hub
-    is not a home hub in the policy.
+    policy breaks the rules (no guardians, K outside 1..guardians, a wait under a day or over 90) or the
+    chain does not carry it. A hub without the capability `recovery.simple` also answers it to fewer
+    than 2 guardians, K = 1 and a policy a single home hub could complete. **400** when the signature is
+    not a live controller's. **409** when the home hubs are not the stored home hub list, the sequence
+    does not exceed the stored one, or a locked request is running. **403** when this hub is not a home
+    hub in the policy.
 
     Args:
         pubkey (str):

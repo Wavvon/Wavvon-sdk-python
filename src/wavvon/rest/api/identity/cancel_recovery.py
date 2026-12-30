@@ -78,7 +78,7 @@ def sync_detailed(
     to the others, the running hub included. A cancel for a request this hub has not heard of yet is
     kept, so the request is born cancelled. **409** when the request is locked (every guardian proven):
     "This recovery used all your guardians and cannot be cancelled." Also **409** for a request that
-    starts from a policy replaced since, which needs every guardian.
+    starts from a policy replaced since, which needs every guardian, unless that policy never locks.
 
     Args:
         pubkey (str):
@@ -116,7 +116,7 @@ def sync(
     to the others, the running hub included. A cancel for a request this hub has not heard of yet is
     kept, so the request is born cancelled. **409** when the request is locked (every guardian proven):
     "This recovery used all your guardians and cannot be cancelled." Also **409** for a request that
-    starts from a policy replaced since, which needs every guardian.
+    starts from a policy replaced since, which needs every guardian, unless that policy never locks.
 
     Args:
         pubkey (str):
@@ -149,7 +149,7 @@ async def asyncio_detailed(
     to the others, the running hub included. A cancel for a request this hub has not heard of yet is
     kept, so the request is born cancelled. **409** when the request is locked (every guardian proven):
     "This recovery used all your guardians and cannot be cancelled." Also **409** for a request that
-    starts from a policy replaced since, which needs every guardian.
+    starts from a policy replaced since, which needs every guardian, unless that policy never locks.
 
     Args:
         pubkey (str):
@@ -185,7 +185,7 @@ async def asyncio(
     to the others, the running hub included. A cancel for a request this hub has not heard of yet is
     kept, so the request is born cancelled. **409** when the request is locked (every guardian proven):
     "This recovery used all your guardians and cannot be cancelled." Also **409** for a request that
-    starts from a policy replaced since, which needs every guardian.
+    starts from a policy replaced since, which needs every guardian, unless that policy never locks.
 
     Args:
         pubkey (str):

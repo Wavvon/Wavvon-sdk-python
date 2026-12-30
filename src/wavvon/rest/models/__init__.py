@@ -174,6 +174,7 @@ from .dm_envelope_v3 import DmEnvelopeV3
 from .dm_envelope_v3v import DmEnvelopeV3V
 from .dm_message import DmMessage
 from .dm_slot import DmSlot
+from .drop_recovery_totp_body import DropRecoveryTotpBody
 from .embed import Embed
 from .embed_field import EmbedField
 from .embed_footer import EmbedFooter
@@ -719,6 +720,7 @@ __all__ = (
     "DmEnvelopeV3V",
     "DmMessage",
     "DmSlot",
+    "DropRecoveryTotpBody",
     "Embed",
     "EmbedField",
     "EmbedFooter",
