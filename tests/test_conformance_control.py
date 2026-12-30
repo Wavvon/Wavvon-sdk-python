@@ -199,8 +199,18 @@ def test_recovery_policy(file: dict[str, Any]) -> None:  # noqa: F811
     rc.validate_recovery_policy(p)
     reordered = {**p, "factors": [p["factors"][2], p["factors"][0], p["factors"][1]]}
     assert rc.recovery_policy_signing_bytes(reordered).hex() == v["signing_bytes"]
-    with pytest.raises(ControlChainError):
-        rc.validate_recovery_policy({**p, "threshold": 1})
+
+
+def test_recovery_policy_rules(file: dict[str, Any]) -> None:  # noqa: F811
+    cases = vector(file, "recovery_policy_rules")["cases"]
+    assert cases
+    for case in cases:
+        p = {**vector_policy(file), "threshold": case["threshold"], "factors": case["factors"]}
+        if case["valid"]:
+            rc.validate_recovery_policy(p)
+        else:
+            with pytest.raises(ControlChainError):
+                rc.validate_recovery_policy(p)
 
 
 def test_recovery_request(file: dict[str, Any]) -> None:  # noqa: F811
